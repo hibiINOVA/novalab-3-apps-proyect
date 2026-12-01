@@ -10,7 +10,11 @@ export function Layout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isAuthenticated && localStorage.getItem(TERMS_KEY) !== "true") {
+    if (!isAuthenticated) {
+      navigate("/login", { replace: true });
+      return;
+    }
+    if (localStorage.getItem(TERMS_KEY) !== "true") {
       navigate("/login", { replace: true });
     }
   }, [isAuthenticated, navigate]);

@@ -119,10 +119,6 @@ export function Login() {
                 {loading ? "Ingresando…" : "Ingresar"}
               </button>
             </form>
-            <p className="text-xs text-[#6B7280] text-center">
-              Créditos de demo: <strong>dueno@novalab.mx</strong> /{" "}
-              <strong>novalab</strong>
-            </p>
             <TermsModal
               open={termsModalOpen}
               onClose={() => setTermsModalOpen(false)}
