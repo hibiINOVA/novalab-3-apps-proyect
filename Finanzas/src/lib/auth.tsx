@@ -6,7 +6,7 @@ import {
   useCallback,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import type { User, LoginResponse } from "$lib/types";
+import type { User, LoginResponse, RegisterRequest } from "$lib/types";
 
 const TOKEN_KEY = "nv_token";
 const USER_KEY = "nv_user";
@@ -52,6 +52,7 @@ const AuthContext = createContext<{
   isAuthenticated: boolean;
   isOwner: boolean;
   login: (res: LoginResponse) => void;
+  register: (res: LoginResponse) => void;
   logout: () => void;
 } | null>(null);
 
@@ -67,6 +68,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(res.user);
   }, []);
 
+  const register = useCallback((res: LoginResponse) => {
+    setSession(res.access_token, res.user);
+    setUser(res.user);
+  }, []);
+
   const logout = useCallback(() => {
     clearSession();
     setUser(null);
@@ -77,6 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: isAuthenticated(),
     isOwner: isOwner(),
     login,
+    register,
     logout,
   };
 

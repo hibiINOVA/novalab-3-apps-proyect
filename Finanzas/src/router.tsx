@@ -11,6 +11,7 @@ import { Settings } from "./pages/Settings";
 import { Users } from "./pages/Users";
 import { Categories } from "./pages/Categories";
 import { UserStats } from "./pages/UserStats";
+import { Register } from "./pages/Register";
 import { requireOwner } from "./lib/auth";
 
 const router = createBrowserRouter(
@@ -32,6 +33,7 @@ const router = createBrowserRouter(
       ],
     },
     { path: "/login", Component: Login },
+    { path: "/register", Component: Register },
   ],
   { basename: import.meta.env.BASE_URL },
 );

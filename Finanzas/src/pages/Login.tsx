@@ -125,6 +125,19 @@ export function Login() {
             />
           </>
         )}
+        <p className="text-xs text-center text-[#6B7280]">
+          ¿No tienes cuenta?{" "}
+          <a
+            href="/register"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/register");
+            }}
+            className="text-[#00FF87] underline hover:text-[#00FF87]/80"
+          >
+            Crear cuenta
+          </a>
+        </p>
       </CardContent>
     </Card>
   );

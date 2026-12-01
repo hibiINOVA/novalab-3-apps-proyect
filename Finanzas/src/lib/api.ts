@@ -12,6 +12,7 @@ import type {
   MonthlyGoalUpdate,
   Branding,
   LoginRequest,
+  RegisterRequest,
   LoginResponse,
   ErrorBody,
   OrganizationMember,
@@ -65,6 +66,13 @@ async function request<T>(
 export const financeApi = {
   login: (body: LoginRequest) =>
     request<LoginResponse>(`${API_BASE}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+
+  register: (body: RegisterRequest) =>
+    request<LoginResponse>(`${API_BASE}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
