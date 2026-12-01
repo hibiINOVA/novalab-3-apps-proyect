@@ -48,41 +48,38 @@ export function Login() {
   };
 
   return (
-    <Card className="w-full max-w-md mx-auto mt-10">
+    <Card className="w-full max-w-md mx-auto mt-10 panel-highlight">
       <CardHeader>
-        <CardTitle>Iniciar sesión — Finanzas</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <span className="tech-label">SYS.AUTH</span>
+          INICIAR SESIÓN
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
-          <div className="rounded-md bg-[#FEF2F2] p-3 text-[#B91C1C] text-sm border border-[#FECACA]">
-            {error}
-          </div>
+          <div className="alert-tech alert-error">{error}</div>
         )}
         {termsLoading ? (
-          <div className="text-xs text-[#6B7280] text-center">Cargando…</div>
+          <div className="text-xs text-[#64748B] text-center">Cargando…</div>
         ) : (
           <>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#6B7280] mb-1">
-                  Correo electrónico
-                </label>
+                <label className="tech-label block">Correo electrónico</label>
                 <input
                   type="email"
                   required
-                  className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00FF87]"
+                  className="input-tech"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#6B7280] mb-1">
-                  Contraseña
-                </label>
+                <label className="tech-label block">Contraseña</label>
                 <input
                   type="password"
                   required
-                  className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00FF87]"
+                  className="input-tech"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
@@ -92,14 +89,14 @@ export function Login() {
                   type="checkbox"
                   checked={termsAccepted}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-1 rounded border-[#D1D5DB] text-[#00FF87] focus:ring-[#00FF87]"
+                  className="mt-1 w-4 h-4 rounded-none border-[#1E293B] text-[#00FF87] focus:ring-[#00FF87] bg-[#0A0E1C]"
                   disabled={loading}
                 />
-                <label className="text-sm text-[#6B7280] leading-none cursor-pointer select-none">
+                <label className="text-sm text-[#64748B] leading-none cursor-pointer select-none">
                   He leído y acepto los{" "}
                   <span
                     onClick={() => setTermsModalOpen(true)}
-                    className="text-[#00FF87] underline hover:text-[#00FF87]/80"
+                    className="text-[#00FF87] underline decoration-[#00FF87]/40 hover:decoration-[#00FF87]"
                   >
                     Términos y Condiciones de Uso y Aviso de Privacidad
                   </span>
@@ -107,16 +104,16 @@ export function Login() {
                 </label>
               </div>
               {!termsAccepted && (
-                <p className="text-xs text-[#B91C1C] text-center">
+                <p className="text-xs text-[#FF2A5F] text-center font-mono">
                   Debes aceptar los Términos y Condiciones para continuar.
                 </p>
               )}
               <button
                 type="submit"
                 disabled={loading || !termsAccepted}
-                className="w-full bg-[#0B132B] text-white py-2 rounded-md font-semibold disabled:opacity-60 hover:bg-[#0B132B]/90"
+                className="btn-primary"
               >
-                {loading ? "Ingresando…" : "Ingresar"}
+                {loading ? "INGRESANDO…" : "INGRESAR"}
               </button>
             </form>
             <TermsModal
@@ -125,17 +122,17 @@ export function Login() {
             />
           </>
         )}
-        <p className="text-xs text-center text-[#6B7280]">
-          ¿No tienes cuenta?{" "}
+        <p className="text-xs text-center text-[#64748B] font-mono">
+          ¿Ya tienes cuenta?{" "}
           <a
-            href="/register"
+            href="/login"
             onClick={(e) => {
               e.preventDefault();
-              navigate("/register");
+              navigate("/login");
             }}
-            className="text-[#00FF87] underline hover:text-[#00FF87]/80"
+            className="text-[#00FF87] underline decoration-[#00FF87]/40 hover:decoration-[#00FF87]"
           >
-            Crear cuenta
+            Inicia sesión
           </a>
         </p>
       </CardContent>

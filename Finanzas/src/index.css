@@ -2,29 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --nv-primary: #0b132b;
-  --nv-accent: #00ff87;
-  --nv-bg: #ffffff;
-  --nv-text: #0b132b;
-  --nv-muted: #6b7280;
-  --nv-border: #e5e7eb;
-}
-
-body {
-  margin: 0;
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    Helvetica Neue,
-    Arial,
-    sans-serif;
-  color: var(--nv-text);
-  background: var(--nv-bg);
-}
+@import "./styles/design.css";
 
 .sr-only {
   position: absolute;

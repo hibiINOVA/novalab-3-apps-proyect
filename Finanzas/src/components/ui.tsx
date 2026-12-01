@@ -8,20 +8,18 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={`bg-white border border-[#E5E7EB] rounded-xl shadow-sm ${className ?? ""}`}
-    >
-      {children}
-    </div>
+    <div className={`panel ${className ?? ""}`}>{children}</div>;
   );
 }
 
 export function CardHeader({ children }: { children: React.ReactNode }) {
-  return <div className="border-b border-[#E5E7EB] pb-4 px-6">{children}</div>;
+  return <div className="pb-3 px-4 border-b border-[#1E293B]">{children}</div>;
 }
 
 export function CardTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-lg font-semibold text-[#0B132B]">{children}</h3>;
+  return (
+    <h3 className="tech-title text-xs mb-0">{children}</h3>
+  );
 }
 
 export function CardContent({
@@ -31,7 +29,7 @@ export function CardContent({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <div className={`p-6 ${className ?? ""}`}>{children}</div>;
+  return <div className={`p-4 ${className ?? ""}`}>{children}</div>;
 }
 
 export function Badge({
@@ -42,13 +40,13 @@ export function Badge({
   variant?: "default" | "success" | "warning" | "danger" | "muted";
 }) {
   const base =
-    "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold";
+    "badge-tech inline-flex items-center gap-1.5 px-2.5 py-0.5";
   const styles: Record<string, string> = {
-    default: "bg-[#0B132B] text-white",
-    success: "bg-[#00FF87] text-[#0B132B]",
-    warning: "bg-[#F59E0B] text-white",
-    danger: "bg-[#EF4444] text-white",
-    muted: "bg-[#E5E7EB] text-[#6B7280]",
+    default: "badge-ok",
+    success: "badge-ok",
+    warning: "badge-warn",
+    danger: "badge-danger",
+    muted: "badge-info",
   };
   return <span className={`${base} ${styles[variant]}`}>{children}</span>;
 }
@@ -63,8 +61,57 @@ export function Money({
   className?: string;
 }) {
   return (
-    <span className={`tabular-nums font-medium ${className ?? ""}`}>
+    <span className={`tech-data font-bold ${className ?? ""}`}>
       {formatCurrency(value, currency)}
     </span>
+  );
+}
+
+export function FormField({
+  label,
+  children,
+  error,
+}: {
+  label?: string;
+  children: React.ReactNode;
+  error?: string;
+}) {
+  return (
+    <div className="space-y-2">
+      {label && (
+        <label className="tech-label block">{label}</label>
+      )}
+      {children}
+      {error && (
+        <p className="text-[#FF2A5F] text-[0.75rem] font-mono leading-none">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline gap-2 mb-3 border-b border-[#1E293B] pb-1">
+      <span className="tech-label">{children}</span>
+    </div>
+  );
+}
+
+export function KpiCard({
+  label,
+  value,
+  variant = "default",
+}: {
+  label: string;
+  value: React.ReactNode;
+  variant?: "default" | "success" | "warning" | "danger";
+}) {
+  return (
+    <div className="panel p-4 space-y-2">
+      <span className="tech-label">{label}</span>
+      <div className="tech-data text-xl">{value}</div>
+    </div>
   );
 }

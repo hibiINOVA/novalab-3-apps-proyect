@@ -13,6 +13,8 @@ import {
   CardContent,
   Badge,
   Money,
+  SectionTitle,
+  KpiCard,
 } from "$components/ui";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -74,16 +76,21 @@ export function Expenses() {
   ];
 
   if (isLoading)
-    return <div className="p-6 text-[#6B7280]">Cargando gastos…</div>;
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando gastos…</p>
+        </div>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0B132B]">Gastos</h1>
-          <p className="text-[#6B7280]">
-            Alta, edición y baja con categorías (F-09)
-          </p>
+        <div className="flex items-baseline gap-2">
+          <span className="tech-label">GASTOS</span>
+          <span className="tech-data text-sm">Alta, edición y baja con categorías (F-09)</span>
         </div>
         <div className="flex gap-2">
           <button
@@ -95,7 +102,7 @@ export function Expenses() {
               setOrderId("");
               setOpen(true);
             }}
-            className="px-4 py-2 bg-[#0B132B] text-white rounded-md text-sm font-semibold"
+            className="btn-primary"
           >
             Nuevo gasto
           </button>
@@ -104,67 +111,53 @@ export function Expenses() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="relative">
+          <label className="tech-label block mb-1">Mes</label>
           <input
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm bg-white"
+            className="input-tech"
           />
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Total del mes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              <Money value={total} />
-            </div>
-          </CardContent>
-        </Card>
+        <KpiCard label="TOTAL DEL MES // LAB">
+          <Money value={total} />
+        </KpiCard>
       </div>
 
-      <Card>
+      <Card className="panel-highlight p-0">
         <CardHeader>
-          <CardTitle>{expenses.length} gasto(s)</CardTitle>
+          <CardTitle className="flex items-baseline gap-2">
+            <span className="tech-label text-[0.65rem]">{expenses.length} gasto(s)</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="table-tech">
               <thead>
-                <tr className="border-b border-[#E5E7EB]">
-                  <th className="pb-3 text-[#6B7280] font-semibold">Fecha</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">
-                    Categoría
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Monto
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Pedido
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Acciones
-                  </th>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Categoría</th>
+                  <th className="text-right">Monto</th>
+                  <th className="text-right">Pedido</th>
+                  <th className="text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody>
                 {expenses.map((e) => (
-                  <tr key={e.id} className="hover:bg-[#F9FAFB]">
-                    <td className="py-3 font-medium">
-                      {formatDateISO(e.date)}
-                    </td>
-                    <td className="py-3">
+                  <tr key={e.id}>
+                    <td className="font-mono text-right">{formatDateISO(e.date)}</td>
+                    <td>
                       <Badge variant="muted">
                         {CATEGORY_LABELS[e.category]}
                       </Badge>
                     </td>
-                    <td className="py-3 tabular-nums text-right font-medium">
+                    <td className="tech-data text-right font-medium">
                       <Money value={e.amount} />
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="text-right font-mono">
                       {e.order_folio ?? "—"}
                     </td>
-                    <td className="py-3 text-right">
+                    <td className="text-right">
                       <button
                         onClick={() => {
                           setEditing({ id: e.id });
@@ -174,112 +167,107 @@ export function Expenses() {
                           setOrderId(e.order_id?.toString() ?? "");
                           setOpen(true);
                         }}
-                        className="text-[#0B132B] text-sm underline"
+                        className="text-[#00FF87] text-xs font-mono underline decoration-[#00FF87]/40 hover:decoration-[#00FF87]"
                       >
                         Editar
                       </button>
                       <button
                         onClick={() => remove.mutate(e.id)}
-                        className="ml-2 text-[#DC2626] text-sm underline"
+                        className="ml-2 text-[#FF2A5F] text-xs font-mono underline decoration-[#FF2A5F]/40 hover:decoration-[#FF2A5F]"
                       >
                         Eliminar
                       </button>
                     </td>
                   </tr>
                 ))}
+                {expenses.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="p-6 text-center text-[#64748B] font-mono">
+                      No hay gastos registrados en este mes.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          {expenses.length === 0 && (
-            <div className="p-6 text-center text-[#6B7280]">
-              No hay gastos registrados en este mes.
-            </div>
-          )}
         </CardContent>
       </Card>
 
-      {/* Form modal (simple overlay) */}
       {open && (
         <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
           onClick={() => setOpen(false)}
         >
-          <Card className="w-full max-w-md bg-white shadow-xl">
+          <Card className="w-full max-w-md panel p-5" onClick={(e) => e.stopPropagation()}>
             <CardHeader>
-              <CardTitle>{editing ? "Editar gasto" : "Nuevo gasto"}</CardTitle>
+              <CardTitle className="flex items-baseline gap-2">
+                <span className="tech-label">{editing ? "Editar gasto" : "Nuevo gasto"}</span>
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3">
               <form onSubmit={handleSave}>
-                <div>
-                  <label className="block text-sm font-medium text-[#6B7280] mb-1">
-                    Fecha
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="w-full border border-[#D1D5DB] rounded-md px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#6B7280] mb-1">
-                    Categoría
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value as any)}
-                    className="w-full border border-[#D1D5DB] rounded-md px-3 py-2"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#6B7280] mb-1">
-                    Monto
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    required
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="w-full border border-[#D1D5DB] rounded-md px-3 py-2"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#6B7280] mb-1">
-                    Pedido (opcional, ID)
-                  </label>
-                  <input
-                    type="number"
-                    value={orderId}
-                    onChange={(e) => setOrderId(e.target.value)}
-                    className="w-full border border-[#D1D5DB] rounded-md px-3 py-2"
-                    placeholder="ID del pedido"
-                  />
-                </div>
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    className="px-4 py-2 border border-[#D1D5DB] rounded-md text-sm text-[#6B7280]"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={create.isPending || update.isPending}
-                    className="px-4 py-2 bg-[#0B132B] text-white rounded-md text-sm font-semibold disabled:opacity-60"
-                  >
-                    Guardar
-                  </button>
-                </div>
-              </form>
+              <div>
+                <label className="tech-label block">Fecha</label>
+                <input
+                  type="date"
+                  required
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="input-tech"
+                />
+              </div>
+              <div>
+                <label className="tech-label block">Categoría</label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as any)}
+                  className="select-tech"
+                >
+                  {categories.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="tech-label block">Monto</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="input-tech"
+                />
+              </div>
+              <div>
+                <label className="tech-label block">Pedido (opcional, ID)</label>
+                <input
+                  type="number"
+                  value={orderId}
+                  onChange={(e) => setOrderId(e.target.value)}
+                  className="input-tech"
+                  placeholder="ID del pedido"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="px-4 py-2 border border-[#1E293B] rounded-none text-xs font-mono text-[#64748B] bg-[#0A0E1C] hover:bg-[#1E293B]"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={create.isPending || update.isPending}
+                  className="btn-primary"
+                >
+                  Guardar
+                </button>
+              </div>
+            </form>
             </CardContent>
           </Card>
         </div>

@@ -1,7 +1,14 @@
 import { useMemo, useState } from "react";
 import { useOrders } from "$lib/hooks";
 import { formatCurrency } from "$lib/format";
-import { Card, CardHeader, CardTitle, CardContent } from "$components/ui";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  SectionTitle,
+  KpiCard,
+} from "$components/ui";
 
 const CATEGORY_LABELS: Record<string, string> = {
   luz: "Luz",
@@ -10,15 +17,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   comisiones: "Comisiones",
   mantenimiento: "Mantenimiento",
   otro: "Otro",
-};
-
-const CATEGORY_COLORS: Record<string, string> = {
-  luz: "#F59E0B",
-  empaque: "#3B82F6",
-  envio: "#8B5CF6",
-  comisiones: "#EC4899",
-  mantenimiento: "#10B981",
-  otro: "#6B7280",
 };
 
 const BREAKDOWN_TO_CATEGORY: Record<string, string> = {
@@ -38,7 +36,14 @@ export function Categories() {
   const { data: orders = [], isLoading } = useOrders({ month });
 
   if (isLoading)
-    return <div className="p-6 text-[#6B7280]">Cargando desglose…</div>;
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando desglose…</p>
+        </div>
+      </div>
+    );
 
   const breakdown = useMemo(() => {
     const totals: Record<string, { amount: number; count: number }> = {};
@@ -76,122 +81,79 @@ export function Categories() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0B132B]">
-            Desglose de costos por categoría
-          </h1>
-          <p className="text-[#6B7280]">
-            Cuánto se gasta en cada concepto del mes (material, luz, empaque,
-            envío, comisiones, otros).
-          </p>
+        <div className="flex items-baseline gap-2">
+          <span className="tech-label">DESGLOSE DE COSTOS POR CATEGORÍA</span>
+          <span className="tech-data text-sm">
+            Cuánto se gasta en cada concepto del mes (material, luz, empaque, envío, comisiones, otros).
+          </span>
         </div>
         <div className="relative">
+          <label className="tech-label block mb-1">Mes</label>
           <input
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm bg-white"
+            className="input-tech"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Costo total del mes</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              <span className="block">{formatCurrency(totalAmount)}</span>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Categorías</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              {entries.length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Pedidos con costos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              {
-                orders.filter((o) => Object.values(o.costs).some((v) => v > 0))
-                  .length
-              }
-            </div>
-          </CardContent>
-        </Card>
+        <KpiCard label="Costo total del mes // LAB">
+          {formatCurrency(totalAmount)}
+        </KpiCard>
+        <KpiCard label="Categorías">{entries.length}</KpiCard>
+        <KpiCard label="Pedidos con costos">
+          {orders.filter((o) => Object.values(o.costs).some((v) => v > 0)).length}
+        </KpiCard>
       </div>
 
-      <Card>
+      <Card className="panel-highlight p-0">
         <CardHeader>
-          <CardTitle>Detalle por categoría</CardTitle>
+          <CardTitle className="flex items-baseline gap-2">
+            <span className="tech-label text-[0.65rem]">Detalle por categoría</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="table-tech">
               <thead>
-                <tr className="border-b border-[#E5E7EB]">
-                  <th className="pb-3 text-[#6B7280] font-semibold">
-                    Categoría
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Monto
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    % del total
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Pedidos
-                  </th>
+                <tr>
+                  <th>Categoría</th>
+                  <th className="text-right">Monto</th>
+                  <th className="text-right">% del total</th>
+                  <th className="text-right">Pedidos</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody>
                 {entries
                   .sort((a, b) => b.amount - a.amount)
                   .map((e) => {
                     const pct =
                       totalAmount > 0 ? (e.amount / totalAmount) * 100 : 0;
                     return (
-                      <tr key={e.category} className="hover:bg-[#F9FAFB]">
-                        <td className="py-3 font-medium flex items-center gap-2">
-                          <span
-                            className="w-3 h-3 rounded-full"
-                            style={{
-                              backgroundColor: CATEGORY_COLORS[e.category],
-                            }}
-                          />
+                      <tr key={e.category}>
+                        <td className="flex items-center gap-2 font-medium">
+                          <span className="w-3 h-3 rounded-none border border-[#1E293B]" />
                           {e.label}
                         </td>
-                        <td className="py-3 tabular-nums text-right font-medium">
-                          <span className="block">
-                            {formatCurrency(e.amount)}
-                          </span>
+                        <td className="tech-data text-right font-medium">
+                          {formatCurrency(e.amount)}
                         </td>
-                        <td className="py-3 tabular-nums text-right">
+                        <td className="tech-data text-right">
                           {pct.toLocaleString("es-MX", {
                             minimumFractionDigits: 1,
                             maximumFractionDigits: 1,
                           })}
                           %
                         </td>
-                        <td className="py-3 tabular-nums text-right">
-                          {e.orders_count}
-                        </td>
+                        <td className="tech-data text-right">{e.orders_count}</td>
                       </tr>
                     );
                   })}
                 {entries.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="p-6 text-center text-[#6B7280]">
+                    <td colSpan={4} className="p-6 text-center text-[#64748B] font-mono">
                       No hay costos registrados en este mes.
                     </td>
                   </tr>
@@ -199,7 +161,7 @@ export function Categories() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm text-[#6B7280]">
+          <p className="mt-3 text-xs text-[#64748B] font-mono">
             Nota: los cálculos de costo por categoría (material, luz, empaque,
             envío, comisiones, otros) residen exclusivamente en el backend
             (§3.8). Esta vista agrega los desgloses devueltos por cada pedido.

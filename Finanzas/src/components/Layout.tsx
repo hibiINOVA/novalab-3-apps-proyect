@@ -20,9 +20,9 @@ export function Layout() {
   }, [isAuthenticated, navigate]);
 
   return (
-    <div className="flex h-screen flex-col bg-[#f3f4f6]">
+    <div className="flex h-screen flex-col bg-[#05080F]">
       <Navbar user={user} onLogout={logout} />
-      <div className="flex-1 overflow-x-hidden overflow-y-auto bg-[#f3f4f6]">
+      <div className="flex-1 overflow-x-hidden overflow-y-auto bg-[#05080F]">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <Outlet />
         </main>

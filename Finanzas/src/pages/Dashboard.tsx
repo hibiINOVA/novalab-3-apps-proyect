@@ -7,6 +7,8 @@ import {
   CardTitle,
   Badge,
   Money,
+  SectionTitle,
+  KpiCard,
 } from "$components/ui";
 
 export function Dashboard() {
@@ -25,9 +27,9 @@ export function Dashboard() {
   if (loadingSummary || loadingOrders) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="flex flex-col items-center gap-2 animate-pulse">
-          <div className="w-12 h-12 rounded-full bg-[#0B132B]" />
-          <p className="text-sm text-[#6B7280]">Cargando resumen…</p>
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando resumen…</p>
         </div>
       </div>
     );
@@ -50,181 +52,113 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B132B]">Resumen mensual</h1>
-        <p className="text-[#6B7280]">{monthLabel(selectedMonth)}</p>
+      <div className="flex items-baseline gap-2">
+        <span className="tech-label">RESUMEN MENSUAL</span>
+        <span className="tech-data text-sm">{monthLabel(selectedMonth)}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Pedidos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              {summary?.orders_count ?? 0}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Ingresos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Money
-              value={summary?.income ?? 0}
-              className="text-2xl font-bold"
-            />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Costos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Money value={summary?.costs ?? 0} className="text-2xl font-bold" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Ganancia</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              <Money value={summary?.profit ?? 0} />
-            </div>
-            <div className="text-xs mt-1">
-              <Badge variant={summary?.margin! >= 0 ? "success" : "danger"}>
-                Margen {formatPercent(summary?.margin ?? 0)}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Promedio por pedido</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-[#0B132B]">
-              <Money value={avgOrder} />
-            </div>
-            <p className="text-xs text-[#6B7280]">
-              Ingreso promedio por pedido
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Entregados</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#059669]">{delivered}</div>
-            <p className="text-xs text-[#6B7280]">Completados este mes</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Cancelados</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#DC2626]">{cancelled}</div>
-            <p className="text-xs text-[#6B7280]">Sin facturación este mes</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Margen medio</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              <Badge variant={summary?.margin! >= 0 ? "success" : "danger"}>
-                {formatPercent(summary?.margin ?? 0)}
-              </Badge>
-            </div>
-            <p className="text-xs text-[#6B7280]">Ganancia / Ingresos</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Comparativa mes anterior</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center gap-3">
-            <div className="text-4xl font-bold">
-              {formatPercent(Math.abs(variation))}
-              <span className="text-lg ml-1">
-                {variationTrend === "up" ? "▲" : "▼"}
-              </span>
-            </div>
-            <p
-              className={`text-sm font-medium ${variationTrend === "up" ? "text-[#059669]" : "text-[#DC2626]"}`}
+        <KpiCard label="PEDIDOS" value={summary?.orders_count ?? 0} />
+        <KpiCard label="INGRESOS // MXN">
+          <Money value={summary?.income ?? 0} />
+        </KpiCard>
+        <KpiCard label="COSTOS // LAB">
+          <Money value={summary?.costs ?? 0} />
+        </KpiCard>
+        <KpiCard label="GANANCIA // NET">
+          <div className="flex items-baseline gap-1">
+            <Money value={summary?.profit ?? 0} />
+            <Badge
+              variant={summary?.margin! >= 0 ? "success" : "danger"}
+              className="text-[0.65rem]"
             >
-              {variationTrend === "up" ? "subió" : "bajó"} vs mes anterior
-            </p>
-          </CardContent>
+              MARGEN {formatPercent(summary?.margin ?? 0)}
+            </Badge>
+          </div>
+        </KpiCard>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard label="PROMEDIO // PEDIDO">
+          <Money value={avgOrder} />
+        </KpiCard>
+        <KpiCard label="ENTREGADOS">{delivered}</KpiCard>
+        <KpiCard label="CANCELADOS">{cancelled}</KpiCard>
+        <KpiCard label="MARGEN MEDIO">
+          <Badge
+            variant={summary?.margin! >= 0 ? "success" : "danger"}
+            className="text-[0.65rem]"
+          >
+            {formatPercent(summary?.margin ?? 0)}
+          </Badge>
+        </KpiCard>
+      </div>
+
+      <SectionTitle>COMPARATIVA MES ANTERIOR</SectionTitle>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="panel-highlight p-5">
+          <div className="flex items-baseline gap-2 mb-3">
+            <span className="tech-data text-4xl font-bold">
+              {formatPercent(Math.abs(variation))}
+            </span>
+            <span className="text-lg ml-1">
+              {variationTrend === "up" ? "▲" : "▼"}
+            </span>
+          </div>
+          <p className={`text-xs font-mono ${variationTrend === "up" ? "text-[#00FF87]" : "text-[#FF2A5F]"}`}>
+            {variationTrend === "up" ? "subió" : "bajó"} vs mes anterior
+          </p>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Meta mensual</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-between text-sm text-[#6B7280]">
-              <span>Avance</span>
-              <span>{formatPercent(progress)}</span>
+        <Card className="p-5 space-y-3">
+          <div className="flex items-baseline gap-2">
+            <span className="tech-label text-xs">META MENSUAL</span>
+            <span className="tech-data text-sm">{formatPercent(progress)}</span>
+          </div>
+          <div className="w-full bg-[#0A0E1C] h-1.5 rounded-none border border-[#1E293B]">
+            <div
+              className="h-full bg-[#00FF87]"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-xs text-[#64748B] font-mono">
+            <span>Alcanzado</span>
+            <span><Money value={summary?.goal_reached ?? 0} /></span>
+          </div>
+          {missing > 0 ? (
+            <div className="flex justify-between text-xs text-[#FF2A5F] font-mono font-bold">
+              <span>Te faltan</span>
+              <span>{formatCurrency(missing)} para tu meta</span>
             </div>
-            <div className="w-full bg-[#E5E7EB] rounded-full h-2">
-              <div
-                className="h-2 rounded-full bg-[#00FF87]"
-                style={{ width: `${progress}%` }}
-              />
+          ) : (
+            <div className="flex justify-between text-xs text-[#00FF87] font-mono font-bold">
+              <span>Meta</span>
+              <span>cumplida ✓</span>
             </div>
-            <div className="flex justify-between text-sm">
-              <span>Alcanzado</span>
-              <span>
-                <Money value={summary?.goal_reached ?? 0} />
-              </span>
-            </div>
-            {missing > 0 ? (
-              <div className="flex justify-between text-sm text-[#DC2626] font-medium">
-                <span>Te faltan</span>
-                <span>{formatCurrency(missing)} para tu meta</span>
-              </div>
-            ) : (
-              <div className="flex justify-between text-sm text-[#059669] font-medium">
-                <span>Meta</span>
-                <span>cumplida ✓</span>
-              </div>
-            )}
-            <div className="pt-2 flex gap-2">
-              <input
-                type="number"
-                step="0.01"
-                defaultValue={goal?.goal_amount?.toString() ?? ""}
-                className="flex-1 border border-[#D1D5DB] rounded-md px-3 py-2 text-sm"
-                onBlur={(e) => {
-                  const v = parseFloat(e.target.value);
-                  if (!isNaN(v)) {
-                    goalMutation.mutate({
-                      month: selectedMonth,
-                      body: { goal_amount: v },
-                    });
-                  }
-                }}
-              />
-              <button
-                disabled={savingGoal}
-                className="px-4 py-2 bg-[#0B132B] text-white rounded-md text-sm font-semibold disabled:opacity-60"
-              >
-                Guardar meta
-              </button>
-            </div>
-          </CardContent>
+          )}
+          <div className="pt-3 flex gap-2">
+            <input
+              type="number"
+              step="0.01"
+              defaultValue={goal?.goal_amount?.toString() ?? ""}
+              className="input-tech flex-1"
+              onBlur={(e) => {
+                const v = parseFloat(e.target.value);
+                if (!isNaN(v)) {
+                  goalMutation.mutate({
+                    month: selectedMonth,
+                    body: { goal_amount: v },
+                  });
+                }
+              }}
+            />
+            <button
+              disabled={savingGoal}
+              className="btn-primary"
+            >
+              Guardar meta
+            </button>
+          </div>
         </Card>
       </div>
     </div>

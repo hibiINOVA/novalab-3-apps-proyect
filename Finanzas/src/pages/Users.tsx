@@ -6,6 +6,8 @@ import {
   CardTitle,
   CardContent,
   Badge,
+  SectionTitle,
+  KpiCard,
 } from "$components/ui";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -23,7 +25,14 @@ export function Users() {
   const { data: members = [], isLoading } = useMembers();
 
   if (isLoading)
-    return <div className="p-6 text-[#6B7280]">Cargando miembros…</div>;
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando miembros…</p>
+        </div>
+      </div>
+    );
 
   const owners = members.filter((m) => m.role === "owner").length;
   const operators = members.filter((m) => m.role === "operator").length;
@@ -32,78 +41,46 @@ export function Users() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B132B]">
-          Miembros de la organización
-        </h1>
-        <p className="text-[#6B7280]">
-          Usuarios con acceso a la organización y sus roles (multi-tenant).
-        </p>
+      <div className="flex items-baseline gap-2">
+        <span className="tech-label">MIEMBROS DE LA ORGANIZACIÓN</span>
+        <span className="tech-data text-sm">Usuarios con acceso a la organización y sus roles (multi-tenant)</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Miembros totales</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              {members.length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Dueños</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">{owners}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Operadores</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">{operators}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Activos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#059669]">{active}</div>
-          </CardContent>
-        </Card>
+        <KpiCard label="Miembros totales">{members.length}</KpiCard>
+        <KpiCard label="Dueños">{owners}</KpiCard>
+        <KpiCard label="Operadores">{operators}</KpiCard>
+        <KpiCard label="Activos">{active}</KpiCard>
       </div>
 
-      <Card>
+      <Card className="panel-highlight p-0">
         <CardHeader>
-          <CardTitle>{members.length} miembro(s)</CardTitle>
+          <CardTitle className="flex items-baseline gap-2">
+            <span className="tech-label text-[0.65rem]">{members.length} miembro(s)</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="table-tech">
               <thead>
-                <tr className="border-b border-[#E5E7EB]">
-                  <th className="pb-3 text-[#6B7280] font-semibold">Usuario</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Correo</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Rol</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Estado</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Org.</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Desde</th>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Correo</th>
+                  <th className="text-right">Rol</th>
+                  <th className="text-right">Estado</th>
+                  <th className="text-right">Org.</th>
+                  <th className="text-right">Desde</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody>
                 {members.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#F9FAFB]">
-                    <td className="py-3 font-medium">{m.user_name}</td>
-                    <td className="py-3 text-[#6B7280]">{m.user_email}</td>
-                    <td className="py-3">
+                  <tr key={m.id}>
+                    <td className="font-medium">{m.user_name}</td>
+                    <td className="text-[#64748B] font-mono">{m.user_email}</td>
+                    <td className="text-right">
                       <Badge variant="default">{ROLE_LABELS[m.role]}</Badge>
                     </td>
-                    <td className="py-3">
+                    <td className="text-right">
                       <Badge
                         variant={
                           m.status === "active"
@@ -116,17 +93,17 @@ export function Users() {
                         {STATUS_LABELS[m.status]}
                       </Badge>
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="tech-data text-right font-medium">
                       {m.organization_code ?? "—"}
                     </td>
-                    <td className="py-3 text-[#6B7280]">
+                    <td className="text-[#64748B] font-mono text-right">
                       {m.created_at ? formatDateISO(m.created_at) : "—"}
                     </td>
                   </tr>
                 ))}
                 {members.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="p-6 text-center text-[#6B7280]">
+                    <td colSpan={6} className="p-6 text-center text-[#64748B] font-mono">
                       No hay miembros activos en esta organización.
                     </td>
                   </tr>
@@ -138,17 +115,13 @@ export function Users() {
       </Card>
 
       {pending > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Solicitudes pendientes ({pending})</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-[#6B7280]">
-              Hay {pending} solicitud(es) de operador(es) esperando aprobación.
-              Usa la app de Producción (pestaña de organización) para aceptarlas
-              o rechazarlas.
-            </p>
-          </CardContent>
+        <Card className="panel p-5">
+          <SectionTitle>Solicitudes pendientes ({pending})</SectionTitle>
+          <p className="text-xs text-[#64748B] font-mono">
+            Hay {pending} solicitud(es) de operador(es) esperando aprobación.
+            Usa la app de Producción (pestaña de organización) para aceptarlas
+            o rechazarlas.
+          </p>
         </Card>
       )}
     </div>

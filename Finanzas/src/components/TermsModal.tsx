@@ -68,24 +68,24 @@ Repositorio oficial: github.com/hibiINOVA/novalab-3-apps-proyect
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="bg-[#1C2541] text-[#F8FAFC] w-full max-w-2xl p-6 rounded-xl shadow-2xl border border-[#3A506B] max-h-[85vh] overflow-y-auto">
-        <div className="flex justify-between items-start mb-4">
-          <h2 className="text-xl font-bold text-[#00FF87]">
+      <div className="panel-highlight w-full max-w-2xl p-0 max-h-[85vh] flex flex-col">
+        <div className="border-b border-[#1E293B] px-5 py-4 flex justify-between items-start">
+          <h2 className="tech-title text-sm">
             Términos y Condiciones de Uso y Aviso de Privacidad
           </h2>
           <button
             onClick={onClose}
-            className="text-[#00FF87] hover:text-[#00FF87]/80"
+            className="text-[#00FF87] hover:text-[#05080F] hover:bg-[#00FF87]/20 px-2 py-1 border border-[#00FF87]/40"
           >
             Cerrar
           </button>
         </div>
-        <pre className="text-sm text-[#CBD5E1] leading-relaxed whitespace-pre-wrap">
+        <div className="overflow-y-auto p-5 font-mono text-xs text-[#CBD5E1] leading-relaxed whitespace-pre-wrap max-h-[60vh]">
           {legalText}
-        </pre>
+        </div>
       </div>
     </div>
   );

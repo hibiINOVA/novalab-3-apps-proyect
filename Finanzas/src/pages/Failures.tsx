@@ -1,7 +1,14 @@
 import { useMemo, useState } from "react";
 import { useFailures } from "$lib/hooks";
 import { formatCurrency, monthLabel } from "$lib/format";
-import { Card, CardHeader, CardTitle, CardContent } from "$components/ui";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  SectionTitle,
+  KpiCard,
+} from "$components/ui";
 
 export function Failures() {
   const now = new Date();
@@ -10,7 +17,14 @@ export function Failures() {
   const { data: failures = [], isLoading } = useFailures(month);
 
   if (isLoading)
-    return <div className="p-6 text-[#6B7280]">Cargando fallas…</div>;
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando fallas…</p>
+        </div>
+      </div>
+    );
 
   const totals = useMemo(
     () =>
@@ -27,100 +41,72 @@ export function Failures() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <input
-          type="month"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          className="border border-[#D1D5DB] rounded-md px-3 py-2 text-sm"
-        />
-        <span className="text-[#6B7280] text-sm">{monthLabel(month)}</span>
-      </div>
-
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B132B]">Costo de fallas</h1>
-        <p className="text-[#6B7280]">
-          Gramos y dinero perdidos en impresiones fallidas (F-08)
-        </p>
+      <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center justify-between">
+        <div className="flex items-baseline gap-2">
+          <span className="tech-label">COSTO DE FALLAS</span>
+          <span className="tech-data text-sm">{monthLabel(month)}</span>
+        </div>
+        <div className="relative">
+          <label className="tech-label block mb-1">Mes</label>
+          <input
+            type="month"
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            className="input-tech"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Jobs fallados</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#DC2626]">
-              {totals.jobs}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Gramos perdidos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#DC2626]">
-              {totals.grams.toLocaleString("es-MX")} g
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Dinero perdido</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#DC2626]">
-              {formatCurrency(totals.money)}
-            </div>
-          </CardContent>
-        </Card>
+        <KpiCard label="Jobs fallados">{totals.jobs}</KpiCard>
+        <KpiCard label="Gramos perdidos">
+          {totals.grams.toLocaleString("es-MX")} g
+        </KpiCard>
+        <KpiCard label="Dinero perdido // MXN">
+          {formatCurrency(totals.money)}
+        </KpiCard>
       </div>
 
-      <Card>
+      <Card className="panel-highlight p-0">
         <CardHeader>
-          <CardTitle>Detalle por mes</CardTitle>
+          <CardTitle className="flex items-baseline gap-2">
+            <span className="tech-label text-[0.65rem]">Detalle por mes</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="table-tech">
               <thead>
-                <tr className="border-b border-[#E5E7EB]">
-                  <th className="pb-3 text-[#6B7280] font-semibold">Mes</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Jobs fallados
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Gramos perdidos
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Dinero perdido
-                  </th>
+                <tr>
+                  <th>Mes</th>
+                  <th className="text-right">Jobs fallados</th>
+                  <th className="text-right">Gramos perdidos</th>
+                  <th className="text-right">Dinero perdido</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody>
                 {failures.map((f) => (
-                  <tr key={f.month} className="hover:bg-[#F9FAFB]">
-                    <td className="py-3 font-medium">{monthLabel(f.month)}</td>
-                    <td className="py-3 tabular-nums text-right">
-                      {f.failed_jobs_count}
-                    </td>
-                    <td className="py-3 tabular-nums text-right">
+                  <tr key={f.month}>
+                    <td className="font-medium">{monthLabel(f.month)}</td>
+                    <td className="tech-data text-right font-medium">{f.failed_jobs_count}</td>
+                    <td className="tech-data text-right">
                       {f.grams_lost.toLocaleString("es-MX")} g
                     </td>
-                    <td className="py-3 tabular-nums text-right font-medium">
+                    <td className="tech-data text-right font-medium">
                       {formatCurrency(f.money_lost)}
                     </td>
                   </tr>
                 ))}
+                {failures.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="p-6 text-center text-[#64748B] font-mono">
+                      No hay fallas registradas en este mes.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          {failures.length === 0 && (
-            <div className="p-6 text-center text-[#6B7280]">
-              No hay fallas registradas en este mes.
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>

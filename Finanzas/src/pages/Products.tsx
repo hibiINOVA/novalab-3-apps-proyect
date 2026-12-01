@@ -8,13 +8,21 @@ import {
   CardContent,
   Badge,
   Money,
+  SectionTitle,
 } from "$components/ui";
 
 export function Products() {
   const { data: products = [], isLoading } = useProducts();
 
   if (isLoading)
-    return <div className="p-6 text-[#6B7280]">Cargando productos…</div>;
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando productos…</p>
+        </div>
+      </div>
+    );
 
   const sorted = useMemo(
     () => [...products].sort((a, b) => b.margin - a.margin),
@@ -23,73 +31,61 @@ export function Products() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B132B]">
-          Rentabilidad por producto
-        </h1>
-        <p className="text-[#6B7280]">Cuáles dejan más y menos margen (F-07)</p>
+      <div className="flex items-baseline gap-2">
+        <span className="tech-label">RENTABILIDAD POR PRODUCTO</span>
+        <span className="tech-data text-sm">Cuáles dejan más y menos margen (F-07)</span>
       </div>
 
-      <Card>
+      <Card className="panel-highlight p-0">
         <CardHeader>
-          <CardTitle>{sorted.length} producto(s)</CardTitle>
+          <CardTitle className="flex items-baseline gap-2">
+            <span className="tech-label text-[0.65rem]">{sorted.length} producto(s)</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="table-tech">
               <thead>
-                <tr className="border-b border-[#E5E7EB]">
-                  <th className="pb-3 text-[#6B7280] font-semibold">
-                    Producto
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Pedidos
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Ingresos
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Costos
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Ganancia
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Margen
-                  </th>
+                <tr>
+                  <th>Producto</th>
+                  <th className="text-right">Pedidos</th>
+                  <th className="text-right">Ingresos</th>
+                  <th className="text-right">Costos</th>
+                  <th className="text-right">Ganancia</th>
+                  <th className="text-right">Margen</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody>
                 {sorted.map((p) => (
-                  <tr key={p.product_id} className="hover:bg-[#F9FAFB]">
-                    <td className="py-3 font-medium">{p.product_name}</td>
-                    <td className="py-3 tabular-nums text-right">
-                      {p.orders_count}
-                    </td>
-                    <td className="py-3 tabular-nums text-right font-medium">
+                  <tr key={p.product_id}>
+                    <td className="font-medium">{p.product_name}</td>
+                    <td className="tech-data text-right font-medium">{p.orders_count}</td>
+                    <td className="tech-data text-right font-medium">
                       <Money value={p.income} />
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="tech-data text-right">
                       <Money value={p.costs} />
                     </td>
-                    <td className="py-3 tabular-nums text-right font-medium">
+                    <td className="tech-data text-right font-medium">
                       <Money value={p.profit} />
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="text-right">
                       <Badge variant={p.margin >= 0 ? "success" : "danger"}>
                         {formatPercent(p.margin)}
                       </Badge>
                     </td>
                   </tr>
                 ))}
+                {sorted.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="p-6 text-center text-[#64748B] font-mono">
+                      No hay datos de productos.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          {sorted.length === 0 && (
-            <div className="p-6 text-center text-[#6B7280]">
-              No hay datos de productos.
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>

@@ -1,0 +1,290 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── NOVALAB Design System — Cyberpunk Industrial / Hardware Lab ── */
+
+:root {
+  /* Paleta de diseño (tokens obligatorios) */
+  --bg-void: #05080f;
+  --bg-surface: #0b1120;
+  --bg-elevated: #111a2e;
+  --border-dim: #1e293b;
+  --border-glow: #00ff87;
+  --neon-mint: #00ff87;
+  --neon-cyan: #00e5ff;
+  --neon-amber: #ffb800;
+  --neon-crimson: #ff2a5f;
+
+  --text-primary: #f1f5f9;
+  --text-muted: #64748b;
+
+  /* Tipografía */
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --tech: 'Space Grotesk', Rajdhani, system-ui, sans-serif;
+  --body: Inter, Plus Jakarta Sans, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-color: var(--border-dim) var(--bg-surface);
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  font-family: var(--body);
+  color: var(--text-primary);
+  background: var(--bg-void);
+}
+
+/* ── Utilidades de jerarquía industrial ── */
+
+.tech-title {
+  font-family: var(--tech);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.tech-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tech-data {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* ── Contenedores técnicos ── */
+
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+}
+
+.panel-elevated {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+}
+
+.panel-highlight {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glow);
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgba(0, 255, 135, 0.08);
+}
+
+.input-tech {
+  width: 100%;
+  background: #0a0e1c;
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  color: var(--text-primary);
+  font-family: var(--body);
+  font-size: 0.95rem;
+  padding: 0.7rem 0.85rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-tech::placeholder {
+  color: var(--text-muted);
+}
+
+.input-tech:focus {
+  outline: none;
+  border-color: var(--border-glow);
+  box-shadow: 0 0 0 2px rgba(0, 255, 135, 0.15);
+}
+
+.select-tech {
+  width: 100%;
+  background: #0a0e1c;
+  border: 1px solid var(--border-dim);
+  border-radius: 3px;
+  color: var(--text-primary);
+  font-family: var(--body);
+  font-size: 0.95rem;
+  padding: 0.7rem 0.85rem;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.select-tech:focus {
+  outline: none;
+  border-color: var(--border-glow);
+  box-shadow: 0 0 0 2px rgba(0, 255, 135, 0.15);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: var(--bg-surface);
+  color: var(--neon-mint);
+  border: 1px solid var(--border-glow);
+  border-radius: 3px;
+  font-family: var(--tech);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary:not(:disabled):hover {
+  background: rgba(0, 255, 135, 0.12);
+  box-shadow: 0 0 18px rgba(0, 255, 135, 0.12);
+  border-color: var(--border-glow);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  color: var(--neon-mint);
+  border: none;
+  font-family: var(--tech);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 255, 135, 0.35);
+}
+
+.btn-ghost:hover {
+  color: var(--neon-mint);
+  text-decoration-color: var(--neon-mint);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--neon-crimson);
+  border: 1px solid var(--neon-crimson);
+  border-radius: 3px;
+  font-family: var(--tech);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-danger:hover {
+  background: var(--neon-crimson);
+  color: #05080f;
+  box-shadow: 0 0 16px rgba(255, 42, 95, 0.35);
+}
+
+/* ── Tablas ── */
+
+.table-tech {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--body);
+  font-size: 0.85rem;
+}
+
+.table-tech th {
+  background: #0a0e1c;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.table-tech td {
+  color: var(--text-primary);
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.table-tech tr:last-child td {
+  border-bottom: none;
+}
+
+.table-tech tr:hover td {
+  background: rgba(0, 255, 135, 0.03);
+}
+
+/* ── Badges ── */
+
+.badge-tech {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 0.18rem 0.5rem;
+}
+
+.badge-ok { color: var(--neon-mint); border-color: var(--neon-mint); background: rgba(0, 255, 135, 0.08); }
+.badge-info { color: var(--neon-cyan); border-color: var(--neon-cyan); background: rgba(0, 229, 255, 0.08); }
+.badge-warn { color: var(--neon-amber); border-color: var(--neon-amber); background: rgba(255, 184, 0, 0.08); }
+.badge-danger { color: var(--neon-crimson); border-color: var(--neon-crimson); background: rgba(255, 42, 95, 0.08); }
+
+/* ── Alertas ── */
+
+.alert-tech {
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  font-family: var(--body);
+}
+
+.alert-error {
+  background: rgba(255, 42, 95, 0.08);
+  border-color: var(--neon-crimson);
+  color: var(--neon-crimson);
+}
+
+.alert-info {
+  background: rgba(0, 229, 255, 0.06);
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+/* ── Scrollbar ── */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-surface); }
+::-webkit-scrollbar-thumb { background: var(--border-dim); border-radius: 4px; border: 2px solid var(--bg-surface); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }

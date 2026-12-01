@@ -7,6 +7,8 @@ import {
   CardTitle,
   Badge,
   Money,
+  SectionTitle,
+  KpiCard,
 } from "$components/ui";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -18,7 +20,14 @@ export function UserStats() {
   const { data, isLoading } = useUserStats();
 
   if (isLoading)
-    return <div className="p-6 text-[#6B7280]">Cargando estadísticas…</div>;
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando estadísticas…</p>
+        </div>
+      </div>
+    );
 
   const users = data?.users ?? [];
 
@@ -49,141 +58,87 @@ export function UserStats() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B132B]">
-          Estadísticas por usuario
-        </h1>
-        <p className="text-[#6B7280]">
+      <div className="flex items-baseline gap-2">
+        <span className="tech-label">ESTADÍSTICAS POR USUARIO</span>
+        <span className="tech-data text-sm">
           Métricas de cada operador de la organización: órdenes, ingresos,
           costos, ganancia y trabajos de impresión.
-        </p>
+        </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Usuarios</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              {users.length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Órdenes totales</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              {totals.orders}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Ingresos totales</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              <Money value={totals.income} />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Ganancia total</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-[#0B132B]">
-              <Money value={totals.profit} />
-            </div>
-          </CardContent>
-        </Card>
+        <KpiCard label="Usuarios">{users.length}</KpiCard>
+        <KpiCard label="Órdenes totales">{totals.orders}</KpiCard>
+        <KpiCard label="Ingresos totales // MXN">
+          <Money value={totals.income} />
+        </KpiCard>
+        <KpiCard label="Ganancia total // NET">
+          <Money value={totals.profit} />
+        </KpiCard>
       </div>
 
-      <Card>
+      <Card className="panel-highlight p-0">
         <CardHeader>
-          <CardTitle>{users.length} usuario(s)</CardTitle>
+          <CardTitle className="flex items-baseline gap-2">
+            <span className="tech-label text-[0.65rem]">{users.length} usuario(s)</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="table-tech">
               <thead>
-                <tr className="border-b border-[#E5E7EB]">
-                  <th className="pb-3 text-[#6B7280] font-semibold">Usuario</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Rol</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Órdenes
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Ingresos
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Costos
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Ganancia
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Margen
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Jobs
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Completados
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Fallados
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Minutos impresos
-                  </th>
+                <tr>
+                  <th>Usuario</th>
+                  <th className="text-right">Rol</th>
+                  <th className="text-right">Órdenes</th>
+                  <th className="text-right">Ingresos</th>
+                  <th className="text-right">Costos</th>
+                  <th className="text-right">Ganancia</th>
+                  <th className="text-right">Margen</th>
+                  <th className="text-right">Jobs</th>
+                  <th className="text-right">Completados</th>
+                  <th className="text-right">Fallados</th>
+                  <th className="text-right">Minutos impresos</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody>
                 {users.map((u) => (
-                  <tr key={u.user_id} className="hover:bg-[#F9FAFB]">
-                    <td className="py-3 font-medium">{u.user_name}</td>
-                    <td className="py-3 text-[#6B7280]">{u.user_email}</td>
-                    <td className="py-3">
+                  <tr key={u.user_id}>
+                    <td className="font-medium">{u.user_name}</td>
+                    <td className="text-right text-[#64748B] font-mono">{u.user_email}</td>
+                    <td className="text-right">
                       <Badge variant="default">{ROLE_LABELS[u.role]}</Badge>
                     </td>
-                    <td className="py-3 tabular-nums text-right">
-                      {u.orders_count}
-                    </td>
-                    <td className="py-3 tabular-nums text-right font-medium">
+                    <td className="tech-data text-right font-medium">{u.orders_count}</td>
+                    <td className="tech-data text-right font-medium">
                       <Money value={u.income} />
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="tech-data text-right">
                       <Money value={u.costs} />
                     </td>
-                    <td className="py-3 tabular-nums text-right font-medium">
+                    <td className="tech-data text-right font-medium">
                       <Money value={u.profit} />
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="text-right">
                       <Badge variant={u.margin >= 0 ? "success" : "danger"}>
                         {formatPercent(u.margin)}
                       </Badge>
                     </td>
-                    <td className="py-3 tabular-nums text-right">
-                      {u.jobs_started}
-                    </td>
-                    <td className="py-3 tabular-nums text-right text-[#059669]">
+                    <td className="tech-data text-right">{u.jobs_started}</td>
+                    <td className="tech-data text-right text-[#00FF87]">
                       {u.jobs_completed}
                     </td>
-                    <td className="py-3 tabular-nums text-right text-[#DC2626]">
+                    <td className="tech-data text-right text-[#FF2A5F]">
                       {u.jobs_failed}
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="tech-data text-right">
                       {u.minutes_printed.toLocaleString("es-MX")}
                     </td>
                   </tr>
                 ))}
                 {users.length === 0 && (
                   <tr>
-                    <td colSpan={11} className="p-6 text-center text-[#6B7280]">
+                    <td colSpan={11} className="p-6 text-center text-[#64748B] font-mono">
                       No hay estadísticas de usuarios aún.
                     </td>
                   </tr>
@@ -191,7 +146,7 @@ export function UserStats() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm text-[#6B7280]">
+          <p className="mt-3 text-xs text-[#64748B] font-mono">
             Nota: las métricas se atribuyen al usuario que creó la orden o
             inició el job de impresión. Requieren que los datos hayan sido
             generados con el backend actualizado (campo `user_id` en órdenes y
@@ -201,54 +156,42 @@ export function UserStats() {
       </Card>
 
       {totals.jobsStarted > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Resumen de impresión</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Jobs iniciados</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-[#0B132B]">
-                    {totals.jobsStarted}
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Completados</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-[#059669]">
-                    {totals.jobsCompleted}
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Fallados</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-[#DC2626]">
-                    {totals.jobsFailed}
-                  </div>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Minutos impresos</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-[#0B132B]">
-                    {totals.minutes.toLocaleString("es-MX")}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </CardContent>
+        <Card className="panel p-5 space-y-3">
+          <SectionTitle>Resumen de impresión</SectionTitle>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <Card className="p-3">
+              <CardHeader>
+                <CardTitle className="text-xs">Jobs iniciados</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="tech-data text-xl">{totals.jobsStarted}</div>
+              </CardContent>
+            </Card>
+            <Card className="p-3">
+              <CardHeader>
+                <CardTitle className="text-xs">Completados</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="tech-data text-xl text-[#00FF87]">{totals.jobsCompleted}</div>
+              </CardContent>
+            </Card>
+            <Card className="p-3">
+              <CardHeader>
+                <CardTitle className="text-xs">Fallados</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="tech-data text-xl text-[#FF2A5F]">{totals.jobsFailed}</div>
+              </CardContent>
+            </Card>
+            <Card className="p-3">
+              <CardHeader>
+                <CardTitle className="text-xs">Minutos impresos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="tech-data text-xl">{totals.minutes.toLocaleString("es-MX")}</div>
+              </CardContent>
+            </Card>
+          </div>
         </Card>
       )}
     </div>

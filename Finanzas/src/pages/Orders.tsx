@@ -8,6 +8,7 @@ import {
   CardContent,
   Badge,
   Money,
+  SectionTitle,
 } from "$components/ui";
 
 const STATUS_ORDER: Record<string, number> = {
@@ -68,10 +69,12 @@ export function Orders() {
   }, [orders, sort, dir]);
 
   if (isLoading)
-    return <div className="p-6 text-[#6B7280]">Cargando pedidos…</div>;
+    return (
+      <div className="p-6 tech-label text-center">Cargando pedidos…</div>
+    );
   if (error)
     return (
-      <div className="p-6 text-[#DC2626]">
+      <div className="p-6 text-[#FF2A5F] text-center font-mono">
         {error instanceof Error ? error.message : String(error)}
       </div>
     );
@@ -95,9 +98,9 @@ export function Orders() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row gap-4 items-end lg:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0B132B]">Pedidos</h1>
-          <p className="text-[#6B7280]">{monthLabel(month)}</p>
+        <div className="flex items-baseline gap-2">
+          <span className="tech-label">PEDIDOS</span>
+          <span className="tech-data text-sm">{monthLabel(month)}</span>
         </div>
         <div className="ml-auto flex flex-col sm:flex-row gap-2">
           <button
@@ -122,27 +125,8 @@ export function Orders() {
                 ]),
               )
             }
-            className="px-4 py-2 bg-[#0B132B] text-white rounded-md text-sm font-semibold flex items-center gap-2"
+            className="btn-primary"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 10H1M4 16V5a2 2 0 012-2h10a2 2 0 012 2v11"
-              />
-            </svg>
             Exportar CSV
           </button>
         </div>
@@ -150,115 +134,120 @@ export function Orders() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
         <div className="relative">
+          <label className="tech-label block mb-1">Mes</label>
           <input
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm bg-white"
+            className="input-tech"
           />
         </div>
         <div className="relative">
+          <label className="tech-label block mb-1">Filtrar</label>
           <input
             type="text"
-            placeholder="Filtrar por folio o cliente"
+            placeholder="Folio o cliente"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm bg-white"
+            className="input-tech"
           />
         </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 text-sm bg-white"
-        >
-          <option value="">Todos los estados</option>
-          {Object.keys(STATUS_ORDER).map((s) => (
-            <option key={s} value={s}>
-              {s.charAt(0).toUpperCase() + s.slice(1)}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <label className="tech-label block mb-1">Estado</label>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="select-tech"
+          >
+            <option value="">Todos los estados</option>
+            {Object.keys(STATUS_ORDER).map((s) => (
+              <option key={s} value={s}>
+                {s.charAt(0).toUpperCase() + s.slice(1)}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="flex items-end">
           <button
             onClick={() => setDir(dir === "asc" ? "desc" : "asc")}
-            className="px-4 py-2 border border-[#D1D5DB] rounded-md text-sm bg-white hover:bg-[#F3F4F6]"
+            className="px-3 py-2 border border-[#1E293B] rounded-none text-xs font-mono text-[#00FF87] bg-[#0A0E1C] hover:bg-[#00FF87]/10"
           >
             {dir === "asc" ? "↓" : "↑"}
           </button>
         </div>
       </div>
 
-      <Card>
+      <Card className="panel-highlight p-0">
         <CardHeader>
-          <div className="flex justify-between items-baseline">
-            <CardTitle>{sorted.length} pedido(s)</CardTitle>
-          </div>
+          <CardTitle className="flex items-baseline gap-2">
+            <span className="tech-label text-[0.65rem]">{sorted.length} pedido(s)</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="table-tech">
               <thead>
-                <tr className="border-b border-[#E5E7EB]">
+                <tr>
                   <th
-                    className="pb-3 text-[#6B7280] font-semibold cursor-pointer hover:text-[#0B132B]"
                     onClick={() => setSort("folio")}
+                    className="cursor-pointer select-none"
                   >
                     Folio
                   </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Cliente</th>
+                  <th>Cliente</th>
                   <th
-                    className="pb-3 text-[#6B7280] font-semibold cursor-pointer hover:text-[#0B132B]"
                     onClick={() => setSort("total")}
+                    className="cursor-pointer select-none text-right"
                   >
                     Total
                   </th>
                   <th
-                    className="pb-3 text-[#6B7280] font-semibold cursor-pointer hover:text-[#0B132B]"
                     onClick={() => setSort("created")}
+                    className="cursor-pointer select-none text-right"
                   >
                     Fecha
                   </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold">Estado</th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Ganancia
-                  </th>
-                  <th className="pb-3 text-[#6B7280] font-semibold text-right">
-                    Margen
-                  </th>
+                  <th>Estado</th>
+                  <th className="text-right">Ganancia</th>
+                  <th className="text-right">Margen</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody>
                 {sorted.map((o) => (
-                  <tr key={o.id} className="hover:bg-[#F9FAFB]" data-testid={`finance-order-row-${o.id}`}>
-                    <td className="py-3 font-medium" data-field-key="folio">{o.folio}</td>
-                    <td className="py-3" data-field-key="customer_name">{o.customer_name}</td>
-                    <td className="py-3 tabular-nums font-medium" data-field-key="total">
+                  <tr key={o.id} data-testid={`finance-order-row-${o.id}`}>
+                    <td className="font-mono font-bold" data-field-key="folio">
+                      {o.folio}
+                    </td>
+                    <td data-field-key="customer_name">{o.customer_name}</td>
+                    <td className="tech-data text-right font-medium" data-field-key="total">
                       <Money value={o.total} />
                     </td>
-                    <td className="py-3 text-[#6B7280]" data-field-key="created_at">
+                    <td className="text-[#64748B] font-mono text-right" data-field-key="created_at">
                       {formatDateISO(o.created_at)}
                     </td>
-                    <td className="py-3" data-field-key="status">
+                    <td data-field-key="status">
                       <Badge variant="default">{o.status}</Badge>
                     </td>
-                    <td className="py-3 tabular-nums text-right font-medium" data-field-key="profit">
+                    <td className="tech-data text-right font-medium" data-field-key="profit">
                       <Money value={o.profit} />
                     </td>
-                    <td className="py-3 tabular-nums text-right" data-field-key="margin">
+                    <td className="text-right" data-field-key="margin">
                       <Badge variant={o.margin >= 0 ? "success" : "danger"}>
                         {formatPercent(o.margin)}
                       </Badge>
                     </td>
                   </tr>
                 ))}
+                {sorted.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="p-6 text-center text-[#64748B] font-mono">
+                      No hay pedidos en este periodo.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          {sorted.length === 0 && (
-            <div className="p-6 text-center text-[#6B7280]">
-              No hay pedidos en este periodo.
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>
