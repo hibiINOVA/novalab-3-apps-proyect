@@ -149,6 +149,11 @@ export function Register() {
                   <span
                     onClick={() => setTermsModalOpen(true)}
                     className="cursor-pointer"
+                    style={{
+                      color: "var(--neon-cyan)",
+                      textDecoration: "underline",
+                      textDecorationColor: "rgba(0, 229, 255, 0.35)",
+                    }}
                   >
                     Términos y Condiciones de Uso y Aviso de Privacidad
                   </span>
