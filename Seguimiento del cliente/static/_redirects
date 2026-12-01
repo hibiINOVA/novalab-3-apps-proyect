@@ -1,0 +1,3 @@
+# Cloudflare Pages SPA fallback para Cloudflare Pages
+# Permite que un cliente abra o recargue directamente /p/{token} sin obtener 404.
+/* /index.html 200

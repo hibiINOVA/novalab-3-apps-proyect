@@ -158,3 +158,80 @@ echo "--- venv backend ---"; ls "Backend único/.venv" 2>/dev/null || echo "NO E
 ---
 
 Cuando estés de acuerdo, dime y procedo con el **levantamiento (Fase A)** como servidor en la Pi.
+
+---
+
+## 6. Despliegue con URLs fijas (Cloudflare Pages + Tailscale Funnel)
+
+Esta sección documenta la migración de la URL temporal (`trycloudflare.com`) a una URL fija gratuita, sin comprar dominio.
+
+### 6.1 Archivos creados para Cloudflare Pages
+
+**Seguimiento del cliente/static/_redirects** (SPA fallback para `/p/{token}`):
+```text
+/* /index.html 200
+```
+
+**Seguimiento del cliente/.env.production.example**:
+```
+BASE_PATH=
+VITE_API_BASE_URL=https://REEMPLAZAR-CON-TU-URL.ts.net/api/public
+```
+
+**Finanzas/public/_redirects** (SPA fallback):
+```text
+/* /index.html 200
+```
+
+**Finanzas/.env.production.example**:
+```
+VITE_API_BASE_URL=https://REEMPLAZAR-CON-TU-URL.ts.net/api
+```
+
+Comando para crear los archivos y dar permisos al script:
+```bash
+# Crear _redirects y .env.production.example (ver sección 6.1)
+# Luego hacer ejecutable el script de migración:
+chmod +x scripts/switch_to_fixed_tunnel.sh
+```
+
+### 6.2 Script de migración de túnel: `scripts/switch_to_fixed_tunnel.sh`
+
+Creado en la raíz del repositorio y marcado como ejecutable. El script:
+
+1. Verifica que `tailscale` esté instalado y autenticado (`tailscale status`). Si no, imprime `sudo tailscale up` y se detiene **sin matar** el túnel viejo.
+2. Verifica que el backend en `:8082` y el filtro público nginx en `:8091` respondan `200 OK` en `/health` y `/api/public/branding`.
+3. Activa Tailscale Funnel **solo** en el puerto filtrado `:8091` (`sudo tailscale funnel --bg 8091`), nunca en `:8082` directo ni en puertos de cámaras (`8080`, `8081`, `8090`).
+4. Obtiene la URL fija (`tailscale funnel status`) y valida con `curl` que `<NUEVA_URL>/health` y `<NUEVA_URL>/api/public/branding` devuelvan `200 OK`, y que `<NUEVA_URL>/api/finance/summary` y `<NUEVA_URL>/admin` sigan bloqueados (`401/403/404`).
+5. Solo si todo pasa: detiene `cloudflared` (`pkill -f "cloudflared.*8091"`), elimina `Backend único/test_e2e.db` (y `-wal`/`-shm`), e imprime la URL fija final.
+
+Uso (ejecutar en la Raspberry Pi):
+```bash
+cd /home/hibi/novalab-3-apps-proyect
+./scripts/switch_to_fixed_tunnel.sh
+```
+
+### 6.3 Tabla final de puertos de la Raspberry Pi (192.168.1.84)
+
+| Puerto | Servicio | Observaciones |
+|--------|----------|---------------|
+| 8080 | ustreamer (cámara HP) | solo en 127.0.0.1 — NO es novalab |
+| 8081 | ustreamer (cámara genérica) | solo en 127.0.0.1 — NO es novalab |
+| 8082 | Backend NOVALAB (privado) | expuesto solo en LAN, detrás de filtro |
+| 8083 | Servicio del sistema | NO es novalab |
+| 8090 | youtube_live.py | NO es novalab |
+| 8091 | Filtro público nginx → backend :8082 | expuesto por Tailscale Funnel |
+
+### 6.4 Pasos exactos (3 clics) en Cloudflare Pages
+
+Conectar el repositorio de GitHub para **Seguimiento del cliente**:
+
+1. **Crear proyecto**: en el panel web de Cloudflare Pages, haz clic en "Create a project" → "Connect to Git" y selecciona el repositorio de NOVALAB en GitHub.
+2. **Configurar build**: en "Set up builds and deployments", establece:
+   - **Root directory**: `Seguimiento del cliente`
+   - **Build command**: `BASE_PATH="" npm run build`
+   - **Output directory**: `build`
+3. **Desplegar**: haz clic en "Save and Deploy". La app quedará disponible en `https://novalab-seguimiento.pages.dev`.
+
+> Producción y Finanzas pueden desplegarse igual como proyectos privados en Cloudflare Pages (misma estructura `_redirects` + `.env.production.example`), o quedarse en la red local en `http://192.168.1.84:8082`. Ambas requieren login JWT y el backend bloquea a operadores en Finanzas con 403.
+
