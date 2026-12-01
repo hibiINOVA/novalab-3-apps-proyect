@@ -1,9 +1,19 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import { useAuth } from "$lib/auth";
 import { Navbar } from "$components/Navbar";
 
+const TERMS_KEY = "novalab_terms_accepted_v1";
+
 export function Layout() {
-  const { logout, user } = useAuth();
+  const { logout, user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated && localStorage.getItem(TERMS_KEY) !== "true") {
+      navigate("/login", { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   return (
     <div className="flex h-screen flex-col bg-[#f3f4f6]">

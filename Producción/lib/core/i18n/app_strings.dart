@@ -292,4 +292,19 @@ abstract final class AppStrings {
   static const String delete = 'Eliminar';
   static const String cancel = 'Cancelar';
   static const String search = 'Buscar';
+
+  // Términos y condiciones / Privacidad (legal)
+  static const String termsTitle = 'Términos y Condiciones de Uso';
+  static const String termsPrivacyTitle = 'Términos y Condiciones de Uso y Aviso de Privacidad';
+  static const String termsAcceptCheckbox =
+      'He leído y acepto los Términos y Condiciones de Uso y el Aviso de Privacidad';
+  static const String termsReadLink = 'Leer Términos y Condiciones';
+  static const String termsModalClose = 'Cerrar';
+  static const String termsFooterLink = 'Términos y Condiciones';
+  static const String termsPrivacyFooterLink = 'Aviso de Privacidad';
+  static const String termsConsentNotice =
+      'Al iniciar sesión aceptas nuestros Términos y Condiciones de Uso y Aviso de Privacidad.';
+  static const String termsRequired = 'Debes aceptar los Términos y Condiciones para continuar.';
+  static const String termsNotAccepted =
+      'Debes aceptar los Términos y Condiciones antes de acceder al sistema.';
 }

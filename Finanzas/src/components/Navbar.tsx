@@ -1,5 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "$lib/auth";
+import { TermsModal } from "$components/TermsModal";
 
 interface NavbarProps {
   user: { name?: string | null; email?: string } | null;
@@ -9,6 +11,7 @@ interface NavbarProps {
 export function Navbar({ user, onLogout }: NavbarProps) {
   const navigate = useNavigate();
   const { isOwner: isOwnerRole } = useAuth();
+  const [termsOpen, setTermsOpen] = useState(false);
 
   const items = [
     { to: "/", label: "Resumen" },
@@ -47,6 +50,12 @@ export function Navbar({ user, onLogout }: NavbarProps) {
                 {item.label}
               </Link>
             ))}
+            <a
+              onClick={() => setTermsOpen(true)}
+              className="px-3 py-2 rounded-md transition text-[#00FF87] hover:text-[#00FF87]/80 underline"
+            >
+              Términos y Privacidad
+            </a>
           </nav>
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-300 hidden sm:block">
@@ -65,6 +74,9 @@ export function Navbar({ user, onLogout }: NavbarProps) {
           </div>
         </div>
       </div>
+      {termsOpen && (
+        <TermsModal open={termsOpen} onClose={() => setTermsOpen(false)} />
+      )}
     </header>
   );
 }

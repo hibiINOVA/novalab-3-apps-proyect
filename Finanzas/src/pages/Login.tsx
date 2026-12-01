@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { financeApi } from "$lib/api";
 import { useAuth } from "$lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "$components/ui";
+import { TermsModal } from "$components/TermsModal";
+
+const TERMS_KEY = "novalab_terms_accepted_v1";
 
 export function Login() {
   const { login } = useAuth();
@@ -11,10 +14,20 @@ export function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsLoading, setTermsLoading] = useState(true);
+  const [termsModalOpen, setTermsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem(TERMS_KEY);
+    setTermsAccepted(stored === "true");
+    setTermsLoading(false);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!termsAccepted) return;
     setLoading(true);
     try {
       const res = await financeApi.login({ email, password });
@@ -23,6 +36,7 @@ export function Login() {
         return;
       }
       login(res);
+      localStorage.setItem(TERMS_KEY, "true");
       navigate("/", { replace: true });
     } catch (err: any) {
       setError(
@@ -44,43 +58,77 @@ export function Login() {
             {error}
           </div>
         )}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-[#6B7280] mb-1">
-              Correo electrónico
-            </label>
-            <input
-              type="email"
-              required
-              className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00FF87]"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+        {termsLoading ? (
+          <div className="text-xs text-[#6B7280] text-center">Cargando…</div>
+        ) : (
+          <>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-[#6B7280] mb-1">
+                  Correo electrónico
+                </label>
+                <input
+                  type="email"
+                  required
+                  className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00FF87]"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-[#6B7280] mb-1">
+                  Contraseña
+                </label>
+                <input
+                  type="password"
+                  required
+                  className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00FF87]"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <div className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked={termsAccepted}
+                  onChange={(e) => setTermsAccepted(e.target.checked)}
+                  className="mt-1 rounded border-[#D1D5DB] text-[#00FF87] focus:ring-[#00FF87]"
+                  disabled={loading}
+                />
+                <label className="text-sm text-[#6B7280] leading-none cursor-pointer select-none">
+                  He leído y acepto los{" "}
+                  <span
+                    onClick={() => setTermsModalOpen(true)}
+                    className="text-[#00FF87] underline hover:text-[#00FF87]/80"
+                  >
+                    Términos y Condiciones de Uso y Aviso de Privacidad
+                  </span>
+                  .
+                </label>
+              </div>
+              {!termsAccepted && (
+                <p className="text-xs text-[#B91C1C] text-center">
+                  Debes aceptar los Términos y Condiciones para continuar.
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={loading || !termsAccepted}
+                className="w-full bg-[#0B132B] text-white py-2 rounded-md font-semibold disabled:opacity-60 hover:bg-[#0B132B]/90"
+              >
+                {loading ? "Ingresando…" : "Ingresar"}
+              </button>
+            </form>
+            <p className="text-xs text-[#6B7280] text-center">
+              Créditos de demo: <strong>dueno@novalab.mx</strong> /{" "}
+              <strong>novalab</strong>
+            </p>
+            <TermsModal
+              open={termsModalOpen}
+              onClose={() => setTermsModalOpen(false)}
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-[#6B7280] mb-1">
-              Contraseña
-            </label>
-            <input
-              type="password"
-              required
-              className="w-full border border-[#D1D5DB] rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#00FF87]"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#0B132B] text-white py-2 rounded-md font-semibold disabled:opacity-60 hover:bg-[#0B132B]/90"
-          >
-            {loading ? "Ingresando…" : "Ingresar"}
-          </button>
-        </form>
-        <p className="text-xs text-[#6B7280] text-center">
-          Créditos de demo: <strong>dueno@novalab.mx</strong> /{" "}
-          <strong>novalab</strong>
-        </p>
+          </>
+        )}
       </CardContent>
     </Card>
   );

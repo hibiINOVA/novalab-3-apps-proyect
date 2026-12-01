@@ -6,6 +6,8 @@ import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/design_tokens.dart';
 import '../auth_providers.dart';
 import '../auth_state.dart';
+import '../data/auth_token_store.dart';
+import 'terms_modal.dart';
 
 /// Pantalla de inicio de sesión (P-01).
 class LoginScreen extends ConsumerStatefulWidget {
@@ -20,6 +22,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _termsAccepted = false;
+  bool _termsLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTermsAccepted();
+  }
+
+  Future<void> _loadTermsAccepted() async {
+    try {
+      final accepted = await ref.read(authTokenStoreProvider).readTermsAccepted();
+      if (mounted) setState(() => _termsAccepted = accepted);
+    } finally {
+      if (mounted) setState(() => _termsLoading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -30,13 +49,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_termsAccepted) {
+      setState(() {});
+      return;
+    }
     FocusScope.of(context).unfocus();
-    await ref
+    final ok = await ref
         .read(authControllerProvider.notifier)
         .signIn(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
+    if (ok && mounted) {
+      await ref.read(authTokenStoreProvider).saveTermsAccepted(true);
+      setState(() => _termsAccepted = true);
+    }
   }
 
   @override
@@ -122,35 +149,102 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : null,
                   ),
                   const SizedBox(height: DesignTokens.spaceLg),
-                  if (errorMessage != null) ...<Widget>[
-                    Text(
-                      errorMessage,
-                      key: const Key('login-error'),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+                  if (_termsLoading)
+                    const Center(
+                      child: SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
+                    )
+                  else ...<Widget>[
+                    if (errorMessage != null) ...<Widget>[
+                      Text(
+                        errorMessage,
+                        key: const Key('login-error'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                      const SizedBox(height: DesignTokens.spaceMd),
+                    ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Checkbox(
+                          value: _termsAccepted,
+                          onPressed: isSubmitting
+                              ? null
+                              : (value) => setState(
+                                    () => _termsAccepted = value ?? false,
+                                  ),
+                        ),
+                        const SizedBox(width: DesignTokens.spaceXs),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                AppStrings.termsAcceptCheckbox,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              const SizedBox(height: DesignTokens.spaceXs),
+                              GestureDetector(
+                                onTap: () => showDialog<void>(
+                                  context: context,
+                                  builder: (_) => const TermsModal(),
+                                ),
+                                child: Text(
+                                  AppStrings.termsReadLink,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (!_termsAccepted && !_termsLoading)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: DesignTokens.spaceXs,
+                        ),
+                        child: Text(
+                          AppStrings.termsRequired,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: DesignTokens.spaceMd),
+                    FilledButton(
+                      onPressed:
+                          isSubmitting || !_termsAccepted ? null : _submit,
+                      child: isSubmitting
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child:
+                                  CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text(AppStrings.loginSubmit),
                     ),
                     const SizedBox(height: DesignTokens.spaceMd),
+                    TextButton(
+                      key: const Key('go-to-register'),
+                      onPressed: isSubmitting
+                          ? null
+                          : () => context.go('/register'),
+                      child: const Text(AppStrings.loginGoToRegister),
+                    ),
                   ],
-                  FilledButton(
-                    onPressed: isSubmitting ? null : _submit,
-                    child: isSubmitting
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text(AppStrings.loginSubmit),
-                  ),
-                  const SizedBox(height: DesignTokens.spaceMd),
-                  TextButton(
-                    key: const Key('go-to-register'),
-                    onPressed: isSubmitting
-                        ? null
-                        : () => context.go('/register'),
-                    child: const Text(AppStrings.loginGoToRegister),
-                  ),
                 ],
               ),
             ),

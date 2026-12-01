@@ -6,6 +6,7 @@ import '../../../core/branding/branding_provider.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/design_tokens.dart';
 import '../../auth/auth_providers.dart';
+import '../../auth/presentation/terms_modal.dart';
 import '../../orders/presentation/customers_tab.dart';
 import '../../organization/organization_providers.dart';
 import '../../organization/presentation/edit_organization_dialog.dart';
@@ -129,6 +130,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ),
           ],
+          IconButton(
+            tooltip: AppStrings.termsFooterLink,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => const TermsModal(),
+            ),
+            icon: const Icon(Icons.description_outlined),
+          ),
           IconButton(
             tooltip: AppStrings.logout,
             onPressed: () =>

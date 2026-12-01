@@ -194,4 +194,20 @@ context('NOVALAB — Seguridad y Multi-tenant (rbac_and_isolation)', () => {
       })
     })
   })
+
+  it('C-08: portal de Seguimiento no bloquea el ingreso (consentimiento tácito) y expone el enlace legal', () => {
+    // El portal de seguimiento opera con consentimiento tácito: no debe exigir
+    // checkbox ni bloquear la consulta de pedidos, pero sí debe exponer un
+    // aviso claro y un enlace al texto completo de Términos y Privacidad.
+    cy.visit(`${SEGUIMIENTO_URL}/`, { failOnStatusCode: false }).then(() => {
+      cy.get('body').should(($body) => {
+        const html = $body.html() || ''
+        // No debe haber un bloqueo de términos que impida el ingreso
+        expect(html).to.not.contain('novalab_terms_accepted')
+        // El enlace legal debe estar visible en el footer
+        expect(html).to.contain('Términos y Condiciones de Uso')
+        expect(html).to.contain('Aviso de Privacidad')
+      })
+    })
+  })
 })

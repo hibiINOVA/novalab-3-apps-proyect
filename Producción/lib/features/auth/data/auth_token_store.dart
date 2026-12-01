@@ -16,6 +16,12 @@ abstract interface class AuthTokenStore {
   Future<void> save(AuthState state);
 
   Future<void> clear();
+
+  /// Devuelve si el usuario ya aceptó los Términos y Condiciones (v1).
+  Future<bool> readTermsAccepted();
+
+  /// Guarda si el usuario aceptó los Términos y Condiciones (v1).
+  Future<void> saveTermsAccepted(bool accepted);
 }
 
 class SharedPreferencesAuthTokenStore implements AuthTokenStore {
@@ -26,6 +32,7 @@ class SharedPreferencesAuthTokenStore implements AuthTokenStore {
   static const String _accessKey = 'auth.access_token';
   static const String _refreshKey = 'auth.refresh_token';
   static const String _userKey = 'auth.user';
+  static const String _termsKey = 'novalab_terms_accepted_v1';
 
   @override
   Future<AuthState?> read() async {
@@ -61,6 +68,14 @@ class SharedPreferencesAuthTokenStore implements AuthTokenStore {
     await _prefs.remove(_userKey);
   }
 
+  @override
+  Future<bool> readTermsAccepted() async =>
+      _prefs.getBool(_termsKey) ?? false;
+
+  @override
+  Future<void> saveTermsAccepted(bool accepted) async =>
+      await _prefs.setBool(_termsKey, accepted);
+
   String _encodeUser(User user) => jsonEncode(<String, Object?>{
     'id': user.id,
     'name': user.name,
@@ -88,6 +103,7 @@ class SharedPreferencesAuthTokenStore implements AuthTokenStore {
 /// Implementación en memoria para pruebas.
 class InMemoryAuthTokenStore implements AuthTokenStore {
   AuthState? _state;
+  bool _termsAccepted = false;
 
   @override
   Future<AuthState?> read() async => _state;
@@ -97,4 +113,11 @@ class InMemoryAuthTokenStore implements AuthTokenStore {
 
   @override
   Future<void> clear() async => _state = null;
+
+  @override
+  Future<bool> readTermsAccepted() async => _termsAccepted;
+
+  @override
+  Future<void> saveTermsAccepted(bool accepted) async =>
+      _termsAccepted = accepted;
 }
