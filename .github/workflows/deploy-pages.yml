@@ -79,23 +79,198 @@ jobs:
           <head>
             <meta charset="utf-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <title>NOVALAB — Ecosistema</title>
+            <title>NOVALAB — Terminal de Selección</title>
             <style>
-              body { font-family: system-ui, sans-serif; background: #0B132B; color: #F8FAFC; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-              .card { background: #1C2541; padding: 2rem; border-radius: 12px; max-width: 420px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,.4); }
-              h1 { color: #00FF87; margin-top: 0; letter-spacing: 1px; }
-              a { display: block; padding: 14px 18px; margin: 12px 0; background: #0B132B; color: #F8FAFC; text-decoration: none; border-radius: 8px; border: 1px solid #3A506B; font-weight: 600; }
-              a:hover { border-color: #00FF87; color: #00FF87; }
+              :root {
+                --bg-void: #05080f;
+                --bg-surface: #0b1120;
+                --border-dim: #1e293b;
+                --border-glow: #00ff87;
+                --neon-mint: #00ff87;
+                --neon-cyan: #00e5ff;
+                --neon-amber: #ffb800;
+                --text-primary: #f1f5f9;
+                --text-muted: #64748b;
+                --mono: 'JetBrains Mono', ui-monospace, monospace;
+                --tech: 'Space Grotesk', Rajdhani, system-ui, sans-serif;
+              }
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              html, body {
+                height: 100%;
+                background: var(--bg-void);
+                color: var(--text-primary);
+                font-family: var(--tech);
+                overflow-x: hidden;
+              }
+              body {
+                background-image:
+                  radial-gradient(circle at 50% 50%, #0a1028 0%, var(--bg-void) 60%),
+                  linear-gradient(rgba(0, 255, 135, 0.03), rgba(0, 255, 135, 0.03)),
+                  linear-gradient(90deg, rgba(0, 255, 135, 0.02) 1px, transparent 1px),
+                  linear-gradient(0deg, rgba(0, 255, 135, 0.02) 1px, transparent 1px);
+                background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 1.5rem;
+              }
+              .console {
+                width: 100%;
+                max-width: 720px;
+                border: 1px solid var(--border-dim);
+                border-top: 3px solid var(--border-glow);
+                background: var(--bg-surface);
+                box-shadow: 0 0 30px rgba(0, 255, 135, 0.06);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+              }
+              .console-header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 12px 16px;
+                border-bottom: 1px solid var(--border-dim);
+                background: #0a0e1c;
+              }
+              .pulse {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: var(--neon-mint);
+                box-shadow: 0 0 12px var(--neon-mint);
+                animation: pulse 2s infinite;
+              }
+              @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .6; transform: scale(1.15); } }
+              .node-label {
+                font-family: var(--mono);
+                font-size: 0.72rem;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+              }
+              .node-value {
+                font-family: var(--mono);
+                font-size: 0.72rem;
+                color: var(--neon-mint);
+                font-weight: 700;
+              }
+              .brand {
+                margin: 24px 0 8px;
+                text-align: center;
+              }
+              .brand .name {
+                font-family: var(--tech);
+                font-size: 1.6rem;
+                font-weight: 700;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--text-primary);
+              }
+              .brand .sub {
+                font-family: var(--mono);
+                font-size: 0.7rem;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                margin-top: 4px;
+              }
+              .modules {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px 16px 24px;
+              }
+              .module {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: 14px 18px;
+                border: 1px solid var(--border-dim);
+                border-left: 3px solid transparent;
+                background: #0a0e1c;
+                color: var(--text-primary);
+                text-decoration: none;
+                cursor: pointer;
+                transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+              }
+              .module:hover {
+                transform: translateX(4px);
+                box-shadow: 0 0 20px rgba(0, 255, 135, 0.08);
+              }
+              .module.produccion { border-left-color: var(--neon-mint); }
+              .module.seguimiento { border-left-color: var(--neon-cyan); }
+              .module.finanzas { border-left-color: var(--neon-amber); }
+              .module .code {
+                font-family: var(--mono);
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                min-width: 64px;
+              }
+              .module .label {
+                font-size: 0.9rem;
+                font-weight: 700;
+                letter-spacing: 0.02em;
+                text-transform: uppercase;
+                color: var(--text-primary);
+              }
+              .module .desc {
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                margin-top: 2px;
+              }
+              .footer {
+                margin-top: 24px;
+                font-family: var(--mono);
+                font-size: 0.65rem;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                text-align: center;
+              }
             </style>
           </head>
           <body>
-            <div class="card">
-              <h1>NOVALAB</h1>
-              <p>Selecciona la aplicación del ecosistema:</p>
-              <a href="/novalab-3-apps-proyect/produccion/">Producción (Taller / POS)</a>
-              <a href="/novalab-3-apps-proyect/seguimiento/">Seguimiento del Cliente</a>
-              <a href="/novalab-3-apps-proyect/finanzas/">Finanzas y Administración</a>
+            <div class="console">
+              <div class="console-header">
+                <div class="pulse"></div>
+                <div>
+                  <div class="node-label">nodo activo</div>
+                  <div class="node-value">ENDER3.TAILE9D300.TS.NET // OS v1.0.3</div>
+                </div>
+              </div>
+              <div class="brand">
+                <div class="name">NOVALAB</div>
+                <div class="sub">Ecosistema de Manufactura Hardware</div>
+              </div>
+              <div class="modules">
+                <a class="module produccion" href="/novalab-3-apps-proyect/produccion/">
+                  <div class="code">MOD-01</div>
+                  <div>
+                    <div class="label">Producción</div>
+                    <div class="desc">Taller · POS · Impresión 3D</div>
+                  </div>
+                </a>
+                <a class="module seguimiento" href="/novalab-3-apps-proyect/seguimiento/">
+                  <div class="code">MOD-02</div>
+                  <div>
+                    <div class="label">Seguimiento del Cliente</div>
+                    <div class="desc">Rastreo público de pedidos</div>
+                  </div>
+                </a>
+                <a class="module finanzas" href="/novalab-3-apps-proyect/finanzas/">
+                  <div class="code">MOD-03</div>
+                  <div>
+                    <div class="label">Finanzas y Administración</div>
+                    <div class="desc">Terminal cuantitativa de negocio</div>
+                  </div>
+                </a>
+              </div>
             </div>
+            <div class="footer">NOVALAB // TERMINAL DE SELECCIÓN // SESIÓN ABIERTA</div>
           </body>
           </html>
           EOF
