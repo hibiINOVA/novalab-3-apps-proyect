@@ -30,7 +30,7 @@ export function CardHeader({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`pb-3 px-4 border-b border-[#1E293B] ${className ?? ""}`}>
+    <div className={`panel-header ${className ?? ""}`}>
       {children}
     </div>
   );
@@ -44,7 +44,7 @@ export function CardTitle({
   children: React.ReactNode;
 }) {
   return (
-    <h3 className={`tech-title text-xs mb-0 ${className ?? ""}`}>{children}</h3>
+    <h3 className={`panel-title ${className ?? ""}`}>{children}</h3>
   );
 }
 
@@ -55,7 +55,7 @@ export function CardContent({
   className?: string;
   children: React.ReactNode;
 }) {
-  return <div className={`p-4 ${className ?? ""}`}>{children}</div>;
+  return <div className={`panel-body ${className ?? ""}`}>{children}</div>;
 }
 
 /* ── Badge ── */
@@ -68,14 +68,13 @@ export function Badge({
   children: React.ReactNode;
   variant?: "default" | "success" | "warning" | "danger" | "muted";
 }) {
-  const base =
-    "badge-tech inline-flex items-center gap-1.5 px-2.5 py-0.5";
+  const base = "badge";
   const styles: Record<string, string> = {
     default: "badge-ok",
     success: "badge-ok",
     warning: "badge-warn",
     danger: "badge-danger",
-    muted: "badge-info",
+    muted: "badge-cyan",
   };
   return (
     <span className={`${base} ${styles[variant]} ${className ?? ""}`}>
@@ -95,7 +94,7 @@ export function Money({
   className?: string;
 }) {
   return (
-    <span className={`tech-data font-bold ${className ?? ""}`}>
+    <span className={`data-cell ${className ?? ""}`}>
       {formatCurrency(value, currency)}
     </span>
   );
@@ -112,15 +111,14 @@ export function FormField({
   error?: string;
 }) {
   return (
-    <div className="space-y-2">
-      {label && (
-        <label className="tech-label block">{label}</label>
-      )}
+    <div className="field">
+      {label && <label className="field-label">{label}</label>}
       {children}
       {error && (
-        <p className="text-[#FF2A5F] text-[0.75rem] font-mono leading-none">
+        <div className="error-banner">
+          <span className="dot" aria-hidden="true"></span>
           {error}
-        </p>
+        </div>
       )}
     </div>
   );
@@ -135,7 +133,7 @@ export function SectionTitle({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`flex items-baseline gap-2 mb-3 border-b border-[#1E293B] pb-1 ${className ?? ""}`}>
+    <div className={`section-header ${className ?? ""}`}>
       <span className="tech-label">{children}</span>
     </div>
   );
@@ -156,44 +154,16 @@ export function KpiCard({
   variant?: "default" | "success" | "warning" | "danger";
 }) {
   const statColors: Record<string, string> = {
-    default: "text-[#00FF87]",
-    success: "text-[#00FF87]",
-    warning: "text-[#FFB800]",
-    danger: "text-[#FF2A5F]",
+    default: "text-accent",
+    success: "text-accent",
+    warning: "text-amber",
+    danger: "text-danger",
   };
   return (
-    <div className={`panel p-4 space-y-2 ${className ?? ""}`}>
-      <span className="tech-label">{label}</span>
-      <div className={`tech-data text-xl ${statColors[variant]}`}>
+    <div className={`kpi-card ${className ?? ""}`}>
+      <span className="kpi-label">{label}</span>
+      <div className={`kpi-value ${statColors[variant]}`}>
         {value ?? children}
-      </div>
-    </div>
-  );
-}
-
-/* ── Panel de métrica compacto (sidebar / resumen) ── */
-export function StatPanel({
-  className,
-  label,
-  value,
-  variant = "default",
-}: {
-  className?: string;
-  label: string;
-  value: React.ReactNode;
-  variant?: "default" | "success" | "warning" | "danger";
-}) {
-  const statColors: Record<string, string> = {
-    default: "text-[#00FF87]",
-    success: "text-[#00FF87]",
-    warning: "text-[#FFB800]",
-    danger: "text-[#FF2A5F]",
-  };
-  return (
-    <div className={`panel p-4 space-y-2 ${className ?? ""}`}>
-      <span className="tech-label">{label}</span>
-      <div className={`tech-data text-2xl font-bold ${statColors[variant]}`}>
-        {value}
       </div>
     </div>
   );

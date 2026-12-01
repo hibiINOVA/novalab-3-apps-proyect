@@ -62,29 +62,21 @@ Repositorio oficial: github.com/hibiINOVA/novalab-3-apps-proyect
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      <div className="panel-highlight w-full max-w-2xl p-0 max-h-[85vh] flex flex-col">
-        <div className="border-b border-[#1E293B] px-5 py-4 flex justify-between items-start">
-          <h2 className="tech-title text-sm">
-            Términos y Condiciones de Uso y Aviso de Privacidad
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-[#00FF87] hover:text-[#05080F] hover:bg-[#00FF87]/20 px-2 py-1 border border-[#00FF87]/40"
-          >
+    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2 className="modal-title">Términos y Condiciones de Uso y Aviso de Privacidad</h2>
+          <button className="modal-close" onClick={onClose}>
             Cerrar
           </button>
         </div>
-        <div className="overflow-y-auto p-5 font-mono text-xs text-[#CBD5E1] leading-relaxed whitespace-pre-wrap max-h-[60vh]">
+        <div className="modal-body" style={{ whiteSpace: "pre-wrap" }}>
           {legalText}
+        </div>
+        <div className="modal-footer">
+          <button className="btn-ghost" onClick={onClose}>
+            Aceptar y cerrar
+          </button>
         </div>
       </div>
     </div>
