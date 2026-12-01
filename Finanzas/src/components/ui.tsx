@@ -8,7 +8,7 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`panel ${className ?? ""}`}>{children}</div>;
+    <div className={`panel ${className ?? ""}`}>{children}</div>
   );
 }
 
