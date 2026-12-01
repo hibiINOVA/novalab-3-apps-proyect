@@ -33,7 +33,7 @@ const router = createBrowserRouter(
     },
     { path: "/login", Component: Login },
   ],
-  { basename: "/finanzas" },
+  { basename: import.meta.env.BASE_URL },
 );
 
 export default router;
