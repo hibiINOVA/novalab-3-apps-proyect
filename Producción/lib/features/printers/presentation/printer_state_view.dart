@@ -25,43 +25,43 @@ class PrinterStateView {
       case PrinterState.printing:
         return const PrinterStateView(
           label: AppStrings.printerStatePrinting,
-          color: DesignTokens.neonGreen,
-          onColor: DesignTokens.midnightBlue,
+          color: DesignTokens.neonMint,
+          onColor: DesignTokens.bgVoid,
           icon: Icons.play_circle_outline,
         );
       case PrinterState.paused:
         return const PrinterStateView(
           label: AppStrings.printerStatePaused,
-          color: DesignTokens.warning,
-          onColor: DesignTokens.midnightBlue,
+          color: DesignTokens.neonAmber,
+          onColor: DesignTokens.bgVoid,
           icon: Icons.pause_circle_outline,
         );
       case PrinterState.offline:
         return PrinterStateView(
           label: AppStrings.printerStateOffline,
-          color: DesignTokens.midnightBlue.withValues(alpha: 0.12),
-          onColor: DesignTokens.midnightBlue,
+          color: DesignTokens.borderDim.withValues(alpha: 0.6),
+          onColor: DesignTokens.textMuted,
           icon: Icons.cloud_off_outlined,
         );
       case PrinterState.error:
         return const PrinterStateView(
           label: AppStrings.printerStateError,
-          color: DesignTokens.danger,
+          color: DesignTokens.neonCrimson,
           onColor: DesignTokens.white,
           icon: Icons.error_outline,
         );
       case PrinterState.idle:
         return PrinterStateView(
           label: AppStrings.printerStateIdle,
-          color: DesignTokens.midnightBlue.withValues(alpha: 0.08),
-          onColor: DesignTokens.midnightBlue,
+          color: DesignTokens.neonCyan.withValues(alpha: 0.12),
+          onColor: DesignTokens.neonCyan,
           icon: Icons.check_circle_outline,
         );
       default:
         return PrinterStateView(
           label: state.name,
-          color: DesignTokens.midnightBlue.withValues(alpha: 0.08),
-          onColor: DesignTokens.midnightBlue,
+          color: DesignTokens.neonCyan.withValues(alpha: 0.12),
+          onColor: DesignTokens.neonCyan,
           icon: Icons.print_outlined,
         );
     }

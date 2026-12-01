@@ -29,14 +29,13 @@ class QueueColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     return Container(
       width: 288,
       margin: const EdgeInsets.only(right: DesignTokens.spaceMd),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
+        color: DesignTokens.bgSurface,
+        border: Border.all(color: DesignTokens.borderDim, width: 1),
+        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,7 +84,7 @@ class QueueColumn extends StatelessWidget {
                           AppStrings.queueEmptyColumn,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: scheme.onSurfaceVariant),
+                              ?.copyWith(color: DesignTokens.textMuted),
                         ),
                       ),
                   ],
@@ -109,7 +108,7 @@ class _CountBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: DesignTokens.borderDim.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
       ),
       child: Text('$count', style: Theme.of(context).textTheme.labelMedium),
@@ -142,8 +141,12 @@ class _DropGap extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 2),
           decoration: BoxDecoration(
             color: active
-                ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.25)
+                ? DesignTokens.neonMint.withValues(alpha: 0.25)
                 : Colors.transparent,
+            border: Border.all(
+              color: active ? DesignTokens.neonMint : Colors.transparent,
+              width: 1,
+            ),
             borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
           ),
         );

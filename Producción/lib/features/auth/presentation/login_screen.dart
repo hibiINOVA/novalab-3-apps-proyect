@@ -9,7 +9,7 @@ import '../auth_state.dart';
 import '../data/auth_token_store.dart';
 import 'terms_modal.dart';
 
-/// Pantalla de inicio de sesión (P-01).
+/// Pantalla de inicio de sesión (P-01) con estética de terminal industrial.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -87,18 +87,50 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(
-                    AppStrings.appTitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: DesignTokens.spaceXs),
-                  Text(
-                    AppStrings.appSubtitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 10,
+                        height: 28,
+                        color: DesignTokens.neonMint,
+                      ),
+                      const SizedBox(width: DesignTokens.spaceSm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'SYS.AUTH',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.16,
+                                color: DesignTokens.textMuted,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                            Text(
+                              AppStrings.appTitle,
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.04,
+                                color: DesignTokens.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: DesignTokens.spaceXs),
+                            Text(
+                              AppStrings.appSubtitle,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: DesignTokens.textMuted,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: DesignTokens.spaceXl),
                   TextFormField(
@@ -159,12 +191,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     )
                   else ...<Widget>[
                     if (errorMessage != null) ...<Widget>[
-                      Text(
-                        errorMessage,
-                        key: const Key('login-error'),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
+                      Container(
+                        padding: const EdgeInsets.all(DesignTokens.spaceSm),
+                        decoration: BoxDecoration(
+                          color: DesignTokens.neonCrimson.withValues(alpha: 0.1),
+                          border: Border.all(
+                            color: DesignTokens.neonCrimson.withValues(alpha: 0.4),
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                        ),
+                        child: Text(
+                          errorMessage,
+                          key: const Key('login-error'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: DesignTokens.neonCrimson,
+                            fontSize: 12,
+                            fontFamily: 'monospace',
+                          ),
                         ),
                       ),
                       const SizedBox(height: DesignTokens.spaceMd),
@@ -179,6 +224,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               : (value) => setState(
                                     () => _termsAccepted = value ?? false,
                                   ),
+                          activeColor: DesignTokens.neonMint,
+                          checkColor: DesignTokens.bgVoid,
+                          side: const BorderSide(
+                            color: DesignTokens.borderDim,
+                            width: 1,
+                          ),
                         ),
                         const SizedBox(width: DesignTokens.spaceXs),
                         Expanded(
@@ -217,9 +268,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         child: Text(
                           AppStrings.termsRequired,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
-                            color: Theme.of(context).colorScheme.error,
+                            color: DesignTokens.neonCrimson,
+                            fontFamily: 'monospace',
                           ),
                         ),
                       ),

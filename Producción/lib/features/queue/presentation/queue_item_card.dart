@@ -15,12 +15,20 @@ class QueueItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final state = _QueueStateView.of(item.state);
+    final isPrinting = item.state == ItemState.printing;
 
-    return Card(
-      elevation: dragging ? 8 : 1,
-      margin: EdgeInsets.zero,
+    return Container(
+      decoration: BoxDecoration(
+        color: DesignTokens.bgElevated,
+        border: Border.all(
+          color: isPrinting
+              ? DesignTokens.neonMint.withValues(alpha: 0.5)
+              : DesignTokens.borderDim,
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(DesignTokens.spaceSm),
         child: Column(
@@ -47,7 +55,7 @@ class QueueItemCard extends StatelessWidget {
                 Icon(
                   Icons.receipt_long_outlined,
                   size: 14,
-                  color: scheme.onSurfaceVariant,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: DesignTokens.spaceXs),
                 Expanded(
@@ -79,7 +87,7 @@ class QueueItemCard extends StatelessWidget {
                     '${AppStrings.queueMissing}: ${item.missingQuantity}',
                     style: Theme.of(
                       context,
-                    ).textTheme.bodySmall?.copyWith(color: DesignTokens.danger),
+                    ).textTheme.bodySmall?.copyWith(color: DesignTokens.neonCrimson),
                   ),
               ],
             ),
@@ -90,7 +98,7 @@ class QueueItemCard extends StatelessWidget {
                   Icon(
                     Icons.schedule,
                     size: 14,
-                    color: scheme.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: DesignTokens.spaceXs),
                   Expanded(
@@ -110,7 +118,7 @@ class QueueItemCard extends StatelessWidget {
                   Icon(
                     Icons.event_outlined,
                     size: 14,
-                    color: scheme.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: DesignTokens.spaceXs),
                   Expanded(
@@ -212,38 +220,38 @@ class _QueueStateView {
       case QueueItemState.printing:
         return const _QueueStateView(
           AppStrings.printerStatePrinting,
-          DesignTokens.neonGreen,
-          DesignTokens.midnightBlue,
+          DesignTokens.neonMint,
+          DesignTokens.bgVoid,
         );
       case QueueItemState.printed:
         return _QueueStateView(
           AppStrings.queueStatePrinted,
-          DesignTokens.midnightBlue.withValues(alpha: 0.12),
-          DesignTokens.midnightBlue,
+          DesignTokens.borderDim.withValues(alpha: 0.6),
+          DesignTokens.textMuted,
         );
       case QueueItemState.failed:
         return const _QueueStateView(
           AppStrings.queueStateFailed,
-          DesignTokens.danger,
+          DesignTokens.neonCrimson,
           DesignTokens.white,
         );
       case QueueItemState.queued:
         return _QueueStateView(
           AppStrings.queueStateQueued,
-          DesignTokens.midnightBlue.withValues(alpha: 0.08),
-          DesignTokens.midnightBlue,
+          DesignTokens.neonCyan.withValues(alpha: 0.12),
+          DesignTokens.neonCyan,
         );
       case QueueItemState.pending:
         return _QueueStateView(
           AppStrings.queueStatePending,
-          DesignTokens.warning,
-          DesignTokens.midnightBlue,
+          DesignTokens.neonAmber,
+          DesignTokens.bgVoid,
         );
       default:
         return _QueueStateView(
           state.name,
-          DesignTokens.midnightBlue.withValues(alpha: 0.08),
-          DesignTokens.midnightBlue,
+          DesignTokens.borderDim.withValues(alpha: 0.6),
+          DesignTokens.textMuted,
         );
     }
   }

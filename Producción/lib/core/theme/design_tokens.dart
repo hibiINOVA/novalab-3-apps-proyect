@@ -1,68 +1,63 @@
 import 'package:flutter/material.dart';
 
-/// Tokens de diseño por defecto de la instancia NOVALAB (doc §7).
+/// Tokens de diseño NOVALAB — estética Cyberpunk Industrial / Hardware Lab.
 ///
-/// Paleta derivada del logo: azul marino profundo + verde neon + blanco puro.
-/// Identidad eco-friendly: impresión con filamento rPET reciclado,
-/// economía circular y sustentabilidad tecnológica.
-///
-/// Cada negocio puede sobrescribir logo y colores desde `settings`; la app los
-/// lee de `GET /api/public/branding`. Estos valores son el fallback.
+/// Paleta obligatoria del sistema operativo de taller:
+///  --bg-void      #05080F  fondo base (negro abismo azulado)
+///  --bg-surface   #0B1120  superficie de tarjetas y paneles
+///  --bg-elevated  #111A2E  modales, inputs activos, filas seleccionadas
+///  --border-dim   #1E293B  bordes estructurales 1px en reposo
+///  --border-glow  #00FF87  borde activo, foco, contenedores destacados
+///  --neon-mint    #00FF87  acento primario: acción activa / printing OK
+///  --neon-cyan    #00E5FF  acento secundario: enlaces técnicos / queued
+///  --neon-amber   #FFB800  advertencias
+///  --neon-crimson #FF2A5F  errores / cancelado
 abstract final class DesignTokens {
-  // ─── Paleta primaria del logo ───────────────────────────────────────────────
-  /// Azul marino profundo — fondo principal del logo.
-  static const Color midnightBlue = Color(0xFF0B132B);
+  // ─── Paleta cyberpunk industrial ────────────────────────────────────────
+  static const Color bgVoid = Color(0xFF05080F);
+  static const Color bgSurface = Color(0xFF0B1120);
+  static const Color bgElevated = Color(0xFF111A2E);
+  static const Color borderDim = Color(0xFF1E293B);
+  static const Color borderGlow = Color(0xFF00FF87);
 
-  /// Verde neon eléctrico — acento principal, loop de reciclaje del logo.
-  static const Color neonGreen = Color(0xFF00FF87);
+  static const Color neonMint = Color(0xFF00FF87);
+  static const Color neonCyan = Color(0xFF00E5FF);
+  static const Color neonAmber = Color(0xFFFFB800);
+  static const Color neonCrimson = Color(0xFFFF2A5F);
 
-  /// Blanco puro — texto e iconos sobre fondo oscuro.
+  static const Color textPrimary = Color(0xFFF1F5F9);
+  static const Color textMuted = Color(0xFF64748B);
+
+  // ─── Retrocompatibilidad con nombres antiguos usados en la app ───────────
+  static const Color midnightBlue = bgSurface;
+  static const Color neonGreen = neonMint;
   static const Color white = Color(0xFFFFFFFF);
 
-  // ─── Superficies oscuras (tema dark eco) ────────────────────────────────────
-  /// Superficie ligeramente más clara para tarjetas sobre midnightBlue.
-  static const Color navySurface = Color(0xFF0F1C3A);
+  static const Color navySurface = bgSurface;
+  static const Color navyCard = bgElevated;
+  static const Color navyBorder = borderDim;
 
-  /// Tarjetas secundarias / paneles laterales.
-  static const Color navyCard = Color(0xFF152244);
-
-  /// Borde sutil sobre superficies dark.
-  static const Color navyBorder = Color(0xFF1E2D55);
-
-  // ─── Verde eco derivado ──────────────────────────────────────────────────────
-  /// Verde eco tenue — fondos de badges de material reciclado.
   static const Color ecoGreenDim = Color(0xFF003D22);
-
-  /// Verde eco secundario — acciones secundarias, hover.
   static const Color ecoGreenSecondary = Color(0xFF00CC6A);
-
-  /// Verde eco muy claro — para temas claros (futuro).
   static const Color ecoGreenLight = Color(0xFFE8FFF5);
 
-  // ─── Semánticos ─────────────────────────────────────────────────────────────
-  /// Superficie general en tema claro (fallback cuando no hay dark).
   static const Color surface = Color(0xFFF4F6FB);
+  static const Color danger = neonCrimson;
+  static const Color warning = neonAmber;
 
-  /// Error / peligro.
-  static const Color danger = Color(0xFFE5484D);
-
-  /// Advertencia.
-  static const Color warning = Color(0xFFF5A524);
-
-  // ─── Espaciados ─────────────────────────────────────────────────────────────
+  // ─── Espaciados ─────────────────────────────────────────────────────────
   static const double spaceXs = 4;
   static const double spaceSm = 8;
   static const double spaceMd = 16;
   static const double spaceLg = 24;
   static const double spaceXl = 32;
 
-  // ─── Radios ─────────────────────────────────────────────────────────────────
-  static const double radiusSm = 8;
-  static const double radiusMd = 12;
-  static const double radiusLg = 20;
+  // ─── Radios técnicos (esquinas afiladas, no burbujas) ───────────────────
+  static const double radiusSm = 3;
+  static const double radiusMd = 3;
+  static const double radiusLg = 3;
 
-  // ─── Materiales eco-friendly (rPET) ─────────────────────────────────────────
-  /// Materiales considerados reciclados/eco-friendly para badge verde.
+  // ─── Materiales eco-friendly (rPET) ─────────────────────────────────────
   static const Set<String> ecoMaterials = <String>{
     'rPET',
     'RPET',
@@ -72,11 +67,7 @@ abstract final class DesignTokens {
   };
 }
 
-/// Convierte un color hex (`#RRGGBB` o `#AARRGGBB`) en [Color].
-///
-/// Devuelve [fallback] si el valor no es válido, para no romper la UI por un
-/// `settings` mal capturado.
-Color colorFromHex(String? hex, {Color fallback = DesignTokens.midnightBlue}) {
+Color colorFromHex(String? hex, {Color fallback = DesignTokens.bgSurface}) {
   if (hex == null) return fallback;
   final cleaned = hex.replaceFirst('#', '').trim();
   final value = int.tryParse(cleaned, radix: 16);

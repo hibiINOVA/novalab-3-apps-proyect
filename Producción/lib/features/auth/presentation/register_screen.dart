@@ -70,18 +70,50 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Text(
-                    AppStrings.registerTitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: DesignTokens.spaceXs),
-                  Text(
-                    AppStrings.registerSubtitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 10,
+                        height: 28,
+                        color: DesignTokens.neonMint,
+                      ),
+                      const SizedBox(width: DesignTokens.spaceSm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const Text(
+                              'SYS.AUTH',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.16,
+                                color: DesignTokens.textMuted,
+                                fontFamily: 'monospace',
+                              ),
+                            ),
+                            Text(
+                              AppStrings.registerTitle,
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.04,
+                                color: DesignTokens.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: DesignTokens.spaceXs),
+                            Text(
+                              AppStrings.registerSubtitle,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: DesignTokens.textMuted,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: DesignTokens.spaceXl),
                   TextFormField(
@@ -197,12 +229,25 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   const SizedBox(height: DesignTokens.spaceLg),
                   if (errorMessage != null) ...<Widget>[
-                    Text(
-                      errorMessage,
-                      key: const Key('register-error'),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+                    Container(
+                      padding: const EdgeInsets.all(DesignTokens.spaceSm),
+                      decoration: BoxDecoration(
+                        color: DesignTokens.neonCrimson.withValues(alpha: 0.1),
+                        border: Border.all(
+                          color: DesignTokens.neonCrimson.withValues(alpha: 0.4),
+                          width: 1,
+                        ),
+                        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                      ),
+                      child: Text(
+                        errorMessage,
+                        key: const Key('register-error'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: DesignTokens.neonCrimson,
+                          fontSize: 12,
+                          fontFamily: 'monospace',
+                        ),
                       ),
                     ),
                     const SizedBox(height: DesignTokens.spaceMd),

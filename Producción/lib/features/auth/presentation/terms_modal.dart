@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/theme/design_tokens.dart';
 
-/// Diálogo modal legible con el texto de los Términos y Condiciones de Uso
-/// y el Aviso de Privacidad de NOVALAB.
-///
-/// Se abre desde el login (vía "Leer Términos y Condiciones") y desde el
-/// acceso permanente del menú de la app.
+/// Diálogo modal con el texto de los Términos y Condiciones de Uso
+/// y el Aviso de Privacidad de NOVALAB (estética terminal industrial).
 class TermsModal extends StatelessWidget {
   const TermsModal({super.key});
 
@@ -66,23 +64,78 @@ Repositorio oficial: github.com/hibiINOVA/novalab-3-apps-proyect
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(AppStrings.termsPrivacyTitle),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Text(
-            _legalText,
-            style: const TextStyle(fontSize: 13, height: 1.5),
-          ),
+    return Dialog(
+      backgroundColor: DesignTokens.bgElevated,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+        side: const BorderSide(color: DesignTokens.borderGlow, width: 1),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 600),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.all(DesignTokens.spaceMd),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: DesignTokens.borderDim, width: 1),
+                ),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      AppStrings.termsPrivacyTitle,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.04,
+                        color: DesignTokens.textPrimary,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close, size: 20),
+                    color: DesignTokens.neonMint,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(DesignTokens.spaceMd),
+                child: Text(
+                  _legalText,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 1.5,
+                    color: Color(0xFF90A4AE),
+                    fontFamily: 'monospace',
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(DesignTokens.spaceMd),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    AppStrings.termsModalClose,
+                    style: const TextStyle(
+                      color: DesignTokens.neonMint,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppStrings.termsModalClose),
-        ),
-      ],
     );
   }
 }

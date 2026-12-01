@@ -23,38 +23,50 @@ class PrinterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final stateView = PrinterStateView.of(printer.state);
     final offline = printer.state == PrinterState.offline;
+    final isEnder3 = (printer.model ?? '').toLowerCase().contains('ender');
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Opacity(
-        opacity: offline ? 0.65 : 1,
-        child: Padding(
-          padding: const EdgeInsets.all(DesignTokens.spaceMd),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _Header(printer: printer, stateView: stateView),
-              const SizedBox(height: DesignTokens.spaceSm),
-              if (offline)
-                Text(
-                  AppStrings.printerDisconnectedHint,
-                  style: Theme.of(context).textTheme.bodySmall,
-                )
-              else ...<Widget>[
-                PrinterCamera(
-                  printerId: printer.id,
-                  available: printer.cameraAvailable ?? false,
-                  cameras: printer.cameras?.toList() ?? const <String>[],
-                  printing: printer.state == PrinterState.printing,
-                ),
+        opacity: offline ? 0.6 : 1,
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: isEnder3 && !offline
+                  ? DesignTokens.neonMint.withValues(alpha: 0.5)
+                  : DesignTokens.borderDim,
+              width: 1,
+            ),
+            borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(DesignTokens.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _Header(printer: printer, stateView: stateView),
                 const SizedBox(height: DesignTokens.spaceSm),
-                if (printer.state == PrinterState.printing ||
-                    printer.state == PrinterState.paused)
-                  _Progress(printer: printer),
-                _Temperatures(printer: printer),
-                _Details(printer: printer),
+                if (offline)
+                  Text(
+                    AppStrings.printerDisconnectedHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else ...<Widget>[
+                  PrinterCamera(
+                    printerId: printer.id,
+                    available: printer.cameraAvailable ?? false,
+                    cameras: printer.cameras?.toList() ?? const <String>[],
+                    printing: printer.state == PrinterState.printing,
+                  ),
+                  const SizedBox(height: DesignTokens.spaceSm),
+                  if (printer.state == PrinterState.printing ||
+                      printer.state == PrinterState.paused)
+                    _Progress(printer: printer),
+                  _Temperatures(printer: printer),
+                  _Details(printer: printer),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -106,6 +118,7 @@ class _Header extends ConsumerWidget {
               final confirm = await showDialog<bool>(
                 context: context,
                 builder: (_) => AlertDialog(
+                  backgroundColor: DesignTokens.bgElevated,
                   title: const Text(AppStrings.printerDelete),
                   content: const Text(AppStrings.printerDeleteConfirm),
                   actions: <Widget>[
@@ -115,7 +128,8 @@ class _Header extends ConsumerWidget {
                     ),
                     FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: DesignTokens.danger,
+                        backgroundColor: DesignTokens.neonCrimson,
+                        foregroundColor: DesignTokens.white,
                       ),
                       onPressed: () => Navigator.of(context).pop(true),
                       child: const Text(AppStrings.delete),
@@ -159,12 +173,12 @@ class _Header extends ConsumerWidget {
                   Icon(
                     Icons.delete_outline,
                     size: 18,
-                    color: DesignTokens.danger,
+                    color: DesignTokens.neonCrimson,
                   ),
                   SizedBox(width: DesignTokens.spaceSm),
                   Text(
                     AppStrings.printerDelete,
-                    style: TextStyle(color: DesignTokens.danger),
+                    style: TextStyle(color: DesignTokens.neonCrimson),
                   ),
                 ],
               ),
@@ -226,7 +240,12 @@ class _Progress extends StatelessWidget {
         children: <Widget>[
           ClipRRect(
             borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-            child: LinearProgressIndicator(value: progress / 100, minHeight: 8),
+            child: LinearProgressIndicator(
+              value: progress / 100,
+              minHeight: 6,
+              backgroundColor: DesignTokens.borderDim,
+              valueColor: const AlwaysStoppedAnimation(DesignTokens.neonMint),
+            ),
           ),
           const SizedBox(height: DesignTokens.spaceXs),
           Row(
@@ -311,6 +330,7 @@ class _Chip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
+        border: Border.all(color: DesignTokens.borderDim, width: 1),
         borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
       ),
       child: Row(
