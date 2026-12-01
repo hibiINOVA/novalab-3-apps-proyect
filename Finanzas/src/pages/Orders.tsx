@@ -8,7 +8,6 @@ import {
   CardContent,
   Badge,
   Money,
-  SectionTitle,
 } from "$components/ui";
 
 const STATUS_ORDER: Record<string, number> = {

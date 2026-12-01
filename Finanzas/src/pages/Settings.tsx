@@ -3,9 +3,6 @@ import { useGoal, useUpdateGoal } from "$lib/hooks";
 import { formatCurrency } from "$lib/format";
 import {
   Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
   Money,
   SectionTitle,
 } from "$components/ui";

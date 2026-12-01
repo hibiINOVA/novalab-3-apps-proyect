@@ -2,9 +2,6 @@ import { useSummary, useGoal, useUpdateGoal, useOrders } from "$lib/hooks";
 import { formatCurrency, formatPercent, monthLabel } from "$lib/format";
 import {
   Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Badge,
   Money,
   SectionTitle,

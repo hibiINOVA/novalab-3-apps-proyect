@@ -3,22 +3,47 @@ import { formatCurrency } from "$lib/format";
 export function Card({
   className,
   children,
+  onClick,
+  ...props
+}: {
+  className?: string;
+  children: React.ReactNode;
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
+} & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={`panel ${className ?? ""}`}
+      onClick={onClick}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function CardHeader({
+  className,
+  children,
 }: {
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className={`panel ${className ?? ""}`}>{children}</div>
+    <div className={`pb-3 px-4 border-b border-[#1E293B] ${className ?? ""}`}>
+      {children}
+    </div>
   );
 }
 
-export function CardHeader({ children }: { children: React.ReactNode }) {
-  return <div className="pb-3 px-4 border-b border-[#1E293B]">{children}</div>;
-}
-
-export function CardTitle({ children }: { children: React.ReactNode }) {
+export function CardTitle({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <h3 className="tech-title text-xs mb-0">{children}</h3>
+    <h3 className={`tech-title text-xs mb-0 ${className ?? ""}`}>{children}</h3>
   );
 }
 
@@ -33,9 +58,11 @@ export function CardContent({
 }
 
 export function Badge({
+  className,
   children,
   variant = "default",
 }: {
+  className?: string;
   children: React.ReactNode;
   variant?: "default" | "success" | "warning" | "danger" | "muted";
 }) {
@@ -48,7 +75,11 @@ export function Badge({
     danger: "badge-danger",
     muted: "badge-info",
   };
-  return <span className={`${base} ${styles[variant]}`}>{children}</span>;
+  return (
+    <span className={`${base} ${styles[variant]} ${className ?? ""}`}>
+      {children}
+    </span>
+  );
 }
 
 export function Money({
@@ -91,27 +122,45 @@ export function FormField({
   );
 }
 
-export function SectionTitle({ children }: { children: React.ReactNode }) {
+export function SectionTitle({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex items-baseline gap-2 mb-3 border-b border-[#1E293B] pb-1">
+    <div className={`flex items-baseline gap-2 mb-3 border-b border-[#1E293B] pb-1 ${className ?? ""}`}>
       <span className="tech-label">{children}</span>
     </div>
   );
 }
 
 export function KpiCard({
+  className,
   label,
   value,
+  children,
   variant = "default",
 }: {
+  className?: string;
   label: string;
-  value: React.ReactNode;
+  value?: React.ReactNode;
+  children?: React.ReactNode;
   variant?: "default" | "success" | "warning" | "danger";
 }) {
+  const statColors: Record<string, string> = {
+    default: "text-[#00FF87]",
+    success: "text-[#00FF87]",
+    warning: "text-[#FFB800]",
+    danger: "text-[#FF2A5F]",
+  };
   return (
-    <div className="panel p-4 space-y-2">
+    <div className={`panel p-4 space-y-2 ${className ?? ""}`}>
       <span className="tech-label">{label}</span>
-      <div className="tech-data text-xl">{value}</div>
+      <div className={`tech-data text-xl ${statColors[variant]}`}>
+        {value ?? children}
+      </div>
     </div>
   );
 }

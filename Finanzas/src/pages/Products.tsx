@@ -8,7 +8,6 @@ import {
   CardContent,
   Badge,
   Money,
-  SectionTitle,
 } from "$components/ui";
 
 export function Products() {

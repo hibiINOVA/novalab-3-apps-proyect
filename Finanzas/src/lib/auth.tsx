@@ -6,7 +6,7 @@ import {
   useCallback,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import type { User, LoginResponse, RegisterRequest } from "$lib/types";
+import type { User, LoginResponse } from "$lib/types";
 
 const TOKEN_KEY = "nv_token";
 const USER_KEY = "nv_user";

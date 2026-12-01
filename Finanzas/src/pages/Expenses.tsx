@@ -13,7 +13,6 @@ import {
   CardContent,
   Badge,
   Money,
-  SectionTitle,
   KpiCard,
 } from "$components/ui";
 
