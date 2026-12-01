@@ -37,12 +37,13 @@
     margin-top: 1rem;
   }
   .items-title {
-    font-size: 0.875rem;
+    font-size: 0.7rem;
     font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--nv-text-muted, #6b7280);
+    color: var(--text-muted, #64748b);
     margin-bottom: 0.6rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .items-list {
     display: flex;
@@ -61,55 +62,69 @@
     gap: 0.5rem;
   }
   .item-name {
-    font-size: 0.9375rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    color: var(--nv-text, #0b132b);
+    color: var(--text-primary, #f1f5f9);
     min-width: 0;
+    font-family: 'Inter', system-ui, sans-serif;
   }
   .item-progress-text {
-    font-size: 0.8rem;
-    color: var(--nv-text-muted, #6b7280);
+    font-size: 0.7rem;
+    color: var(--text-muted, #64748b);
     white-space: nowrap;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .item-progress {
     width: 100%;
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 4px;
+    height: 6px;
+    background: #0a0e1c;
+    border: 1px solid var(--border-dim, #1e293b);
+    border-radius: 3px;
     overflow: hidden;
   }
   .item-bar {
     height: 100%;
-    background: var(--nv-accent, #00ff87);
-    border-radius: 4px;
+    background: var(--neon-mint, #00ff87);
+    border-radius: 3px;
     transition: width 0.3s ease;
   }
   .item-state {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     padding: 0.12rem 0.5rem;
-    border-radius: 999px;
+    border: 1px solid;
+    border-radius: 3px;
     color: #ffffff;
     width: fit-content;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .item-state[data-state='printing'] {
-    background: var(--nv-primary, #0b132b);
+    background: var(--neon-mint, #00ff87);
+    color: #05080f;
+    border-color: var(--neon-mint, #00ff87);
   }
   .item-state[data-state='queued'] {
-    background: #6b7280;
+    background: transparent;
+    color: var(--neon-cyan, #00e5ff);
+    border-color: var(--neon-cyan, #00e5ff);
   }
   .item-state[data-state='printed'] {
-    background: var(--nv-accent, #00ff87);
-    color: #000;
+    background: var(--neon-mint, #00ff87);
+    color: #05080f;
+    border-color: var(--neon-mint, #00ff87);
   }
   .item-state[data-state='pending'] {
-    background: #9ca3af;
-    color: #000;
+    background: transparent;
+    color: var(--text-muted, #9ca3af);
+    border-color: var(--border-dim, #1e293b);
+    color: var(--text-muted, #9ca3af);
   }
   .item-state[data-state='failed'] {
-    background: #ef4444;
+    background: transparent;
+    color: var(--neon-crimson, #ff2a5f);
+    border-color: var(--neon-crimson, #ff2a5f);
   }
 </style>

@@ -21,18 +21,24 @@
   let loadingState = $derived($loading);
   let pollingTimer = null;
 
-  const primary = $derived(brand?.primary_color ?? '#0B132B');
+  const primary = $derived(brand?.primary_color ?? '#0B1120');
   const accent = $derived(brand?.accent_color ?? '#00FF87');
-  const bg = $derived(brand?.background_color ?? '#FFFFFF');
+  const bg = $derived(brand?.background_color ?? '#05080F');
 
   function applyTheme() {
     const root = document.documentElement;
     root.style.setProperty('--nv-primary', primary);
     root.style.setProperty('--nv-accent', accent);
     root.style.setProperty('--nv-bg', bg);
-    root.style.setProperty('--nv-text', '#0B132B');
-    root.style.setProperty('--nv-text-muted', '#6B7280');
-    root.style.setProperty('--nv-border', '#E5E7EB');
+    root.style.setProperty('--bg-void', '#05080F');
+    root.style.setProperty('--bg-surface', '#0B1120');
+    root.style.setProperty('--border-dim', '#1E293B');
+    root.style.setProperty('--border-glow', accent);
+    root.style.setProperty('--neon-mint', accent);
+    root.style.setProperty('--neon-cyan', '#00E5FF');
+    root.style.setProperty('--neon-crimson', '#FF2A5F');
+    root.style.setProperty('--text-primary', '#F1F5F9');
+    root.style.setProperty('--text-muted', '#64748B');
   }
 
   $effect(() => applyTheme());
@@ -122,9 +128,9 @@
         class="status-badge"
         data-field-key="status"
         style:background-color={printing
-          ? 'var(--nv-primary)'
-          : 'var(--nv-accent)'}
-        style:color={printing ? '#FFFFFF' : '#000'}
+          ? 'var(--border-glow, #00FF87)'
+          : 'var(--neon-cyan, #00E5FF)'}
+        style:color={printing ? '#05080F' : '#05080F'}
       >
         {labelFor(status)}
       </span>
@@ -150,19 +156,19 @@
 
 <style>
   :global(body) {
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
   .page {
     max-width: 480px;
     margin: 0 auto;
+    padding-top: 1rem;
   }
   .loading {
     text-align: center;
     padding: 2rem 1rem;
-    color: var(--nv-text-muted, #6b7280);
-    font-size: 0.95rem;
+    color: var(--text-muted, #64748b);
+    font-size: 0.85rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .badge-row {
     display: flex;
@@ -172,36 +178,43 @@
   }
   .status-badge {
     display: inline-block;
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     padding: 0.35rem 0.8rem;
-    border-radius: 999px;
+    border-radius: 3px;
+    border: 1px solid;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .est-badge {
     display: inline-block;
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    color: var(--nv-text-muted, #6b7280);
+    color: var(--text-muted, #64748b);
     padding: 0.35rem 0.8rem;
-    border: 1px solid var(--nv-border, #e5e7eb);
-    border-radius: 999px;
+    border: 1px solid var(--border-dim, #1e293b);
+    border-radius: 3px;
     margin-top: 2px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .empty {
     text-align: center;
     padding: 3rem 1rem;
   }
   .empty-title {
-    font-size: 1.25rem;
+    font-size: 1.1rem;
     font-weight: 800;
-    color: var(--nv-text, #0b132b);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-primary, #f1f5f9);
     margin: 0 0 0.5rem;
+    font-family: 'Space Grotesk', Rajdhani, system-ui, sans-serif;
   }
   .empty-msg {
-    font-size: 0.95rem;
-    color: var(--nv-text-muted, #6b7280);
+    font-size: 0.85rem;
+    color: var(--text-muted, #64748b);
     margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
   }
 </style>

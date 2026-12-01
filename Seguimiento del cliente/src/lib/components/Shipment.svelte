@@ -63,19 +63,21 @@
 <style>
   .shipment {
     margin-top: 1rem;
-    border: 1px solid var(--nv-border, #e5e7eb);
-    border-radius: 12px;
-    background: #ffffff;
+    border: 1px solid var(--border-dim, #1e293b);
+    border-radius: 3px;
+    background: var(--bg-surface, #0b1120);
   }
   .shipment-title {
-    font-size: 0.875rem;
+    font-size: 0.7rem;
     font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--nv-text-muted, #6b7280);
+    color: var(--text-muted, #64748b);
     margin: 0;
     padding: 0.75rem;
-    border-bottom: 1px solid var(--nv-border, #e5e7eb);
+    border-bottom: 1px solid var(--border-dim, #1e293b);
+    background: #0a0e1c;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .shipment-list {
     list-style: none;
@@ -86,33 +88,41 @@
     display: flex;
     justify-content: space-between;
     padding: 0.65rem 0.75rem;
-    border-bottom: 1px solid var(--nv-border, #e5e7eb);
-    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-dim, #1e293b);
+    font-size: 0.85rem;
   }
   .shipment-list li:last-child {
     border-bottom: none;
   }
   .label {
-    color: var(--nv-text-muted, #6b7280);
+    color: var(--text-muted, #64748b);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .value {
     font-weight: 700;
-    color: var(--nv-text, #0b132b);
+    color: var(--text-primary, #f1f5f9);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .track-btn {
     margin-top: 0.5rem;
     display: inline-block;
-    background: var(--nv-primary, #0b132b);
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 0.85rem;
+    background: transparent;
+    color: var(--neon-cyan, #00e5ff);
+    text-decoration: underline;
+    text-decoration-color: rgba(0, 229, 255, 0.35);
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 0.5rem 0.9rem;
-    border-radius: 8px;
-    border: none;
+    border: 1px solid var(--neon-cyan, #00e5ff);
+    border-radius: 3px;
     cursor: pointer;
+    font-family: 'Space Grotesk', Rajdhani, system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
   .track-btn:hover {
-    opacity: 0.9;
+    background: var(--neon-cyan, #00e5ff);
+    color: #05080f;
+    text-decoration-color: var(--neon-cyan, #00e5ff);
   }
 </style>

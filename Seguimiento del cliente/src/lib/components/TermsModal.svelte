@@ -47,33 +47,43 @@ Repositorio oficial: github.com/hibiINOVA/novalab-3-apps-proyect
     on:click|stopPropagation={() => {}}
   >
     <div
-      class="fixed inset-0 bg-black/40 backdrop-blur-sm"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm"
       on:click={() => (open = false)}
     ></div>
-    <div
-      class="bg-[#1C2541] text-[#F8FAFC] w-full max-w-2xl p-6 rounded-xl shadow-2xl border border-[#3A506B] max-h-[85vh] overflow-y-auto"
-    >
-      <div class="flex justify-between items-start mb-4">
-        <h2 class="text-xl font-bold text-[#00FF87]">
+    <div class="panel-highlight w-full max-w-2xl p-0 max-h-[85vh] flex flex-col">
+      <div class="border-b border-[#1E293B] px-5 py-4 flex justify-between items-start">
+        <h2 class="tech-title text-sm">
           Términos y Condiciones de Uso y Aviso de Privacidad
         </h2>
         <button
           on:click={() => (open = false)}
-          class="text-[#00FF87] hover:text-[#00FF87]/80"
+          class="text-[#00FF87] hover:text-[#05080F] hover:bg-[#00FF87]/20 px-2 py-1 border border-[#00FF87]/40"
         >
           Cerrar
         </button>
       </div>
-      <pre class="text-sm text-[#CBD5E1] leading-relaxed whitespace-pre-wrap">
+      <div class="overflow-y-auto p-5 font-mono text-xs text-[#CBD5E1] leading-relaxed whitespace-pre-wrap max-h-[60vh]">
         {legalText}
-      </pre>
+      </div>
     </div>
   </div>
 {/if}
 
 <style>
+  .tech-title {
+    font-family: 'Space Grotesk', Rajdhani, system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-primary, #f1f5f9);
+  }
+  .panel-highlight {
+    background: var(--bg-surface, #0b1120);
+    border: 1px solid var(--border-glow, #00ff87);
+    border-radius: 3px;
+    box-shadow: 0 0 14px rgba(0, 255, 135, 0.08);
+  }
   pre {
-    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
-      Helvetica Neue, Arial, sans-serif;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
 </style>

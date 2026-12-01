@@ -42,7 +42,10 @@
 
 <main class="page">
   <section class="card">
-    <h1 class="card-title">Buscar tu pedido</h1>
+    <div class="card-head">
+      <span class="tech-tag">MOD-02 · RASTREO</span>
+      <h1 class="card-title">Buscar tu pedido</h1>
+    </div>
     <p class="card-sub">
       Ingresa el folio de tu pedido y los últimos 4 dígitos del teléfono con el
       que se realizó.
@@ -75,8 +78,8 @@
           maxlength="4"
           inputmode="numeric"
           required
-          placeholder="1234"
           autocomplete="off"
+          placeholder="1234"
         />
       </div>
       <button type="submit" class="btn btn-primary" disabled={busy}>
@@ -90,38 +93,62 @@
 </main>
 
 <style>
+  :global(body) {
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
   .page {
     max-width: 460px;
     margin: 0 auto;
+    padding-top: 2rem;
   }
   .card {
-    border: 1px solid var(--nv-border, #e5e7eb);
-    border-radius: 16px;
+    border: 1px solid var(--border-dim, #1e293b);
+    border-top: 3px solid var(--border-glow, #00ff87);
+    border-radius: 3px;
     padding: 1.5rem;
-    background: #ffffff;
+    background: var(--bg-surface, #0b1120);
+    box-shadow: 0 0 24px rgba(0, 255, 135, 0.06);
+  }
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 0.5rem;
+  }
+  .tech-tag {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--neon-cyan, #00e5ff);
   }
   .card-title {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--nv-text, #0b132b);
-    margin: 0 0 0.5rem;
-    letter-spacing: -0.02em;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-primary, #f1f5f9);
+    margin: 0;
   }
   .card-sub {
-    font-size: 0.95rem;
-    color: var(--nv-text-muted, #6b7280);
+    font-size: 0.85rem;
+    color: var(--text-muted, #64748b);
     margin: 0 0 1.25rem;
+    font-family: 'Inter', system-ui, sans-serif;
   }
   .alert {
     padding: 0.75rem 1rem;
-    border-radius: 10px;
+    border: 1px solid;
+    border-radius: 3px;
     margin-bottom: 1rem;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   .alert-error {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
+    background: rgba(255, 42, 95, 0.08);
+    border-color: var(--neon-crimson, #ff2a5f);
+    color: var(--neon-crimson, #ff2a5f);
   }
   .form {
     display: flex;
@@ -134,50 +161,60 @@
     gap: 0.4rem;
   }
   .label {
-    font-size: 0.8rem;
+    font-size: 0.7rem;
     font-weight: 700;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--nv-text-muted, #6b7280);
+    color: var(--text-muted, #64748b);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   input {
     width: 100%;
-    padding: 0.7rem 0.9rem;
-    border: 1px solid var(--nv-border, #d1d5db);
-    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-dim, #1e293b);
+    border-radius: 3px;
     font-size: 1rem;
-    background: #ffffff;
-    color: var(--nv-text, #0b132b);
+    background: #0a0e1c;
+    color: var(--text-primary, #f1f5f9);
     box-sizing: border-box;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
   input:focus {
-    outline: 2px solid var(--nv-accent, #00ff87);
-    border-color: transparent;
+    outline: none;
+    border-color: var(--border-glow, #00ff87);
+    box-shadow: 0 0 0 2px rgba(0, 255, 135, 0.15);
   }
   .btn {
     width: 100%;
     padding: 0.85rem;
-    border-radius: 10px;
+    border-radius: 3px;
     border: none;
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: 700;
     cursor: pointer;
+    font-family: 'Space Grotesk', Rajdhani, system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .btn:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .btn-primary {
-    background: var(--nv-primary, #0b132b);
-    color: #ffffff;
+    background: var(--bg-surface, #0b1120);
+    color: var(--neon-mint, #00ff87);
+    border: 1px solid var(--border-glow, #00ff87);
   }
   .btn-primary:not(:disabled):hover {
-    opacity: 0.9;
+    background: rgba(0, 255, 135, 0.12);
+    box-shadow: 0 0 18px rgba(0, 255, 135, 0.12);
+    border-color: var(--border-glow, #00ff87);
   }
   .hint {
     margin-top: 1rem;
-    font-size: 0.85rem;
-    color: var(--nv-text-muted, #6b7280);
+    font-size: 0.75rem;
+    color: var(--text-muted, #64748b);
     text-align: center;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
 </style>

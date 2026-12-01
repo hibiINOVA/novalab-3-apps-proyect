@@ -19,7 +19,8 @@
 <style>
   :global(html) {
     font-family:
-      ui-sans-serif,
+      'Space Grotesk',
+      Rajdhani,
       system-ui,
       -apple-system,
       Segoe UI,
@@ -32,8 +33,10 @@
   }
   :global(body) {
     margin: 0;
-    color: var(--nv-text, #0b132b);
-    background: var(--nv-bg, #ffffff);
+    color: var(--nv-text, #f1f5f9);
+    background: var(--bg-void, #05080f);
+    font-feature-settings: "tnum" 1;
+    font-variant-numeric: tabular-nums;
   }
   .app {
     min-height: 100dvh;
@@ -45,4 +48,8 @@
     padding: env(safe-area-inset-top, 0) 1rem env(safe-area-inset-bottom, 0)
       1rem;
   }
+</style>
+
+<style global>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap');
 </style>
