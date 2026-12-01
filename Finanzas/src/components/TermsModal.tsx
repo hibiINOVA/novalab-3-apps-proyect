@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 export function TermsModal({
   open,
   onClose,
@@ -7,8 +5,6 @@ export function TermsModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const [_, setInternal] = useState(false);
-
   const legalText = `
 NOVALAB — Términos y Condiciones de Uso y Aviso de Privacidad (v1.0.0)
 
