@@ -11,20 +11,22 @@
   <h2 class="items-title">Piezas del pedido</h2>
   <ul class="items-list">
     {#each items as item}
-      <li class="item">
+      <li class="item" data-testid="order-field-item">
         <div class="item-info">
-          <div class="item-name">
+          <div class="item-name" data-field-key="product_name">
             {item.product_name}{#if item.color}
               · {item.color}{/if}
           </div>
-          <div class="item-progress-text">
+          <div class="item-progress-text" data-field-key="progress">
             {item.printed_quantity} de {item.quantity} impresas
           </div>
         </div>
         <div class="item-progress">
           <div class="item-bar" style:width={pct(item) + '%'}></div>
         </div>
-        <span class="item-state" data-state={item.state}>{item.state}</span>
+        <span class="item-state" data-state={item.state} data-field-key="state">
+          {item.state}
+        </span>
       </li>
     {/each}
   </ul>

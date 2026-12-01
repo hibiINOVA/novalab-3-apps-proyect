@@ -5,6 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import get_db
 from app.models import Organization, User
 from app.ratelimit import (
@@ -85,6 +86,8 @@ def _client_ip(request: Request) -> str:
 
 
 def limit_login(request: Request, email: str = "") -> None:
+    if not settings.rate_limit_enabled:
+        return
     key = f"{_client_ip(request)}|{email}"
     if not login_limiter.check(key):
         raise HTTPException(
@@ -95,6 +98,8 @@ def limit_login(request: Request, email: str = "") -> None:
 
 
 def limit_register(request: Request) -> None:
+    if not settings.rate_limit_enabled:
+        return
     if not register_limiter.check(_client_ip(request)):
         raise HTTPException(
             status_code=429,
@@ -104,6 +109,8 @@ def limit_register(request: Request) -> None:
 
 
 def limit_lookup(request: Request) -> None:
+    if not settings.rate_limit_enabled:
+        return
     if not lookup_limiter.check(_client_ip(request)):
         raise HTTPException(
             status_code=429,
@@ -113,6 +120,8 @@ def limit_lookup(request: Request) -> None:
 
 
 def limit_public(request: Request) -> None:
+    if not settings.rate_limit_enabled:
+        return
     if not public_limiter.check(_client_ip(request)):
         raise HTTPException(
             status_code=429,

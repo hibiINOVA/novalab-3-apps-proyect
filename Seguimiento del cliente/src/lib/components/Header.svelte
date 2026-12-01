@@ -18,7 +18,7 @@
     {:else}
       <div class="logo-mark" style:background-color={primary}></div>
     {/if}
-    <div class="title">{name}</div>
+    <div class="title" data-testid="branding-field-business_name">{name}</div>
   </div>
 </header>
 

@@ -116,10 +116,11 @@
     </div>
   </section>
 {:else if ord}
-  <section class="page">
+  <section class="page" data-testid="order-field-root">
     <div class="badge-row">
       <span
         class="status-badge"
+        data-field-key="status"
         style:background-color={printing
           ? 'var(--nv-primary)'
           : 'var(--nv-accent)'}
@@ -128,7 +129,9 @@
         {labelFor(status)}
       </span>
       {#if estLabel}
-        <span class="est-badge">Entrega estimada: {estLabel}</span>
+        <span class="est-badge" data-field-key="promised_date">
+          Entrega estimada: {estLabel}
+        </span>
       {/if}
     </div>
     <Timeline order={ord} {status} />

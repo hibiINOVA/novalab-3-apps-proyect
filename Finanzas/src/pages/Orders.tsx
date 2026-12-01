@@ -229,22 +229,22 @@ export function Orders() {
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
                 {sorted.map((o) => (
-                  <tr key={o.id} className="hover:bg-[#F9FAFB]">
-                    <td className="py-3 font-medium">{o.folio}</td>
-                    <td className="py-3">{o.customer_name}</td>
-                    <td className="py-3 tabular-nums font-medium">
+                  <tr key={o.id} className="hover:bg-[#F9FAFB]" data-testid={`finance-order-row-${o.id}`}>
+                    <td className="py-3 font-medium" data-field-key="folio">{o.folio}</td>
+                    <td className="py-3" data-field-key="customer_name">{o.customer_name}</td>
+                    <td className="py-3 tabular-nums font-medium" data-field-key="total">
                       <Money value={o.total} />
                     </td>
-                    <td className="py-3 text-[#6B7280]">
+                    <td className="py-3 text-[#6B7280]" data-field-key="created_at">
                       {formatDateISO(o.created_at)}
                     </td>
-                    <td className="py-3">
+                    <td className="py-3" data-field-key="status">
                       <Badge variant="default">{o.status}</Badge>
                     </td>
-                    <td className="py-3 tabular-nums text-right font-medium">
+                    <td className="py-3 tabular-nums text-right font-medium" data-field-key="profit">
                       <Money value={o.profit} />
                     </td>
-                    <td className="py-3 tabular-nums text-right">
+                    <td className="py-3 tabular-nums text-right" data-field-key="margin">
                       <Badge variant={o.margin >= 0 ? "success" : "danger"}>
                         {formatPercent(o.margin)}
                       </Badge>

@@ -57,6 +57,7 @@
         <label class="label" for="folio">Folio del pedido</label>
         <input
           id="folio"
+          data-testid="lookup-field-folio"
           type="text"
           bind:value={folio}
           placeholder="NL-0001"
@@ -68,6 +69,7 @@
         <label class="label" for="phone">Últimos 4 dígitos del teléfono</label>
         <input
           id="phone"
+          data-testid="lookup-field-phone"
           type="tel"
           bind:value={phone}
           maxlength="4"

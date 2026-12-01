@@ -12,7 +12,7 @@
   const currentIndex = $derived(steps.indexOf(status));
 </script>
 
-<section class="timeline">
+<section class="timeline" data-testid="order-field-history">
   <h2 class="timeline-title">Estado del pedido</h2>
   <ol class="timeline-list">
     {#each steps as step, i}
@@ -23,6 +23,7 @@
           : i === currentIndex
             ? 'current'
             : 'upcoming'}
+        data-field-key={`history-${step}`}
       >
         <span class="badge">{i + 1}</span>
         <div class="content">

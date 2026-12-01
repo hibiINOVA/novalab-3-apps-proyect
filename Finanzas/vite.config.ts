@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 export default defineConfig({
-  base: "/finanzas/",
+  base: "/novalab-3-apps-proyect/finanzas/",
   plugins: [react()],
   resolve: {
     alias: {
@@ -15,7 +15,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8081",
+        target: "http://127.0.0.1:8084",
         changeOrigin: true,
       },
     },

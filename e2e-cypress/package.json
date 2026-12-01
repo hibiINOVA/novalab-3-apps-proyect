@@ -1,0 +1,14 @@
+{
+  "name": "novalab-e2e-cypress",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Suite E2E y consistencia de contrato para NOVALAB (Cypress)",
+  "scripts": {
+    "open": "cypress open",
+    "run": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "13.14.2",
+    "typescript": "~5.8.2"
+  }
+}

@@ -6,7 +6,7 @@ const config = {
   preprocess: vitePreprocess(),
   kit: {
     paths: {
-      base: '/seguimiento',
+      base: process.env.BASE_PATH ?? '/seguimiento',
     },
     adapter: adapter({
       pages: 'build',

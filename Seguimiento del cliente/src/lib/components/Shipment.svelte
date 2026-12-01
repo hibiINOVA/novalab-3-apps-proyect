@@ -5,17 +5,19 @@
 </script>
 
 {#if shipment}
-  <section class="shipment" aria-label="Envío">
+  <section class="shipment" aria-label="Envío" data-testid="order-field-shipment">
     <h2 class="shipment-title">Envío</h2>
     <ul class="shipment-list">
       <li>
         <span class="label">Paquetería</span>
-        <span class="value">{shipment.carrier}</span>
+        <span class="value" data-field-key="carrier">{shipment.carrier}</span>
       </li>
       {#if shipment.tracking_number}
         <li>
           <span class="label">Número de guía</span>
-          <span class="value">{shipment.tracking_number}</span>
+          <span class="value" data-field-key="tracking_number">
+            {shipment.tracking_number}
+          </span>
         </li>
         {#if shipment.tracking_url}
           <li>
@@ -23,7 +25,9 @@
               href={shipment.tracking_url}
               target="_blank"
               rel="noopener"
-              class="track-btn">Rastrear en Estafeta</a
+              class="track-btn"
+              data-field-key="tracking_url"
+            >Rastrear en Estafeta</a
             >
           </li>
         {/if}
@@ -31,7 +35,7 @@
       {#if shipment.shipped_at}
         <li>
           <span class="label">Enviado</span>
-          <span class="value"
+          <span class="value" data-field-key="shipped_at"
             >{new Date(shipment.shipped_at).toLocaleDateString('es-MX', {
               day: 'numeric',
               month: 'short',
@@ -43,7 +47,7 @@
       {#if shipment.delivered_at}
         <li>
           <span class="label">Entregado</span>
-          <span class="value"
+          <span class="value" data-field-key="delivered_at"
             >{new Date(shipment.delivered_at).toLocaleDateString('es-MX', {
               day: 'numeric',
               month: 'short',

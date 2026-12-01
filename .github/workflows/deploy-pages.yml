@@ -1,0 +1,119 @@
+name: Deploy 3 Frontends to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      API_PUBLIC_URL: https://ender3.taile9d300.ts.net/api/public
+      API_PRIVATE_URL: https://ender3.taile9d300.ts.net
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      # 1. Compilar Seguimiento (SvelteKit)
+      - name: Build Seguimiento
+        working-directory: "Seguimiento del cliente"
+        env:
+          BASE_PATH: /novalab-3-apps-proyect/seguimiento
+          VITE_API_BASE_URL: ${{ env.API_PUBLIC_URL }}
+        run: |
+          npm ci || npm install
+          npm run build
+
+      # 2. Compilar Finanzas (React / Vite)
+      - name: Build Finanzas
+        working-directory: "Finanzas"
+        env:
+          VITE_API_BASE_URL: ${{ env.API_PRIVATE_URL }}
+        run: |
+          npm ci || npm install
+          npm run build -- --base=/novalab-3-apps-proyect/finanzas/
+
+      # 3. Compilar Producción (Flutter Web)
+      - name: Build Produccion
+        working-directory: "Producción"
+        run: |
+          flutter pub get
+          flutter build web --release \
+            --base-href "/novalab-3-apps-proyect/produccion/" \
+            --dart-define=API_BASE_URL=${{ env.API_PRIVATE_URL }}
+
+      # 4. Unificar los 3 builds en _site
+      - name: Assemble GitHub Pages artifact
+        run: |
+          mkdir -p _site/seguimiento _site/finanzas _site/produccion
+          cp -r "Seguimiento del cliente/build/"* _site/seguimiento/
+          cp -r "Finanzas/dist/"* _site/finanzas/
+          cp -r "Producción/build/web/"* _site/produccion/
+          touch _site/.nojekyll
+
+          cat << 'EOF' > _site/index.html
+          <!doctype html>
+          <html lang="es">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>NOVALAB — Ecosistema</title>
+            <style>
+              body { font-family: system-ui, sans-serif; background: #0B132B; color: #F8FAFC; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+              .card { background: #1C2541; padding: 2rem; border-radius: 12px; max-width: 420px; width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,.4); }
+              h1 { color: #00FF87; margin-top: 0; letter-spacing: 1px; }
+              a { display: block; padding: 14px 18px; margin: 12px 0; background: #0B132B; color: #F8FAFC; text-decoration: none; border-radius: 8px; border: 1px solid #3A506B; font-weight: 600; }
+              a:hover { border-color: #00FF87; color: #00FF87; }
+            </style>
+          </head>
+          <body>
+            <div class="card">
+              <h1>NOVALAB</h1>
+              <p>Selecciona la aplicación del ecosistema:</p>
+              <a href="/novalab-3-apps-proyect/produccion/">Producción (Taller / POS)</a>
+              <a href="/novalab-3-apps-proyect/seguimiento/">Seguimiento del Cliente</a>
+              <a href="/novalab-3-apps-proyect/finanzas/">Finanzas y Administración</a>
+            </div>
+          </body>
+          </html>
+          EOF
+
+          cp _site/index.html _site/404.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

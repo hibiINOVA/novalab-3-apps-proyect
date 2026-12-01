@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     refresh_token_days: int = 14
     cors_origins: str = (
         "http://localhost:5173,http://localhost:8080,"
-        "http://localhost:4173,http://localhost:5000"
+        "http://localhost:4173,http://localhost:5000,"
+        "https://hibiinova.github.io"
     )
     poll_interval_printing: int = 5   # BE-02
     poll_interval_idle: int = 30      # BE-02
@@ -20,6 +21,7 @@ class Settings(BaseSettings):
     poller_enabled: bool = True       # false en tests (sin red real)
     due_soon_days: int = 3
     seed_demo: bool = True
+    rate_limit_enabled: bool = True   # false para desactivar rate limit en tests E2E
 
     @property
     def cors_origins_list(self) -> list[str]:

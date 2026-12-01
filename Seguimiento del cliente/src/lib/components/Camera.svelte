@@ -86,7 +86,7 @@
     <p class="camera-empty">No se pudo cargar la imagen de la cámara.</p>
   {:else if src}
     <figure class="camera-figure">
-      <img {src} alt="Impresión en curso" class="camera-img" />
+      <img {src} alt="Impresión en curso" class="camera-img" data-testid="order-camera-snapshot" />
       <figcaption class="camera-caption">{updatedAgo}</figcaption>
     </figure>
   {:else}
