@@ -17,6 +17,8 @@
 </div>
 
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap');
+
   :global(html) {
     font-family:
       'Space Grotesk',
@@ -48,8 +50,4 @@
     padding: env(safe-area-inset-top, 0) 1rem env(safe-area-inset-bottom, 0)
       1rem;
   }
-</style>
-
-<style global>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@600;700&display=swap');
 </style>
