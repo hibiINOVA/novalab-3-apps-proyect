@@ -174,7 +174,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       children: <Widget>[
                         Checkbox(
                           value: _termsAccepted,
-                          onPressed: isSubmitting
+                          onChanged: isSubmitting
                               ? null
                               : (value) => setState(
                                     () => _termsAccepted = value ?? false,
