@@ -1,5 +1,6 @@
 import { formatCurrency } from "$lib/format";
 
+/* ── Tarjeta / contenedor con children ── */
 export function Card({
   className,
   children,
@@ -57,6 +58,7 @@ export function CardContent({
   return <div className={`p-4 ${className ?? ""}`}>{children}</div>;
 }
 
+/* ── Badge ── */
 export function Badge({
   className,
   children,
@@ -82,6 +84,7 @@ export function Badge({
   );
 }
 
+/* ── Money ── */
 export function Money({
   value,
   currency = "MXN",
@@ -98,6 +101,7 @@ export function Money({
   );
 }
 
+/* ── FormField ── */
 export function FormField({
   label,
   children,
@@ -122,6 +126,7 @@ export function FormField({
   );
 }
 
+/* ── SectionTitle ── */
 export function SectionTitle({
   className,
   children,
@@ -136,6 +141,7 @@ export function SectionTitle({
   );
 }
 
+/* ── Métrica KPI (acepta value o children) ── */
 export function KpiCard({
   className,
   label,
@@ -160,6 +166,34 @@ export function KpiCard({
       <span className="tech-label">{label}</span>
       <div className={`tech-data text-xl ${statColors[variant]}`}>
         {value ?? children}
+      </div>
+    </div>
+  );
+}
+
+/* ── Panel de métrica compacto (sidebar / resumen) ── */
+export function StatPanel({
+  className,
+  label,
+  value,
+  variant = "default",
+}: {
+  className?: string;
+  label: string;
+  value: React.ReactNode;
+  variant?: "default" | "success" | "warning" | "danger";
+}) {
+  const statColors: Record<string, string> = {
+    default: "text-[#00FF87]",
+    success: "text-[#00FF87]",
+    warning: "text-[#FFB800]",
+    danger: "text-[#FF2A5F]",
+  };
+  return (
+    <div className={`panel p-4 space-y-2 ${className ?? ""}`}>
+      <span className="tech-label">{label}</span>
+      <div className={`tech-data text-2xl font-bold ${statColors[variant]}`}>
+        {value}
       </div>
     </div>
   );

@@ -4,6 +4,34 @@
 
 @import "./styles/design.css";
 
+/* ── Fondo global obligatorio: Cyberpunk Industrial ── */
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+  background-color: #070b14;
+  background-image: radial-gradient(
+      rgba(0, 229, 255, 0.03) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      rgba(0, 229, 255, 0.02) 1px,
+      transparent 1px
+    ),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 24px 24px;
+  color: #f1f5f9;
+  font-family: var(--body, Inter, system-ui, sans-serif);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -14,4 +42,634 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* ── Sistema de diseño Cyberpunk Industrial — utilidades de componentes ── */
+
+/* Fondo de retícula técnica para secciones */
+.section-grid {
+  position: relative;
+  overflow: hidden;
+}
+.section-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+.section-grid > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tarjetas de superficie */
+.surface-card {
+  background: #0d1322;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+}
+.elevated-card {
+  background: #111a2e;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+}
+.highlight-card {
+  background: #0d1322;
+  border: 1px solid #00ff87;
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgba(0, 255, 135, 0.08);
+}
+
+/* Estados de tabla oscura */
+.dark-table th {
+  background: #0a0e1c;
+  color: #64748b;
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1e293b;
+}
+.dark-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1e293b;
+  color: #f1f5f9;
+}
+.dark-table tr:hover td {
+  background: rgba(0, 255, 135, 0.03);
+}
+
+/* Métrica KPI */
+.kpi-value {
+  color: #00ff87;
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.kpi-label {
+  color: #64748b;
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Badges de estado */
+.badge-ok {
+  color: #00ff87;
+  border-color: #00ff87;
+  background: rgba(0, 255, 135, 0.08);
+}
+.badge-cyan {
+  color: #00e5ff;
+  border-color: #00e5ff;
+  background: rgba(0, 229, 255, 0.08);
+}
+.badge-warn {
+  color: #ffb800;
+  border-color: #ffb800;
+  background: rgba(255, 184, 0, 0.08);
+}
+.badge-danger {
+  color: #ff2a5f;
+  border-color: #ff2a5f;
+  background: rgba(255, 42, 95, 0.08);
+}
+
+/* Alertas técnicas */
+.alert-tech {
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  font-family: var(--body, Inter, sans-serif);
+}
+.alert-tech-error {
+  background: rgba(255, 42, 95, 0.08);
+  border-color: #ff2a5f;
+  color: #ff2a5f;
+}
+
+/* Scrollbar técnica */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0d1322;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+  border: 2px solid #0d1322;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Acentos de esquina neón para tarjetas de auth */
+.auth-corner {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  box-shadow: 0 0 8px rgba(0, 255, 135, 0.8);
+}
+.auth-corner-cyan {
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+}
+
+/* Utilidades de texto */
+.text-accent {
+  color: #00ff87;
+}
+.text-cyan {
+  color: #00e5ff;
+}
+.text-danger {
+  color: #ff2a5f;
+}
+.text-muted {
+  color: #64748b;
+}
+
+/* Utilidades de borde y fondo */
+.border-neon {
+  border-color: #00ff87;
+}
+.border-cyan {
+  border-color: #00e5ff;
+}
+.bg-surface {
+  background-color: #0d1322;
+}
+.bg-elevated {
+  background-color: #111a2e;
+}
+
+/* Sombras neón */
+.shadow-neon {
+  box-shadow: 0 0 40px rgba(0, 255, 135, 0.08);
+}
+.shadow-neon-strong {
+  box-shadow: 0 0 20px rgba(0, 255, 135, 0.25);
+}
+
+/* Botón principal de auth */
+.auth-btn {
+  background: #00ff87;
+  color: #05080f;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+  box-shadow: 0 0 20px rgba(0, 255, 135, 0.25);
+}
+.auth-btn:hover:not(:disabled) {
+  background: #00e077;
+}
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Checkbox de términos */
+.terms-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #334155;
+  color: #00ff87;
+  background: #070b14;
+  accent-color: #00ff87;
+}
+
+/* Barra de progreso técnica */
+.progress-track {
+  width: 100%;
+  height: 1.5rem;
+  border: 1px solid #1e293b;
+  background: #0a0e1c;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: #00ff87;
+  box-shadow: 0 0 14px rgba(0, 255, 135, 0.6);
+}
+
+/* Contenedor de auth centrado */
+.auth-container {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 3rem;
+  background-color: #070b14;
+  background-image: radial-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 24px 24px;
+}
+
+/* Tarjeta de auth */
+.auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  background: rgba(13, 19, 34, 0.95);
+  border: 1px solid #1e293b;
+  box-shadow: 0 0 40px rgba(0, 255, 135, 0.08);
+  z-index: 10;
+}
+
+/* ── Componentes adicionales del sistema de diseño ── */
+
+/* Botones secundarios y fantasma */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  color: #00ff87;
+  border: none;
+  border-radius: 3px;
+  font-family: var(--tech, "Space Grotesk", sans-serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 255, 135, 0.35);
+  transition: all 0.15s ease;
+}
+.btn-ghost:hover {
+  color: #00ff87;
+  text-decoration-color: #00ff87;
+  background: rgba(0, 255, 135, 0.06);
+}
+.btn-danger {
+  background: transparent;
+  color: #ff2a5f;
+  border: 1px solid #ff2a5f;
+  border-radius: 3px;
+  font-family: var(--tech, "Space Grotesk", sans-serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-danger:hover {
+  background: #ff2a5f;
+  color: #05080f;
+  box-shadow: 0 0 16px rgba(255, 42, 95, 0.35);
+}
+
+/* Estados de input */
+.input-dark {
+  width: 100%;
+  background: #0a0e1c;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+  color: #f1f5f9;
+  font-family: var(--body, Inter, sans-serif);
+  font-size: 0.95rem;
+  padding: 0.7rem 0.85rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input-dark::placeholder {
+  color: #64748b;
+}
+.input-dark:focus {
+  outline: none;
+  border-color: #00ff87;
+  box-shadow: 0 0 0 2px rgba(0, 255, 135, 0.15);
+}
+.select-dark {
+  width: 100%;
+  background: #0a0e1c;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+  color: #f1f5f9;
+  font-family: var(--body, Inter, sans-serif);
+  font-size: 0.95rem;
+  padding: 0.7rem 0.85rem;
+  appearance: none;
+  cursor: pointer;
+}
+.select-dark:focus {
+  outline: none;
+  border-color: #00ff87;
+  box-shadow: 0 0 0 2px rgba(0, 255, 135, 0.15);
+}
+
+/* Etiquetas técnicas */
+.tech-label {
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.tech-title {
+  font-family: var(--tech, "Space Grotesk", sans-serif);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f1f5f9;
+}
+.tech-data {
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Paneles de contenedor */
+.panel {
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+}
+.panel-highlight {
+  background: #0b1120;
+  border: 1px solid #00ff87;
+  border-radius: 3px;
+  box-shadow: 0 0 14px rgba(0, 255, 135, 0.08);
+}
+
+/* Encabezado y sección */
+.section-header {
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 0.5rem;
+}
+.section-header .tech-label {
+  color: #00ff87;
+}
+
+/* Navegación lateral */
+.sidebar {
+  width: 16rem;
+  background: #090e1a;
+  border-right: 1px solid #1e293b;
+}
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  font-size: 0.75rem;
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-weight: 700;
+  color: #64748b;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sidebar-item:hover {
+  background: rgba(11, 19, 43, 0.5);
+  color: #f1f5f9;
+}
+.sidebar-item-active {
+  border-left: 2px solid #00ff87;
+  background: rgba(0, 255, 135, 0.1);
+  color: #00ff87;
+}
+
+/* Estado vacío */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #64748b;
+}
+.empty-state-icon {
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid #1e293b;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00ff87;
+  font-size: 1.5rem;
+}
+
+/* Divisor técnico */
+.tech-divider {
+  height: 1px;
+  width: 100%;
+  margin: 1rem 0;
+  background: linear-gradient(90deg, transparent, #1e293b, transparent);
+}
+
+/* Chip de estado */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid;
+  border-radius: 3px;
+  font-size: 0.6875rem;
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.status-chip-ok {
+  border-color: #00ff87;
+  color: #00ff87;
+  background: rgba(0, 255, 135, 0.08);
+}
+.status-chip-danger {
+  border-color: #ff2a5f;
+  color: #ff2a5f;
+  background: rgba(255, 42, 95, 0.08);
+}
+
+/* Utilidades de acento y bordes */
+.text-accent {
+  color: #00ff87;
+}
+.text-cyan {
+  color: #00e5ff;
+}
+.text-danger {
+  color: #ff2a5f;
+}
+.text-muted {
+  color: #64748b;
+}
+.border-neon {
+  border-color: #00ff87;
+}
+.border-cyan {
+  border-color: #00e5ff;
+}
+.bg-surface {
+  background-color: #0d1322;
+}
+.bg-elevated {
+  background-color: #111a2e;
+}
+
+/* Sombras neón */
+.shadow-neon {
+  box-shadow: 0 0 40px rgba(0, 255, 135, 0.08);
+}
+.shadow-neon-strong {
+  box-shadow: 0 0 20px rgba(0, 255, 135, 0.25);
+}
+
+/* Utilidades de transición */
+.transition-smooth {
+  transition: all 0.15s ease;
+}
+
+/* ── Componentes de tabla y métricas del sistema ── */
+
+/* Cabecera de tabla técnica */
+.data-table thead tr {
+  background: #0a0e1c;
+}
+.data-table th {
+  background: #0a0e1c;
+  color: #64748b;
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1e293b;
+}
+.data-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1e293b;
+  color: #f1f5f9;
+  font-size: 0.85rem;
+}
+.data-table tr:hover td {
+  background: rgba(0, 255, 135, 0.03);
+}
+.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Celda de moneda / datos técnicos */
+.data-cell {
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.data-cell-muted {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+/* Tarjeta de métrica KPI */
+.metric-panel {
+  background: #0d1322;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.metric-panel .metric-title {
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.metric-panel .metric-number {
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: #00ff87;
+}
+
+/* Chip de nodo / estado */
+.node-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+  font-size: 0.68rem;
+  font-family: var(--mono, JetBrains Mono, monospace);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #f1f5f9;
+  background: #0a0e1c;
+}
+.node-chip-online {
+  border-color: #00ff87;
+  color: #00ff87;
+  background: rgba(0, 255, 135, 0.08);
+}
+
+/* Acento de borde superior para paneles */
+.border-top-neon {
+  border-top: 1px solid #00ff87;
+}
+.border-top-cyan {
+  border-top: 1px solid #00e5ff;
+}
+
+/* Utilidades de espaciado de sección */
+.section {
+  margin-bottom: 2rem;
+}
+
+/* Utilidades de texto blanco puro para titulares */
+.text-heading {
+  color: #f1f5f9;
+  font-family: var(--tech, "Space Grotesk", sans-serif);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }

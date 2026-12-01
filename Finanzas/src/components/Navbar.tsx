@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "$lib/auth";
 import { TermsModal } from "$components/TermsModal";
@@ -10,54 +10,63 @@ interface NavbarProps {
 
 export function Navbar({ user, onLogout }: NavbarProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isOwner: isOwnerRole } = useAuth();
   const [termsOpen, setTermsOpen] = useState(false);
 
   const items = [
-    { to: "/", label: "Resumen" },
-    { to: "/orders", label: "Pedidos" },
-    { to: "/trend", label: "Tendencia" },
-    { to: "/products", label: "Productos" },
-    { to: "/failures", label: "Fallas" },
-    { to: "/expenses", label: "Gastos" },
-    { to: "/categories", label: "Categorías" },
-    { to: "/user-stats", label: "Usuarios stats" },
-    { to: "/users", label: "Usuarios" },
-    { to: "/settings", label: "Ajustes" },
+    { to: "/", label: "RESUMEN" },
+    { to: "/orders", label: "PEDIDOS" },
+    { to: "/trend", label: "TENDENCIA" },
+    { to: "/products", label: "PRODUCTOS" },
+    { to: "/failures", label: "FALLAS" },
+    { to: "/expenses", label: "GASTOS" },
+    { to: "/categories", label: "CATEGORÍAS" },
+    { to: "/user-stats", label: "USUARIO STATS" },
+    { to: "/users", label: "USUARIOS" },
+    { to: "/settings", label: "AJUSTES" },
   ];
 
+  const isActive = (to: string) =>
+    location.pathname === to ||
+    (to !== "/" && location.pathname.startsWith(to + "/"));
+
   return (
-    <header className="bg-[#05080F] border-b border-[#1E293B]">
+    <header className="bg-[#090E1A] border-b border-[#1E293B] z-20 shrink-0">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center gap-3">
-            <span className="tech-title text-sm">NOVALAB</span>
-            <span className="tech-label">finanzas</span>
+            <div className="w-2 h-2 rounded-full bg-[#00FF87] animate-pulse" />
+            <span className="tech-title text-sm tracking-tighter">NOVALAB</span>
+            <span className="tech-label text-[#00E5FF]">// FINANZAS</span>
           </div>
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            {items.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`px-3 py-2 border border-transparent rounded-none transition ${
-                  window.location.pathname === item.to
-                    ? "border-[#00FF87] text-[#00FF87] bg-[#00FF87]/08"
-                    : "text-[#64748B] hover:text-[#F1F5F9]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav className="hidden md:flex items-center gap-2 text-xs font-mono">
+            {items.map((item) => {
+              const active = isActive(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`px-3 py-2 rounded-none transition-colors ${
+                    active
+                      ? "border-l-2 border-[#00FF87] bg-[#00FF87]/10 text-[#00FF87]"
+                      : "text-[#64748B] hover:text-[#F1F5F9] hover:bg-[#0B132B]/50"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <a
               onClick={() => setTermsOpen(true)}
-              className="px-3 py-2 border border-[#00E5FF] rounded-none transition text-[#00E5FF] hover:bg-[#00E5FF]/10 hover:text-[#05080F]"
+              className="px-3 py-2 border border-[#00E5FF]/50 rounded-none transition text-[#00E5FF] hover:bg-[#00E5FF]/10 hover:text-[#05080F]"
             >
-              Términos y Privacidad
+              TÉRMINOS
             </a>
           </nav>
           <div className="flex items-center gap-3">
             <span className="tech-label hidden sm:block">
-              {user?.name ?? user?.email ?? "Usuario"}
+              {user?.name ?? user?.email ?? "USUARIO"}
               {isOwnerRole ? "  ·  DUEÑO" : ""}
             </span>
             <button
@@ -65,9 +74,9 @@ export function Navbar({ user, onLogout }: NavbarProps) {
                 onLogout();
                 navigate("/login");
               }}
-              className="text-[#00FF87] hover:text-[#00FF87]/80 underline decoration-[#00FF87]/40"
+              className="text-[#00FF87] hover:text-[#05080F] hover:bg-[#00FF87]/20 px-2.5 py-1.5 border border-[#00FF87]/40 rounded transition"
             >
-              Cerrar sesión
+              CERRAR
             </button>
           </div>
         </div>

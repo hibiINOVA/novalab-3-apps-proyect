@@ -20,12 +20,21 @@ export function Layout() {
   }, [isAuthenticated, navigate]);
 
   return (
-    <div className="flex h-screen flex-col bg-[#05080F]">
+    <div className="flex h-screen flex-col bg-[#070B14]">
       <Navbar user={user} onLogout={logout} />
-      <div className="flex-1 overflow-x-hidden overflow-y-auto bg-[#05080F]">
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <Outlet />
-        </main>
+      <div className="flex-1 overflow-hidden bg-[#070B14]">
+        <div className="flex h-full">
+          <aside className="hidden md:flex flex-col w-64 border-r border-[#1E293B] bg-[#090E1A]/80 shrink-0 z-10">
+            <div className="flex h-full flex-col">
+              <Outlet context={{ user, onLogout: logout }} />
+            </div>
+          </aside>
+          <div className="flex-1 overflow-x-hidden overflow-y-auto bg-[#070B14]">
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+              <Outlet />
+            </main>
+          </div>
+        </div>
       </div>
     </div>
   );

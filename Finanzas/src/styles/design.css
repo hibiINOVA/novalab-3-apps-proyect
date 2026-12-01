@@ -1,7 +1,3 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 /* ── NOVALAB Design System — Cyberpunk Industrial / Hardware Lab ── */
 
 :root {
@@ -288,3 +284,294 @@ body {
 ::-webkit-scrollbar-track { background: var(--bg-surface); }
 ::-webkit-scrollbar-thumb { background: var(--border-dim); border-radius: 4px; border: 2px solid var(--bg-surface); }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ── Sidebar / items activos ── */
+.sidebar-item {
+  @apply flex items-center gap-3 px-4 py-2.5 text-xs font-mono transition-colors;
+  color: #64748b;
+  border-radius: 3px;
+}
+.sidebar-item:hover {
+  background: rgba(11, 19, 43, 0.5);
+  color: #f1f5f9;
+}
+.sidebar-item-active {
+  @apply border-l-2 border-[#00FF87] bg-[#00FF87]/10 text-[#00FF87];
+}
+
+/* ── Tablas técnicas oscuras ── */
+.table-tech {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--body);
+  font-size: 0.85rem;
+  color: #f1f5f9;
+}
+.table-tech th {
+  background: #0a0e1c;
+  color: #64748b;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1e293b;
+}
+.table-tech td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1e293b;
+}
+.table-tech tr:last-child td {
+  border-bottom: none;
+}
+.table-tech tr:hover td {
+  background: rgba(0, 255, 135, 0.03);
+}
+
+/* ── Panel elevaciones ── */
+.panel-elevated {
+  background: #111a2e;
+  border: 1px solid #1e293b;
+  border-radius: 3px;
+}
+
+/* ── Focus anillos neón ── */
+.focus-neon:focus {
+  outline: none;
+  border-color: #00ff87;
+  box-shadow: 0 0 0 2px rgba(0, 255, 135, 0.15);
+}
+
+/* ── Utilidad de retícula sutil sobre paneles ── */
+.grid-tech {
+  position: relative;
+  overflow: hidden;
+}
+.grid-tech::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+.grid-tech > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Componentes del sistema de diseño (utilidades adicionales) ── */
+
+/* Tarjeta métrica destacada */
+.metric-card {
+  @apply p-4 space-y-2 border border-[#1E293B] rounded-none;
+  background: #0d1322;
+}
+.metric-card .metric-value {
+  @apply text-2xl font-bold font-mono tabular-nums text-[#00FF87];
+}
+.metric-card .metric-label {
+  @apply text-xs font-mono uppercase tracking-wider text-[#64748B];
+}
+
+/* Chip de estado / nodo */
+.status-chip {
+  @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-none text-xs font-mono font-bold uppercase border;
+  border-color: #00FF87;
+  color: #00FF87;
+  background: rgba(0, 255, 135, 0.08);
+}
+.status-chip-danger {
+  border-color: #FF2A5F;
+  color: #FF2A5F;
+  background: rgba(255, 42, 95, 0.08);
+}
+
+/* Acento de esquina de panel */
+.corner-accent {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid #00FF87;
+  border-left: 1px solid #00FF87;
+}
+.corner-accent-top-right {
+  top: 0;
+  right: 0;
+  border-top: 1px solid #00FF87;
+  border-right: 1px solid #00FF87;
+  border-left: none;
+}
+.corner-accent-bottom-left {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid #00E5FF;
+  border-left: 1px solid #00E5FF;
+  border-top: none;
+}
+.corner-accent-bottom-right {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid #00E5FF;
+  border-right: 1px solid #00E5FF;
+  border-top: none;
+  border-left: none;
+}
+
+/* Divisor técnico */
+.tech-divider {
+  @apply h-[1px] w-full my-4;
+  background: linear-gradient(90deg, transparent, #1e293b, transparent);
+}
+
+/* Inputs con etiqueta flotante oscura */
+.input-group {
+  @apply space-y-1.5;
+}
+.input-group label {
+  @apply block text-xs font-mono uppercase tracking-wider text-[#64748B];
+}
+
+/* Alerta técnica */
+.alert-tech {
+  @apply border rounded-none px-3 py-2.5 text-xs font-mono;
+}
+.alert-tech-error {
+  @apply bg-[#FF2A5F]/10 border-[#FF2A5F]/40 text-[#FF2A5F];
+}
+.alert-tech-info {
+  @apply bg-[#00E5FF]/06 border-[#00E5FF]/40 text-[#00E5FF];
+}
+
+/* Badge pill */
+.badge-pill {
+  @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.68rem] font-mono font-bold uppercase border;
+}
+
+/* Tarjeta vacía / estado nulo */
+.empty-state {
+  @apply flex flex-col items-center gap-2 p-8 text-center;
+  color: #64748b;
+}
+.empty-state .empty-icon {
+  @apply w-10 h-10 rounded-full border border-[#1E293B] flex items-center justify-center;
+  color: #00FF87;
+}
+
+/* Breadcrumbs técnicos */
+.breadcrumbs {
+  @apply flex items-center gap-1 text-[0.65rem] font-mono uppercase tracking-wider text-[#64748B] mb-4;
+}
+.breadcrumbs a {
+  color: #00E5FF;
+  text-decoration: underline;
+  text-decoration-color: rgba(0, 229, 255, 0.35);
+}
+
+/* Utilidad de ancho de contenedor de sección */
+.section {
+  @apply mb-8;
+}
+.section-title {
+  @apply mb-3 flex items-baseline gap-2 border-b border-[#1E293B] pb-1;
+}
+.section-title .tech-label {
+  color: #00FF87;
+}
+
+/* Utilidades de barra de progreso técnica */
+.progress-track {
+  @apply w-full h-1.5 rounded-none border border-[#1E293B] bg-[#0A0E1C];
+  overflow: hidden;
+}
+.progress-fill {
+  @apply h-full;
+  background: #00FF87;
+  box-shadow: 0 0 14px rgba(0, 255, 135, 0.6);
+}
+
+/* Utilidades de acento de texto */
+.text-accent {
+  color: #00FF87;
+}
+.text-cyan {
+  color: #00E5FF;
+}
+.text-danger {
+  color: #FF2A5F;
+}
+
+/* Utilidades de sombra neón */
+.shadow-neon {
+  box-shadow: 0 0 40px rgba(0, 255, 135, 0.08);
+}
+.shadow-neon-strong {
+  box-shadow: 0 0 20px rgba(0, 255, 135, 0.25);
+}
+
+/* Utilidades de borde neón */
+.border-neon {
+  border-color: #00FF87;
+}
+.border-cyan {
+  border-color: #00E5FF;
+}
+
+/* Utilidades de fondo de superficie */
+.bg-surface {
+  background-color: #0d1322;
+}
+.bg-elevated {
+  background-color: #111a2e;
+}
+
+/* Utilidades de transiciones */
+.transition-all-smooth {
+  transition: all 0.15s ease;
+}
+
+/* Contenedor de formulario centrado */
+.auth-container {
+  @apply min-h-screen w-full flex items-center justify-center p-6 sm:p-12;
+  background-color: #070b14;
+  background-image: radial-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 24px 24px;
+}
+
+/* Tarjeta de auth */
+.auth-card {
+  @apply relative w-full max-w-md z-10;
+  background: rgba(13, 19, 34, 0.95);
+  border: 1px solid #1E293B;
+  box-shadow: 0 0 40px rgba(0, 255, 135, 0.08);
+}
+
+/* Botón principal de auth */
+.auth-btn {
+  @apply w-full py-3 font-bold tracking-wider uppercase rounded transition-all-smooth tech-label;
+  background: #00FF87;
+  color: #05080F;
+}
+.auth-btn:hover:not(:disabled) {
+  background: #00e077;
+  box-shadow: 0 0 20px rgba(0, 255, 135, 0.25);
+}
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Checkbox de términos */
+.terms-checkbox {
+  @apply w-4 h-4 rounded-none mt-0.5;
+  border: 1px solid #334155;
+  color: #00FF87;
+  background: #070B14;
+  accent-color: #00FF87;
+}
