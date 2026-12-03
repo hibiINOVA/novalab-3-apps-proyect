@@ -54,17 +54,23 @@ async def lifespan(app: FastAPI):
     if settings.seed_demo:
         session = get_session_factory()()
         try:
-            seed_demo(session)
-            # Poblado idempotente de la organización demo ORG-NOVA-202
-            # ("NOVALAB Studio Bajío") con datos históricos de los últimos 6
-            # meses para Finanzas (pedidos, print_jobs, gastos).
-            seed_nova202(session)
-            # Poblado idempotente de datos históricos de 6 meses (jul-dic
-            # 2026) para TODAS las organizaciones que tengan menos de 20
-            # pedidos (ORG-NOVA-101, ORG-NOVA-202 y cualquier otra activa).
-            # Solo se ejecuta si alguna organización tiene menos de 20 pedidos.
-            if _hay_org_con_pocos_pedidos(session):
-                seed_all_orgs(session)
+            try:
+                seed_demo(session)
+                # Poblado idempotente de la organización demo ORG-NOVA-202
+                # ("NOVALAB Studio Bajío") con datos históricos de los últimos 6
+                # meses para Finanzas (pedidos, print_jobs, gastos).
+                seed_nova202(session)
+                # Poblado idempotente de datos históricos de 6 meses (jul-dic
+                # 2026) para TODAS las organizaciones que tengan menos de 20
+                # pedidos (ORG-NOVA-101, ORG-NOVA-202 y cualquier otra activa).
+                # Solo se ejecuta si alguna organización tiene menos de 20 pedidos.
+                if _hay_org_con_pocos_pedidos(session):
+                    seed_all_orgs(session)
+            except Exception as e:
+                # Nunca permitir que un fallo del seed impida que el backend
+                # levante y responda peticiones HTTP (evita 502 Bad Gateway).
+                log.exception("Seed falló (no crítico): %s", e)
+                session.rollback()
         finally:
             session.close()
     # BE-02: poller de impresoras OctoPrint (se omite en tests vía flag).
