@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novalab_api/novalab_api.dart';
 
 import '../../core/config/app_providers.dart';
+import '../../core/branding/branding_provider.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../features/organization/organization_providers.dart';
 import '../../features/orders/orders_providers.dart';

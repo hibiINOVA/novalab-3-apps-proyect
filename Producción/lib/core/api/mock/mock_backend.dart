@@ -63,6 +63,45 @@ class MockBackend {
   int _nextPrinterId = 4;
   int _currentUserId = 1;
 
+  /// Correos ya registrados (los de demo cuentan como tomados).
+  final Set<String> _registeredEmails = <String>{
+    kMockOwnerEmail,
+    kMockOperatorEmail,
+    'admin.bajio@novalab.mx',
+  };
+
+  late List<Map<String, Object?>> _printers;
+  late List<Map<String, Object?>> _queueItems;
+  late List<Map<String, Object?>> _customers;
+  late List<Map<String, Object?>> _products;
+  late Map<int, Map<String, Object?>> _orders;
+  late List<Map<String, Object?>> _jobs;
+  late Map<int, Map<String, Object?>> _organizations;
+  late Map<int, Map<String, Object?>> _userOrgMap;
+  late List<Map<String, Object?>> _operatorRequests;
+
+  /// G-code subido por job (solo el nombre vive en `job['current_file']`).
+  late Map<int, Uint8List> _gcodeFiles;
+
+  /// Logo por organización (extensión incluida para el content-type).
+  late Map<int, ({Uint8List bytes, String ext})> _orgLogos;
+
+  void _reset() {
+    _queueVersion = <int, int>{};
+    _currentOrgId = 1;
+    _nextJobId = 1;
+    _nextOrderId = 1006;
+    _nextCustomerId = 6;
+    _nextProductId = 6;
+    _nextItemId = 7;
+    _nextUserId = 3;
+    _nextOrgId = 2;
+    _nextRequestId = 1;
+    _nextPrinterId = 4;
+    _currentUserId = 1;
+    _registeredEmails
+      ..clear()
+      ..addAll(<String>{kMockOwnerEmail, kMockOperatorEmail});
     _organizations = <int, Map<String, Object?>>{
       1: <String, Object?>{
         'id': 1,
@@ -113,72 +152,6 @@ class MockBackend {
         'role': 'owner',
         'organization_id': 2,
         'organization_code': 'ORG-NOVA-202',
-        'membership_status': 'active',
-      },
-    };
-
-  late List<Map<String, Object?>> _printers;
-  late List<Map<String, Object?>> _queueItems;
-  late List<Map<String, Object?>> _customers;
-  late List<Map<String, Object?>> _products;
-  late Map<int, Map<String, Object?>> _orders;
-  late List<Map<String, Object?>> _jobs;
-  late Map<int, Map<String, Object?>> _organizations;
-  late Map<int, Map<String, Object?>> _userOrgMap;
-  late List<Map<String, Object?>> _operatorRequests;
-
-  /// G-code subido por job (solo el nombre vive en `job['current_file']`).
-  late Map<int, Uint8List> _gcodeFiles;
-
-  /// Logo por organización (extensión incluida para el content-type).
-  late Map<int, ({Uint8List bytes, String ext})> _orgLogos;
-
-  void _reset() {
-    _queueVersion = <int, int>{};
-    _currentOrgId = 1;
-    _nextJobId = 1;
-    _nextOrderId = 1006;
-    _nextCustomerId = 6;
-    _nextProductId = 6;
-    _nextItemId = 7;
-    _nextUserId = 3;
-    _nextOrgId = 2;
-    _nextRequestId = 1;
-    _nextPrinterId = 4;
-    _currentUserId = 1;
-    _registeredEmails
-      ..clear()
-      ..addAll(<String>{kMockOwnerEmail, kMockOperatorEmail});
-    _organizations = <int, Map<String, Object?>>{
-      1: <String, Object?>{
-        'id': 1,
-        'code': 'ORG-NOVA-101',
-        'name': 'NOVALAB Demo',
-        'description': null,
-        'vision': null,
-        'mission': null,
-        'has_logo': false,
-        'owner_id': 1,
-        'created_at': '2026-10-12T08:00:00Z',
-      },
-    };
-    _userOrgMap = <int, Map<String, Object?>>{
-      1: <String, Object?>{
-        'id': 1,
-        'name': 'Dueño Demo',
-        'email': kMockOwnerEmail,
-        'role': 'owner',
-        'organization_id': 1,
-        'organization_code': 'ORG-NOVA-101',
-        'membership_status': 'active',
-      },
-      2: <String, Object?>{
-        'id': 2,
-        'name': 'Operador Demo',
-        'email': kMockOperatorEmail,
-        'role': 'operator',
-        'organization_id': 1,
-        'organization_code': 'ORG-NOVA-101',
         'membership_status': 'active',
       },
     };
