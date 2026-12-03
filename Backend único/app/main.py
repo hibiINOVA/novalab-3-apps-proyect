@@ -66,7 +66,7 @@ app.add_middleware(
     allow_origins=settings.cors_origins_list,
     # Flutter web usa puertos aleatorios en dev; cualquier localhost pasa.
     # Hosting estático gratuito (*.pages.dev, *.vercel.app) y LAN de la Pi.
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|192\.168\.1\.84)(:\d+)?|https?://.*\.pages\.dev|https?://.*\.vercel\.app",
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|192\.168\.1\.84)(:\d+)?|https://hibiinova\.github\.io|https?://.*\.pages\.dev|https?://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
