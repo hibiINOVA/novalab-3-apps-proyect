@@ -57,6 +57,8 @@ export function Orders() {
     q: q || undefined,
   });
 
+  // Memoizada antes de los retornos condicionales de carga/error para
+  // respetar las Reglas de Hooks (mismo número de hooks en cada render).
   const sorted = useMemo(() => {
     return [...orders].sort((a, b) => {
       let cmp = 0;

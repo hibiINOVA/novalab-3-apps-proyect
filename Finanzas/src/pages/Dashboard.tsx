@@ -116,18 +116,9 @@ export function Dashboard() {
 
   const loading = loadingInsights || loadingOrders || loadingFailures;
 
-  if (loading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 border-2 border-[#00FF87] rounded-full animate-pulse" />
-          <p className="tech-label text-[#00FF87]">Cargando terminal HUD…</p>
-        </div>
-      </div>
-    );
-  }
-
-  // KPIs principales
+  // ── Derivaciones de datos y memoización (antes del return de carga
+  //     para respetar las Reglas de Hooks: el número de hooks debe ser
+  //     idéntico en cada render, incluso mientras las queries cargan) ──
   const income = insights?.income.current ?? 0;
   const incomePrev = insights?.income.previous ?? 0;
   const incomeDelta = insights?.income.delta_pct ?? 0;
@@ -251,6 +242,17 @@ export function Dashboard() {
   const previousPeriodLabel = insights?.previous_period
     ? monthLabel(insights.previous_period)
     : "—";
+
+  if (loading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-12 h-12 border-2 border-[#00FF87] rounded-full animate-pulse" />
+          <p className="tech-label text-[#00FF87]">Cargando terminal HUD…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

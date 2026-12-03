@@ -34,16 +34,8 @@ export function Categories() {
 
   const { data: orders = [], isLoading } = useOrders({ month });
 
-  if (isLoading)
-    return (
-      <div className="flex h-full items-center justify-center">
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
-          <p className="tech-label text-center">Cargando desglose…</p>
-        </div>
-      </div>
-    );
-
+  // Memoizada antes del retorno condicional de carga para respetar las
+  // Reglas de Hooks (mismo número de hooks en cada render).
   const breakdown = useMemo(() => {
     const totals: Record<string, { amount: number; count: number }> = {};
     orders.forEach((o) => {
@@ -67,6 +59,16 @@ export function Categories() {
     });
     return totals;
   }, [orders]);
+
+  if (isLoading)
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando desglose…</p>
+        </div>
+      </div>
+    );
 
   const entries = Object.entries(breakdown).map(([cat, data]) => ({
     category: cat,

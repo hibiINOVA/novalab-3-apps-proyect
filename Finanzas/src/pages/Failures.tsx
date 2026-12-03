@@ -15,16 +15,8 @@ export function Failures() {
   const [month, setMonth] = useState(defaultMonth);
   const { data: failures = [], isLoading } = useFailures(month);
 
-  if (isLoading)
-    return (
-      <div className="flex h-full items-center justify-center">
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
-          <p className="tech-label text-center">Cargando fallas…</p>
-        </div>
-      </div>
-    );
-
+  // Memoizada antes del retorno condicional de carga para respetar las
+  // Reglas de Hooks (mismo número de hooks en cada render).
   const totals = useMemo(
     () =>
       failures.reduce(
@@ -37,6 +29,16 @@ export function Failures() {
       ),
     [failures],
   );
+
+  if (isLoading)
+    return (
+      <div className="flex h-full items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
+          <p className="tech-label text-center">Cargando fallas…</p>
+        </div>
+      </div>
+    );
 
   return (
     <div className="space-y-6">

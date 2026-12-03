@@ -13,6 +13,13 @@ import {
 export function Products() {
   const { data: products = [], isLoading } = useProducts();
 
+  // Memoizada antes del retorno condicional de carga para respetar las
+  // Reglas de Hooks (mismo número de hooks en cada render).
+  const sorted = useMemo(
+    () => [...products].sort((a, b) => b.margin - a.margin),
+    [products],
+  );
+
   if (isLoading)
     return (
       <div className="flex h-full items-center justify-center">
@@ -22,11 +29,6 @@ export function Products() {
         </div>
       </div>
     );
-
-  const sorted = useMemo(
-    () => [...products].sort((a, b) => b.margin - a.margin),
-    [products],
-  );
 
   return (
     <div className="space-y-6">
