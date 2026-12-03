@@ -29,9 +29,8 @@ class SuggestionDialog extends StatefulWidget {
 }
 
 class _SuggestionDialogState extends State<SuggestionDialog> {
-  late final Set<int> _all = widget.suggestion.assignments
-      .map((a) => a.itemId)
-      .toSet();
+  late final Set<int> _all =
+      widget.suggestion.assignments.map((a) => a.itemId).toSet();
   late final Set<int> _selected = <int>{..._all};
 
   @override

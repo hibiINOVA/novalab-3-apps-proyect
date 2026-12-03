@@ -51,17 +51,17 @@ class _LiveBar extends ConsumerWidget {
     final status = ref.watch(realtimeStatusProvider);
     final (label, color) = switch (status) {
       RealtimeStatus.connected => (
-        AppStrings.printerLive,
-        DesignTokens.neonGreen,
-      ),
+          AppStrings.printerLive,
+          DesignTokens.neonGreen,
+        ),
       RealtimeStatus.connecting => (
-        AppStrings.printerConnecting,
-        DesignTokens.warning,
-      ),
+          AppStrings.printerConnecting,
+          DesignTokens.warning,
+        ),
       RealtimeStatus.disconnected => (
-        AppStrings.printerNoConnection,
-        DesignTokens.danger,
-      ),
+          AppStrings.printerNoConnection,
+          DesignTokens.danger,
+        ),
     };
 
     return Padding(

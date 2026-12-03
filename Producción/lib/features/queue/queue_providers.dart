@@ -26,10 +26,8 @@ class QueueController extends AsyncNotifier<Queue> {
   }
 
   Future<Queue> _fetchQueue() async {
-    final response = await ref
-        .read(novalabApiProvider)
-        .getQueueApi()
-        .getQueue();
+    final response =
+        await ref.read(novalabApiProvider).getQueueApi().getQueue();
     final queue = response.data;
     if (queue == null) {
       throw StateError('Respuesta de cola vacía.');
@@ -73,16 +71,14 @@ class QueueController extends AsyncNotifier<Queue> {
 
     state = AsyncData(moved);
     try {
-      final response = await ref
-          .read(novalabApiProvider)
-          .getQueueApi()
-          .reorderQueue(
-            queueReorderRequest: QueueReorderRequest(
-              (b) => b
-                ..version = current.version
-                ..items.addAll(_entries(moved)),
-            ),
-          );
+      final response =
+          await ref.read(novalabApiProvider).getQueueApi().reorderQueue(
+                queueReorderRequest: QueueReorderRequest(
+                  (b) => b
+                    ..version = current.version
+                    ..items.addAll(_entries(moved)),
+                ),
+              );
       final queue = response.data;
       if (queue != null) state = AsyncData(queue);
       return true;
@@ -257,7 +253,9 @@ class PrintJobIdsController extends Notifier<Map<int, int>> {
 
   /// Elimina el tracking de un item cuando su job termina.
   void clearJob(int itemId) {
-    final updated = <int, int>{}..addAll(state)..remove(itemId);
+    final updated = <int, int>{}
+      ..addAll(state)
+      ..remove(itemId);
     state = updated;
   }
 }

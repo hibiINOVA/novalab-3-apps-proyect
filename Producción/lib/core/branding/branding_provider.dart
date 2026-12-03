@@ -6,15 +6,15 @@ import '../theme/design_tokens.dart';
 
 /// Marca por defecto (instancia NOVALAB) si el negocio no ha configurado una.
 Branding defaultBranding() => Branding(
-  (b) => b
-    ..businessName = 'NOVALAB'
-    ..primaryColor = '#0B132B'
-    ..accentColor = '#00FF87'
-    ..backgroundColor = '#FFFFFF'
-    ..currency = 'MXN'
-    ..timezone = 'America/Mexico_City'
-    ..language = 'es-MX',
-);
+      (b) => b
+        ..businessName = 'NOVALAB'
+        ..primaryColor = '#0B132B'
+        ..accentColor = '#00FF87'
+        ..backgroundColor = '#FFFFFF'
+        ..currency = 'MXN'
+        ..timezone = 'America/Mexico_City'
+        ..language = 'es-MX',
+    );
 
 /// Marca y configuración visible del negocio (`GET /api/public/branding`).
 ///

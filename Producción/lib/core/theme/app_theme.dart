@@ -21,7 +21,7 @@ abstract final class AppTheme {
     );
 
     // Superficies oscuras forzadas (Cyberpunk Industrial HUD) — nunca blanco.
-    final surface = DesignTokens.bgSurface;          // #0B1120
+    final surface = DesignTokens.bgSurface; // #0B1120
     final surfaceContainer = DesignTokens.bgSurface; // #0B1120
     final surfaceContainerLow = DesignTokens.bgSurface; // #0B1120
 

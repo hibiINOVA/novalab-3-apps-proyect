@@ -31,9 +31,8 @@ class AuthState {
     bool clearSession = false,
   }) {
     return AuthState(
-      status: clearSession
-          ? AuthStatus.unauthenticated
-          : (status ?? this.status),
+      status:
+          clearSession ? AuthStatus.unauthenticated : (status ?? this.status),
       user: clearSession ? null : (user ?? this.user),
       accessToken: clearSession ? null : (accessToken ?? this.accessToken),
       refreshToken: clearSession ? null : (refreshToken ?? this.refreshToken),

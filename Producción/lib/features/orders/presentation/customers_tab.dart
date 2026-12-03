@@ -34,9 +34,9 @@ class CustomersTab extends ConsumerWidget {
                   AppStrings.customersTitle,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: DesignTokens.neonGreen,
-                  ),
+                        fontWeight: FontWeight.w700,
+                        color: DesignTokens.neonGreen,
+                      ),
                 ),
               ),
               const SizedBox(width: DesignTokens.spaceMd),

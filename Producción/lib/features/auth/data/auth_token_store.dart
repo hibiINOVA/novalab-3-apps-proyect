@@ -69,19 +69,18 @@ class SharedPreferencesAuthTokenStore implements AuthTokenStore {
   }
 
   @override
-  Future<bool> readTermsAccepted() async =>
-      _prefs.getBool(_termsKey) ?? false;
+  Future<bool> readTermsAccepted() async => _prefs.getBool(_termsKey) ?? false;
 
   @override
   Future<void> saveTermsAccepted(bool accepted) async =>
       await _prefs.setBool(_termsKey, accepted);
 
   String _encodeUser(User user) => jsonEncode(<String, Object?>{
-    'id': user.id,
-    'name': user.name,
-    'email': user.email,
-    'role': user.role == Role.owner ? 'owner' : 'operator',
-  });
+        'id': user.id,
+        'name': user.name,
+        'email': user.email,
+        'role': user.role == Role.owner ? 'owner' : 'operator',
+      });
 
   User? _decodeUser(String? raw) {
     if (raw == null) return null;

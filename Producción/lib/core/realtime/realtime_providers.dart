@@ -29,8 +29,8 @@ final realtimeClientProvider = Provider<RealtimeClient>((ref) {
 /// Estado de la conexión de tiempo real, para indicadores en la UI.
 final realtimeStatusProvider =
     NotifierProvider<RealtimeStatusNotifier, RealtimeStatus>(
-      RealtimeStatusNotifier.new,
-    );
+  RealtimeStatusNotifier.new,
+);
 
 class RealtimeStatusNotifier extends Notifier<RealtimeStatus> {
   @override

@@ -99,8 +99,8 @@ class _Header extends ConsumerWidget {
                 Text(
                   printer.model!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                   overflow: TextOverflow.ellipsis,
                 ),
             ],
@@ -214,9 +214,9 @@ class _StateChip extends StatelessWidget {
           Text(
             stateView.label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: stateView.onColor,
-              fontWeight: FontWeight.w600,
-            ),
+                  color: stateView.onColor,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
         ],
       ),
@@ -364,7 +364,7 @@ class _Details extends StatelessWidget {
           text: spool == null
               ? AppStrings.printerNoSpool
               : '${spool.material} · ${spool.color}'
-                    '${grams == null ? '' : ' · ${grams.toStringAsFixed(0)} ${AppStrings.printerGramsRemaining}'}',
+                  '${grams == null ? '' : ' · ${grams.toStringAsFixed(0)} ${AppStrings.printerGramsRemaining}'}',
         ),
         const SizedBox(height: DesignTokens.spaceXs),
         _DetailRow(

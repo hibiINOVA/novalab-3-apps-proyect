@@ -10,19 +10,15 @@ import '../../core/realtime/realtime_providers.dart';
 
 /// Catálogo de productos disponibles para imprimir.
 final productsCatalogProvider = FutureProvider<List<Product>>((ref) async {
-  final response = await ref
-      .read(novalabApiProvider)
-      .getProductsApi()
-      .listProducts();
+  final response =
+      await ref.read(novalabApiProvider).getProductsApi().listProducts();
   return response.data?.toList() ?? <Product>[];
 });
 
 /// Catálogo de clientes existentes.
 final customersListProvider = FutureProvider<List<Customer>>((ref) async {
-  final response = await ref
-      .read(novalabApiProvider)
-      .getCustomersApi()
-      .listCustomers();
+  final response =
+      await ref.read(novalabApiProvider).getCustomersApi().listCustomers();
   return response.data?.toList() ?? <Customer>[];
 });
 
@@ -46,21 +42,21 @@ final customerByIdProvider = FutureProvider.family<Customer?, int>((
 /// Registro de un nuevo cliente (CRUD de clientes).
 final customerCreateProvider =
     FutureProvider.family<Customer, CustomerCreateRequest>((
-      ref,
-      request,
-    ) async {
-      final response = await ref
-          .read(novalabApiProvider)
-          .getCustomersApi()
-          .createCustomer(customerCreateRequest: request);
-      return response.data!;
-    });
+  ref,
+  request,
+) async {
+  final response = await ref
+      .read(novalabApiProvider)
+      .getCustomersApi()
+      .createCustomer(customerCreateRequest: request);
+  return response.data!;
+});
 
 /// Lista de pedidos con auto-actualización por WebSocket.
 final ordersListProvider =
     AsyncNotifierProvider<OrdersListController, List<OrderSummary>>(
-      OrdersListController.new,
-    );
+  OrdersListController.new,
+);
 
 class OrdersListController extends AsyncNotifier<List<OrderSummary>> {
   StreamSubscription<RealtimeMessage>? _subscription;
@@ -74,10 +70,8 @@ class OrdersListController extends AsyncNotifier<List<OrderSummary>> {
   }
 
   Future<List<OrderSummary>> _fetchOrders() async {
-    final response = await ref
-        .read(novalabApiProvider)
-        .getOrdersApi()
-        .listOrders();
+    final response =
+        await ref.read(novalabApiProvider).getOrdersApi().listOrders();
     return response.data?.toList() ?? <OrderSummary>[];
   }
 
@@ -105,21 +99,19 @@ class OrdersListController extends AsyncNotifier<List<OrderSummary>> {
     double? total,
     required List<OrderItemInput> items,
   }) async {
-    final response = await ref
-        .read(novalabApiProvider)
-        .getOrdersApi()
-        .createOrder(
-          orderCreateRequest: OrderCreateRequest(
-            (b) => b
-              ..customerId = customerId
-              ..customerName = customerName
-              ..customerPhone = customerPhone
-              ..promisedDate = promisedDate?.toDate()
-              ..notes = notes
-              ..total = total
-              ..items.addAll(items),
-          ),
-        );
+    final response =
+        await ref.read(novalabApiProvider).getOrdersApi().createOrder(
+              orderCreateRequest: OrderCreateRequest(
+                (b) => b
+                  ..customerId = customerId
+                  ..customerName = customerName
+                  ..customerPhone = customerPhone
+                  ..promisedDate = promisedDate?.toDate()
+                  ..notes = notes
+                  ..total = total
+                  ..items.addAll(items),
+              ),
+            );
     final order = response.data;
     if (order != null) {
       ref.invalidateSelf();
@@ -132,15 +124,13 @@ class OrdersListController extends AsyncNotifier<List<OrderSummary>> {
     int orderId,
     OrderStatus status,
   ) async {
-    final response = await ref
-        .read(novalabApiProvider)
-        .getOrdersApi()
-        .updateOrderStatus(
-          orderId: orderId,
-          orderStatusUpdateRequest: OrderStatusUpdateRequest(
-            (b) => b..status = status,
-          ),
-        );
+    final response =
+        await ref.read(novalabApiProvider).getOrdersApi().updateOrderStatus(
+              orderId: orderId,
+              orderStatusUpdateRequest: OrderStatusUpdateRequest(
+                (b) => b..status = status,
+              ),
+            );
     final order = response.data;
     if (order != null) {
       ref.invalidateSelf();

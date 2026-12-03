@@ -113,7 +113,6 @@ class _CustomerFormDialogState extends ConsumerState<CustomerFormDialog> {
                   ),
                   const SizedBox(height: DesignTokens.spaceMd),
                 ],
-
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(

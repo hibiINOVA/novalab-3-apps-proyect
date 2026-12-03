@@ -36,8 +36,8 @@ void main() {
     );
 
     final deadline = DateTime.now().add(const Duration(seconds: 2));
-    while ((container.read(printersProvider).value?.first.progress ?? 0) <=
-        43) {
+    while (
+        (container.read(printersProvider).value?.first.progress ?? 0) <= 43) {
       expect(DateTime.now().isBefore(deadline), isTrue, reason: 'sin refresco');
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }

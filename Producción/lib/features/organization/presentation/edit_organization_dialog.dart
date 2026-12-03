@@ -56,14 +56,13 @@ class _EditOrganizationDialogState
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
-    final org = await ref
-        .read(organizationStatusProvider.notifier)
-        .updateOrganization(
-          name: _nameController.text.trim(),
-          description: _descriptionController.text.trim(),
-          vision: _visionController.text.trim(),
-          mission: _missionController.text.trim(),
-        );
+    final org =
+        await ref.read(organizationStatusProvider.notifier).updateOrganization(
+              name: _nameController.text.trim(),
+              description: _descriptionController.text.trim(),
+              vision: _visionController.text.trim(),
+              mission: _missionController.text.trim(),
+            );
     if (!mounted) return;
     setState(() => _saving = false);
     if (org != null) {
@@ -214,9 +213,7 @@ class _EditOrganizationDialogState
                         DesignTokens.radiusSm,
                       ),
                     ),
-                    child: ref
-                        .watch(organizationLogoProvider)
-                        .when(
+                    child: ref.watch(organizationLogoProvider).when(
                           data: (bytes) => bytes == null
                               ? const SizedBox.shrink()
                               : Image.memory(bytes, fit: BoxFit.contain),

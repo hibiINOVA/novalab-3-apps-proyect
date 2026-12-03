@@ -147,9 +147,11 @@ class _PrinterCameraState extends ConsumerState<PrinterCamera> {
                 child: Text(
                   '${i + 1}',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: selected ? DesignTokens.neonGreen : Colors.white70,
-                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                  ),
+                        color:
+                            selected ? DesignTokens.neonGreen : Colors.white70,
+                        fontWeight:
+                            selected ? FontWeight.bold : FontWeight.normal,
+                      ),
                 ),
               ),
             );

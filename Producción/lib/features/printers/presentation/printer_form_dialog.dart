@@ -254,18 +254,18 @@ class _PrinterFormDialogState extends ConsumerState<PrinterFormDialog> {
                   },
                   fieldViewBuilder:
                       (context, controller, focusNode, onFieldSubmitted) {
-                        _modelField = controller;
-                        return TextFormField(
-                          controller: controller,
-                          focusNode: focusNode,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.printerModelLabel,
-                            hintText: AppStrings.printerModelHint,
-                            helperText: AppStrings.printerModelHelper,
-                            prefixIcon: Icon(Icons.category_outlined),
-                          ),
-                        );
-                      },
+                    _modelField = controller;
+                    return TextFormField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.printerModelLabel,
+                        hintText: AppStrings.printerModelHint,
+                        helperText: AppStrings.printerModelHelper,
+                        prefixIcon: Icon(Icons.category_outlined),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: DesignTokens.spaceMd),
                 TextFormField(

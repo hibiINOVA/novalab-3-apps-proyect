@@ -40,22 +40,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   ];
   static const List<NavigationRailDestination> _railDestinations =
       <NavigationRailDestination>[
-        NavigationRailDestination(
-          icon: Icon(Icons.print_outlined),
-          selectedIcon: Icon(Icons.print),
-          label: Text(AppStrings.navPrinters),
-        ),
-        NavigationRailDestination(
-          icon: Icon(Icons.view_kanban_outlined),
-          selectedIcon: Icon(Icons.view_kanban),
-          label: Text(AppStrings.navQueue),
-        ),
-        NavigationRailDestination(
-          icon: Icon(Icons.people_outlined),
-          selectedIcon: Icon(Icons.people),
-          label: Text(AppStrings.navCustomers),
-        ),
-      ];
+    NavigationRailDestination(
+      icon: Icon(Icons.print_outlined),
+      selectedIcon: Icon(Icons.print),
+      label: Text(AppStrings.navPrinters),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.view_kanban_outlined),
+      selectedIcon: Icon(Icons.view_kanban),
+      label: Text(AppStrings.navQueue),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.people_outlined),
+      selectedIcon: Icon(Icons.people),
+      label: Text(AppStrings.navCustomers),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -99,9 +99,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Text(
                       'ID: $orgCode',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                            color: Theme.of(context).colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
                 ],
               ),

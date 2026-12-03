@@ -38,7 +38,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _loadTermsAccepted() async {
     try {
-      final accepted = await ref.read(authTokenStoreProvider).readTermsAccepted();
+      final accepted =
+          await ref.read(authTokenStoreProvider).readTermsAccepted();
       if (mounted) setState(() => _termsAccepted = accepted);
     } finally {
       if (mounted) setState(() => _termsLoading = false);
@@ -59,9 +60,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    final ok = await ref
-        .read(authControllerProvider.notifier)
-        .signIn(
+    final ok = await ref.read(authControllerProvider.notifier).signIn(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
@@ -199,12 +198,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Container(
                         padding: const EdgeInsets.all(DesignTokens.spaceSm),
                         decoration: BoxDecoration(
-                          color: DesignTokens.neonCrimson.withValues(alpha: 0.1),
+                          color:
+                              DesignTokens.neonCrimson.withValues(alpha: 0.1),
                           border: Border.all(
-                            color: DesignTokens.neonCrimson.withValues(alpha: 0.4),
+                            color:
+                                DesignTokens.neonCrimson.withValues(alpha: 0.4),
                             width: 1,
                           ),
-                          borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                          borderRadius:
+                              BorderRadius.circular(DesignTokens.radiusSm),
                         ),
                         child: Text(
                           errorMessage,
@@ -288,17 +290,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Text(AppStrings.loginSubmit),
                     ),
                     const SizedBox(height: DesignTokens.spaceMd),
                     TextButton(
                       key: const Key('go-to-register'),
-                      onPressed: isSubmitting
-                          ? null
-                          : () => context.go('/register'),
+                      onPressed:
+                          isSubmitting ? null : () => context.go('/register'),
                       child: const Text(AppStrings.loginGoToRegister),
                     ),
                   ],

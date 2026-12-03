@@ -74,16 +74,14 @@ class PrintActions extends ConsumerWidget {
     try {
       final printerId = item.printerId;
       if (printerId == null) throw StateError('Item sin impresora');
-      final job = await ref
-          .read(novalabApiProvider)
-          .getPrintJobsApi()
-          .startPrintJob(
-            printJobStartRequest: PrintJobStartRequest(
-              (b) => b
-                ..itemId = item.id
-                ..printerId = printerId,
-            ),
-          );
+      final job =
+          await ref.read(novalabApiProvider).getPrintJobsApi().startPrintJob(
+                printJobStartRequest: PrintJobStartRequest(
+                  (b) => b
+                    ..itemId = item.id
+                    ..printerId = printerId,
+                ),
+              );
       final jobId = job.data?.id;
       if (jobId != null) {
         ref.read(printJobIdsProvider.notifier).registerJob(item.id, jobId);
@@ -196,10 +194,7 @@ class PrintActions extends ConsumerWidget {
     try {
       final jobId = ref.read(printJobIdsProvider).jobIdFor(item.id);
       if (jobId == null) throw StateError('Sin job');
-      await ref
-          .read(novalabApiProvider)
-          .getPrintJobsApi()
-          .failPrintJob(
+      await ref.read(novalabApiProvider).getPrintJobsApi().failPrintJob(
             jobId: jobId,
             printJobFailRequest: PrintJobFailRequest(
               (b) => b..reason = controller.text.trim(),
@@ -226,7 +221,8 @@ class PrintActions extends ConsumerWidget {
           .getPrintJobsApi()
           .reprintJob(jobId: jobId);
       if (reprinted.data != null) {
-        ref.read(printJobIdsProvider.notifier)
+        ref
+            .read(printJobIdsProvider.notifier)
             .registerJob(item.id, reprinted.data!.id);
       }
       messenger.showSnackBar(

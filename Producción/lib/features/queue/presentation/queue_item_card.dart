@@ -40,8 +40,8 @@ class QueueItemCard extends StatelessWidget {
                   child: Text(
                     item.productName,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                          fontWeight: FontWeight.w600,
+                        ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -87,7 +87,10 @@ class QueueItemCard extends StatelessWidget {
                     '${AppStrings.queueMissing}: ${item.missingQuantity}',
                     style: Theme.of(
                       context,
-                    ).textTheme.bodySmall?.copyWith(color: DesignTokens.neonCrimson),
+                    )
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: DesignTokens.neonCrimson),
                   ),
               ],
             ),
@@ -172,9 +175,9 @@ class _StateBadge extends StatelessWidget {
       child: Text(
         view.label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: view.onColor,
-          fontWeight: FontWeight.w600,
-        ),
+              color: view.onColor,
+              fontWeight: FontWeight.w600,
+            ),
       ),
     );
   }

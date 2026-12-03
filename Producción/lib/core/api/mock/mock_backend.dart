@@ -347,13 +347,14 @@ class MockBackend {
     String name,
     String phone,
     String email,
-  ) => <String, Object?>{
-    'id': id,
-    'name': name,
-    'phone': phone,
-    'email': email,
-    'notes': null,
-  };
+  ) =>
+      <String, Object?>{
+        'id': id,
+        'name': name,
+        'phone': phone,
+        'email': email,
+        'notes': null,
+      };
 
   static Map<String, Object?> _product(
     int id,
@@ -364,17 +365,18 @@ class MockBackend {
     int minutes,
     double extraCost,
     double basePrice,
-  ) => <String, Object?>{
-    'id': id,
-    'name': name,
-    'material': material,
-    'color': color,
-    'estimated_weight_g': weightG,
-    'estimated_minutes': minutes,
-    'extra_cost': extraCost,
-    'has_gcode': true,
-    'base_price': basePrice,
-  };
+  ) =>
+      <String, Object?>{
+        'id': id,
+        'name': name,
+        'material': material,
+        'color': color,
+        'estimated_weight_g': weightG,
+        'estimated_minutes': minutes,
+        'extra_cost': extraCost,
+        'has_gcode': true,
+        'base_price': basePrice,
+      };
 
   static Map<String, Object?> _order({
     required String folio,
@@ -383,30 +385,32 @@ class MockBackend {
     required double total,
     String? notes,
     required List<Map<String, Object?>> history,
-  }) => <String, Object?>{
-    'folio': folio,
-    'customer_id': customerId,
-    'manual_status': null,
-    'promised_date': promised,
-    'total': total,
-    'tracking_token': 'demo-token-${folio.split('-').last}',
-    'notes': notes,
-    'created_at': '2026-10-10T09:00:00Z',
-    'history': history,
-    'shipment': null,
-  };
+  }) =>
+      <String, Object?>{
+        'folio': folio,
+        'customer_id': customerId,
+        'manual_status': null,
+        'promised_date': promised,
+        'total': total,
+        'tracking_token': 'demo-token-${folio.split('-').last}',
+        'notes': notes,
+        'created_at': '2026-10-10T09:00:00Z',
+        'history': history,
+        'shipment': null,
+      };
 
   static Map<String, Object?> _h(
     String status,
     String? previous,
     String when,
     String user,
-  ) => <String, Object?>{
-    'status': status,
-    'previous_status': previous,
-    'user_name': user,
-    'occurred_at': when,
-  };
+  ) =>
+      <String, Object?>{
+        'status': status,
+        'previous_status': previous,
+        'user_name': user,
+        'occurred_at': when,
+      };
 
   static Map<String, Object?> _item({
     required int id,
@@ -655,8 +659,7 @@ class MockBackend {
 
   Map<String, Object?> _loginResponse(bool operator) {
     final id = operator ? 2 : 1;
-    final user =
-        _userOrgMap[id] ??
+    final user = _userOrgMap[id] ??
         <String, Object?>{
           'id': id,
           'name': operator ? 'Operador Demo' : 'Dueño Demo',
@@ -725,9 +728,8 @@ class MockBackend {
     final orgId = user?['organization_id'] as int?;
     final org = orgId != null ? _organizations[orgId] : null;
     final status = (user?['membership_status'] as String?) ?? 'none';
-    final pendingCount = _operatorRequests
-        .where((r) => r['status'] == 'pending')
-        .length;
+    final pendingCount =
+        _operatorRequests.where((r) => r['status'] == 'pending').length;
     return MockResponse(200, <String, Object?>{
       'organization': org,
       'membership_status': status,
@@ -737,9 +739,8 @@ class MockBackend {
 
   MockResponse _joinOrganization(Object? body) {
     final map = body is Map ? body : const <String, Object?>{};
-    final code = ((map['organization_code'] as String?) ?? '')
-        .trim()
-        .toUpperCase();
+    final code =
+        ((map['organization_code'] as String?) ?? '').trim().toUpperCase();
     Map<String, Object?>? targetOrg;
     for (final org in _organizations.values) {
       if ((org['code'] as String).toUpperCase() == code) {
@@ -783,17 +784,16 @@ class MockBackend {
   }
 
   MockResponse _listRequests() {
-    final pending = _operatorRequests
-        .where((r) => r['status'] == 'pending')
-        .toList();
+    final pending =
+        _operatorRequests.where((r) => r['status'] == 'pending').toList();
     return MockResponse(200, pending);
   }
 
   MockResponse _approveRequest(int reqId) {
     final req = _operatorRequests.cast<Map<String, Object?>?>().firstWhere(
-      (r) => r?['id'] == reqId,
-      orElse: () => null,
-    );
+          (r) => r?['id'] == reqId,
+          orElse: () => null,
+        );
     if (req == null) {
       return const MockResponse(404, <String, Object?>{
         'code': 'not_found',
@@ -812,9 +812,9 @@ class MockBackend {
 
   MockResponse _rejectRequest(int reqId) {
     final req = _operatorRequests.cast<Map<String, Object?>?>().firstWhere(
-      (r) => r?['id'] == reqId,
-      orElse: () => null,
-    );
+          (r) => r?['id'] == reqId,
+          orElse: () => null,
+        );
     if (req == null) {
       return const MockResponse(404, <String, Object?>{
         'code': 'not_found',
@@ -865,9 +865,9 @@ class MockBackend {
 
   /// 403 si el usuario no tiene organización activa (BE multi-tenant).
   MockResponse _membershipError() => const MockResponse(403, <String, Object?>{
-    'code': 'membership_not_active',
-    'message': 'No perteneces a una organización activa.',
-  });
+        'code': 'membership_not_active',
+        'message': 'No perteneces a una organización activa.',
+      });
 
   /// Sincroniza la org activa con la membresía del usuario actual.
   void _syncOrg() {
@@ -1198,7 +1198,7 @@ class MockBackend {
     final map = body is Map ? body : const <String, Object?>{};
     final url =
         ((map['octoprint_url'] ?? map['octoprintUrl']) as String?)?.trim() ??
-        '';
+            '';
     if (url.isEmpty) {
       return const MockResponse(422, <String, Object?>{
         'code': 'invalid_url',
@@ -1475,7 +1475,7 @@ class MockBackend {
       'summary': assignments.isEmpty
           ? 'No hay items pendientes por asignar.'
           : '${assignments.length} '
-                '${assignments.length == 1 ? 'item asignado' : 'items asignados'}.',
+              '${assignments.length == 1 ? 'item asignado' : 'items asignados'}.',
       'assignments': assignments,
       'unassigned_item_ids': unassigned,
     });
@@ -1632,20 +1632,21 @@ class MockBackend {
     Map<String, Object?> item,
     Map<String, Object?> printer, {
     required String state,
-  }) => <String, Object?>{
-    'id': _nextJobId++,
-    'organization_id': item['organization_id'],
-    'item_id': item['id'],
-    'printer_id': printer['id'],
-    'printer_name': printer['name'],
-    'state': state,
-    'started_at': state == 'printing' ? _now() : null,
-    'finished_at': null,
-    'grams_real': null,
-    'minutes_real': null,
-    'failure_reason': null,
-    'current_file': null,
-  };
+  }) =>
+      <String, Object?>{
+        'id': _nextJobId++,
+        'organization_id': item['organization_id'],
+        'item_id': item['id'],
+        'printer_id': printer['id'],
+        'printer_name': printer['name'],
+        'state': state,
+        'started_at': state == 'printing' ? _now() : null,
+        'finished_at': null,
+        'grams_real': null,
+        'minutes_real': null,
+        'failure_reason': null,
+        'current_file': null,
+      };
 
   void _idlePrinter(Map<String, Object?>? printer) {
     if (printer == null) return;
@@ -1657,9 +1658,9 @@ class MockBackend {
   }
 
   MockResponse _jobNotFound() => const MockResponse(404, <String, Object?>{
-    'code': 'not_found',
-    'message': 'Job no encontrado.',
-  });
+        'code': 'not_found',
+        'message': 'Job no encontrado.',
+      });
 
   // --- P-07 / P-08 / P-09: pedidos ----------------------------------------
 
@@ -1749,9 +1750,8 @@ class MockBackend {
     }
     final orderId = _nextOrderId++;
     // Folio secuencial por organización (igual que el backend real).
-    final orgOrderCount = _orders.values
-        .where((o) => o['organization_id'] == orgId)
-        .length;
+    final orgOrderCount =
+        _orders.values.where((o) => o['organization_id'] == orgId).length;
     final folio = 'NL-${orgOrderCount + 1}';
     final promised = map['promised_date']?.toString();
     final items = rawItems.whereType<Map<dynamic, dynamic>>().toList();
@@ -1811,9 +1811,8 @@ class MockBackend {
     final orgCustomers = _inCurrentOrg(_customers);
     final customerId = map['customer_id'] as int?;
     if (customerId != null) {
-      final existing = orgCustomers
-          .where((c) => c['id'] == customerId)
-          .toList();
+      final existing =
+          orgCustomers.where((c) => c['id'] == customerId).toList();
       if (existing.isNotEmpty) return existing.first;
     }
     final name = map['customer_name'] as String?;

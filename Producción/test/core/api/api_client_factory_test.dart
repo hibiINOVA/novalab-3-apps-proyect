@@ -17,12 +17,12 @@ void main() {
 
   test('login correcto devuelve token y usuario owner', () async {
     final response = await api.getAuthApi().login(
-      loginRequest: LoginRequest(
-        (b) => b
-          ..email = kMockOwnerEmail
-          ..password = kMockPassword,
-      ),
-    );
+          loginRequest: LoginRequest(
+            (b) => b
+              ..email = kMockOwnerEmail
+              ..password = kMockPassword,
+          ),
+        );
 
     expect(response.statusCode, 200);
     expect(response.data!.accessToken, isNotEmpty);
@@ -32,12 +32,12 @@ void main() {
   test('login con contraseña incorrecta lanza 401', () async {
     expect(
       () => api.getAuthApi().login(
-        loginRequest: LoginRequest(
-          (b) => b
-            ..email = kMockOwnerEmail
-            ..password = 'incorrecta',
-        ),
-      ),
+            loginRequest: LoginRequest(
+              (b) => b
+                ..email = kMockOwnerEmail
+                ..password = 'incorrecta',
+            ),
+          ),
       throwsA(
         isA<Object>().having(
           (e) => (e as dynamic).response?.statusCode,
@@ -70,19 +70,19 @@ void main() {
     final item = before.data!.unassigned.first;
 
     final after = await api.getQueueApi().reorderQueue(
-      queueReorderRequest: QueueReorderRequest(
-        (b) => b
-          ..version = before.data!.version
-          ..items = ListBuilder(<QueueReorderEntry>[
-            QueueReorderEntry(
-              (e) => e
-                ..id = item.id
-                ..printerId = 2
-                ..position = 0,
-            ),
-          ]),
-      ),
-    );
+          queueReorderRequest: QueueReorderRequest(
+            (b) => b
+              ..version = before.data!.version
+              ..items = ListBuilder(<QueueReorderEntry>[
+                QueueReorderEntry(
+                  (e) => e
+                    ..id = item.id
+                    ..printerId = 2
+                    ..position = 0,
+                ),
+              ]),
+          ),
+        );
 
     expect(after.statusCode, 200);
     expect(after.data!.version, before.data!.version + 1);
