@@ -280,7 +280,7 @@ export function Dashboard() {
       </div>
 
       {/* ── Fila 1 — 4 KPIs Financieros Principales ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-4">
         <KpiWithDelta
           label="INGRESOS TOTALES // MXN"
           value={<Money value={income} />}
@@ -424,7 +424,7 @@ export function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Gráfica 1: Área combinada ingresos/costos/ganancia */}
         <HudCard title="EVOLUCIÓN — INGRESOS, COSTOS Y GANANCIA" subtitle="Últimos días del mes + proyección">
-          <CardContent className="p-0 h-[300px]">
+          <CardContent className="p-0 h-[320px]">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
@@ -446,17 +446,18 @@ export function Dashboard() {
                 />
                 <Legend />
                 <Area type="monotone" dataKey="income" stroke="#00FF87" fillOpacity={0.15} name="Ingresos" />
-                <Area type="monotone" dataKey="costs" stroke="#FFB800" fillOpacity={0.1} name="Costos" />
+                <Area type="monotone" dataKey="costs" stroke="#FF3366" fillOpacity={0.1} name="Costos" />
                 <Area type="monotone" dataKey="profit" stroke="#00E5FF" fillOpacity={0.08} name="Ganancia" />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </HudCard>
 
-        {/* Gráfica 2: Donut de costos por categoría + barras de estado de pedidos */}
+        {/* Gráficas 2 y 3: Dos donuts lado a lado (apiladas en móvil) */}
         <div className="flex flex-col gap-4">
-          <HudCard title="DESGLOSE DE COSTOS POR CATEGORÍA" subtitle="Filamento, luz, empaque, envío, comisiones, otros">
-            <CardContent className="p-2 h-[240px]">
+          {/* Donut A: Desglose de costos por categoría */}
+          <HudCard title="GASTOS POR CATEGORÍA" subtitle="Filamento, luz, empaque, envío, otros">
+            <CardContent className="p-2 h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -465,8 +466,8 @@ export function Dashboard() {
                     nameKey="category"
                     cx="50%"
                     cy="50%"
-                    innerRadius={80}
-                    outerRadius={90}
+                    innerRadius={70}
+                    outerRadius={95}
                     fill="#888"
                     labelLine={false}
                   >
@@ -492,29 +493,42 @@ export function Dashboard() {
             </CardContent>
           </HudCard>
 
-          <HudCard title="DISTRIBUCIÓN DE PEDIDOS POR ESTADO" subtitle="Confirmados, cola, impresión, entregados, cancelados">
-            <CardContent className="p-2">
-              <div className="space-y-2">
-                {statusDist.map((s) => (
-                  <div key={s.status} className="flex items-baseline gap-2">
-                    <span className="text-tiny text-[#64748B] font-mono w-20">{s.label}</span>
-                    <div className="flex-1 h-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative">
-                      <div
-                        className="h-full"
-                        style={{
-                          background: STATUS_COLORS[s.status] ?? "#64748B",
-                          width: `${Math.min(100, s.pct)}%`,
-                          boxShadow: `0 0 10px ${STATUS_COLORS[s.status] ?? "#64748B"}80`,
-                        }}
-                      />
-                    </div>
-                    <span className="tech-data text-tiny w-12 text-right">{s.count}</span>
-                  </div>
-                ))}
-                {statusDist.length === 0 && (
-                  <p className="text-tiny text-[#64748B] font-mono text-center py-4">Sin pedidos en este período.</p>
-                )}
-              </div>
+          {/* Donut B: Distribución de pedidos por estado */}
+          <HudCard title="PEDIDOS POR ESTADO" subtitle="Confirmados, cola, impresión, entregados, cancelados">
+            <CardContent className="p-2 h-[260px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={statusDist}
+                    dataKey="count"
+                    nameKey="label"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={70}
+                    outerRadius={95}
+                    fill="#888"
+                    labelLine={false}
+                  >
+                    {statusDist.map((s, i) => (
+                      <Cell key={i} fill={STATUS_COLORS[s.status] ?? "#64748b"} />
+                    ))}
+                    <Tooltip
+                      content={({ active, payload }: any) => {
+                        if (!active || !payload || !payload.length) return null;
+                        const p = payload[0].payload;
+                        const total = orders.length;
+                        const pct = total > 0 ? ((p.value / total) * 100).toFixed(1) : "0";
+                        return (
+                          <div className="panel p-2 font-mono text-xs text-[#F1F5F9]">
+                            <p className="font-bold text-[#00E5FF]">{p.name}</p>
+                            <p>{p.value} pedidos ({pct}%)</p>
+                          </div>
+                        );
+                      }}
+                    />
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
             </CardContent>
           </HudCard>
         </div>
