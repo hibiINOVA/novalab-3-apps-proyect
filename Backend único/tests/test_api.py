@@ -577,6 +577,110 @@ def test_printer_crud_lifecycle(client):
     assert r.status_code == 404
 
 
+# --- BE-01: prueba de conexión ---------------------------------------------
+def _mock_test_connection(monkeypatch, result=None, exc=None):
+    """Sustituye OctoPrintAdapter.test_connection para no tocar red real."""
+    from app.services.adapters.octoprint import OctoPrintAdapter
+
+    def fake(self):
+        if exc is not None:
+            raise exc
+        return result or {"api": "0.1", "server": "1.10.3"}
+
+    monkeypatch.setattr(OctoPrintAdapter, "test_connection", fake)
+
+
+def test_printer_test_connection_ok(client, monkeypatch):
+    headers = _auth(client)
+    _mock_test_connection(monkeypatch,
+                          result={"api": "0.1", "server": "1.10.3"})
+    r = client.post("/api/printers/test", headers=headers,
+                    json={"octoprint_url": "http://octopi.local",
+                          "api_key": "sekret"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["ok"] is True
+    assert "exitosa" in body["message"]
+    assert body["version"] == "1.10.3"
+
+
+def test_printer_test_connection_bad_key(client, monkeypatch):
+    headers = _auth(client)
+    from app.services.adapters.octoprint import OctoPrintError
+
+    _mock_test_connection(
+        monkeypatch,
+        exc=OctoPrintError("API key rechazada por OctoPrint.",
+                           status_code=401),
+    )
+    r = client.post("/api/printers/test", headers=headers,
+                    json={"octoprint_url": "http://octopi.local",
+                          "api_key": "wrong"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["ok"] is False
+    assert "API key" in body["message"]
+
+
+def test_printer_test_connection_unreachable(client, monkeypatch):
+    headers = _auth(client)
+    import httpx
+    from app.services.adapters.octoprint import OctoPrintError
+
+    _mock_test_connection(
+        monkeypatch,
+        exc=OctoPrintError("No se pudo contactar a OctoPrint: ..."),
+    )
+    r = client.post("/api/printers/test", headers=headers,
+                    json={"octoprint_url": "http://no-existe.local",
+                          "api_key": "sekret"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["ok"] is False
+    assert "contactar" in body["message"]
+
+
+def test_printer_test_connection_invalid_url(client):
+    headers = _auth(client)
+    # URL vacía -> 422 del schema
+    r = client.post("/api/printers/test", headers=headers,
+                    json={"octoprint_url": "", "api_key": "sekret"})
+    assert r.status_code == 422, r.text
+
+
+def test_printer_test_connection_by_id_ok(client, monkeypatch):
+    headers = _auth(client)
+    _mock_test_connection(monkeypatch,
+                          result={"api": "0.1", "server": "1.10.3"})
+    # Crear impresora con URL y clave
+    r = client.post(
+        "/api/printers", headers=headers,
+        json={"name": "Test Impresora", "octoprint_url": "http://octopi.local",
+              "api_key": "sekret"},
+    )
+    assert r.status_code == 201, r.text
+    printer_id = r.json()["id"]
+
+    r = client.post(f"/api/printers/{printer_id}/test", headers=headers)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["ok"] is True
+    assert body["version"] == "1.10.3"
+
+
+def test_printer_test_connection_by_id_no_url(client):
+    headers = _auth(client)
+    r = client.post(
+        "/api/printers", headers=headers,
+        json={"name": "Sin URL"},
+    )
+    assert r.status_code == 201, r.text
+    printer_id = r.json()["id"]
+
+    r = client.post(f"/api/printers/{printer_id}/test", headers=headers)
+    assert r.status_code == 404, r.text
+
+
 def test_customer_create_and_get(client):
     headers = _auth(client)
     r = client.post(

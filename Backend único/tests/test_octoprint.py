@@ -90,6 +90,30 @@ def test_test_connection_unreachable(monkeypatch):
         adapter.test_connection()
 
 
+def test_test_connection_invalid_shape(monkeypatch):
+    """200 pero sin claves esperadas de OctoPrint/Klipper -> error."""
+    def handler(request):
+        return httpx.Response(200, json={"foo": "bar"})
+
+    _patch_transport(monkeypatch, handler)
+    adapter = oa.OctoPrintAdapter(BASE, "sekret")
+    with pytest.raises(oa.OctoPrintError) as exc:
+        adapter.test_connection()
+    assert "no corresponde" in str(exc.value)
+
+
+def test_test_connection_moonraker_ok(monkeypatch):
+    def handler(request):
+        assert request.url.path == "/api/version"
+        assert request.headers["X-Api-Key"] == "sekret"
+        return httpx.Response(200, json={"result": {"version": "0.1.0"}})
+
+    _patch_transport(monkeypatch, handler)
+    adapter = oa.OctoPrintAdapter(BASE, "sekret")
+    data = adapter.test_connection()
+    assert data["result"]["version"] == "0.1.0"
+
+
 def test_get_job_and_parse(monkeypatch):
     def handler(request):
         assert request.url.path == "/api/job"

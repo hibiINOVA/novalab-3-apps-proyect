@@ -58,8 +58,22 @@ class OctoPrintAdapter:
             raise OctoPrintError("Respuesta no-JSON de OctoPrint.") from exc
 
     def test_connection(self) -> dict[str, Any]:
-        """BE-01: `GET /api/version`; valida URL + API key."""
-        return self._get("/api/version")
+        """BE-01: `GET /api/version`; valida URL + API key.
+
+        Rechaza respuestas 200 que no parezcan OctoPrint (claves `server` y
+        `api`) ni Moonraker/Klipper (clave `result`).
+        """
+        data = self._get("/api/version")
+        if not isinstance(data, dict):
+            raise OctoPrintError("Respuesta no válida de OctoPrint/Klipper.")
+        if not (
+            ("server" in data and "api" in data)
+            or "result" in data
+        ):
+            raise OctoPrintError(
+                "URL no corresponde a OctoPrint ni a Klipper/Moonraker.",
+            )
+        return data
 
     def get_printer(self) -> dict[str, Any]:
         """BE-03: estado del printer (temps actuales/objetivo, flags)."""
