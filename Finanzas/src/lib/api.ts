@@ -44,16 +44,20 @@ class ApiError extends Error {
   }
 }
 
+function loginUrl(): string {
+  // Respeta BASE_URL (p. ej. /novalab-3-apps-proyect/finanzas/) para que el
+  // redireccionamiento funcione en GitHub Pages sin ir a la raíz del dominio.
+  const base = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+  return `${base}/login`.replace(/\/+/g, "/");
+}
+
 function onUnauthorized(): void {
   // El token es inválido o expiró: limpia sesión, caché de consultas y redirige
   // al login para que el usuario vuelva a autenticarse en lugar de quedarse
   // con una pantalla trabada mostrando "Token inválido o expirado.".
-  // Se navega a /login de forma absoluta (raíz del origen) para que funcione
-  // desde cualquier ruta interna (/orders, /trend, etc.) sin depender de la
-  // ruta actual.
   clearSession();
   queryClient.clear();
-  window.location.href = "/login";
+  window.location.href = loginUrl();
 }
 
 async function request<T>(
