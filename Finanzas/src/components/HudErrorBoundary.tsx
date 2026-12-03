@@ -3,7 +3,6 @@ import { Component, ErrorInfo, ReactNode } from "react";
 const HUD_BG = "#0B132B";
 const HUD_PANEL = "#111B33";
 const HUD_ACCENT = "#FF3366";
-const HUD_CYAN = "#00E5FF";
 
 interface HudErrorBoundaryProps {
   children: ReactNode;
