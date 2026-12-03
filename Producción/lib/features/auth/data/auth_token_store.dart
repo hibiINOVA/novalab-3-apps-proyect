@@ -76,14 +76,14 @@ class SharedPreferencesAuthTokenStore implements AuthTokenStore {
       await _prefs.setBool(_termsKey, accepted);
 
   String _encodeUser(User user) => jsonEncode(<String, Object?>{
-        'id': user.id,
-        'name': user.name,
-        'email': user.email,
-        'role': user.role == Role.owner ? 'owner' : 'operator',
-        'organization_id': user.organizationId,
-        'organization_code': user.organizationCode,
-        'membership_status': user.membershipStatus?.name,
-      });
+    'id': user.id,
+    'name': user.name,
+    'email': user.email,
+    'role': user.role == Role.owner ? 'owner' : 'operator',
+    'organization_id': user.organizationId,
+    'organization_code': user.organizationCode,
+    'membership_status': user.membershipStatus?.name,
+  });
 
   User? _decodeUser(String? raw) {
     if (raw == null) return null;

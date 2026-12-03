@@ -41,7 +41,10 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(status: AuthStatus.authenticating, clearError: true);
 
     try {
-      final response = await ref.read(novalabApiProvider).getAuthApi().login(
+      final response = await ref
+          .read(novalabApiProvider)
+          .getAuthApi()
+          .login(
             loginRequest: LoginRequest(
               (b) => b
                 ..email = email
@@ -83,7 +86,10 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(status: AuthStatus.authenticating, clearError: true);
 
     try {
-      final response = await ref.read(novalabApiProvider).getAuthApi().register(
+      final response = await ref
+          .read(novalabApiProvider)
+          .getAuthApi()
+          .register(
             registerRequest: RegisterRequest(
               (b) => b
                 ..name = name
