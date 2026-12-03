@@ -136,9 +136,7 @@ abstract final class AppTheme {
 
       // ── Botones de texto ─────────────────────────────────────────────────
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: DesignTokens.neonMint,
-        ),
+        style: TextButton.styleFrom(foregroundColor: DesignTokens.neonMint),
       ),
 
       // ── Botones de contorno ──────────────────────────────────────────────
@@ -162,18 +160,12 @@ abstract final class AppTheme {
           fontSize: 12,
           letterSpacing: 0.12,
         ),
-        hintStyle: const TextStyle(
-          color: Color(0xFF546E7A),
-          fontSize: 12,
-        ),
+        hintStyle: const TextStyle(color: Color(0xFF546E7A), fontSize: 12),
         prefixIconColor: DesignTokens.textMuted,
         suffixIconColor: DesignTokens.textMuted,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-          borderSide: const BorderSide(
-            color: DesignTokens.borderDim,
-            width: 1,
-          ),
+          borderSide: const BorderSide(color: DesignTokens.borderDim, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
@@ -208,9 +200,7 @@ abstract final class AppTheme {
       // ── Menús desplegables (oscuro HUD, evita fondo blanco en selects) ───
       dropdownMenuTheme: DropdownMenuThemeData(
         menuStyle: MenuStyle(
-          backgroundColor: WidgetStatePropertyAll(
-            DesignTokens.bgElevated,
-          ),
+          backgroundColor: WidgetStatePropertyAll(DesignTokens.bgElevated),
         ),
         textStyle: const TextStyle(
           color: DesignTokens.textPrimary,
@@ -249,10 +239,7 @@ abstract final class AppTheme {
               fontSize: 12,
             );
           }
-          return const TextStyle(
-            color: DesignTokens.textMuted,
-            fontSize: 12,
-          );
+          return const TextStyle(color: DesignTokens.textMuted, fontSize: 12);
         }),
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
@@ -345,9 +332,7 @@ abstract final class AppTheme {
 
       // ── IconButton ───────────────────────────────────────────────────────
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          foregroundColor: DesignTokens.neonMint,
-        ),
+        style: IconButton.styleFrom(foregroundColor: DesignTokens.neonMint),
       ),
     );
   }

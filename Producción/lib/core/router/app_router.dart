@@ -38,7 +38,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final user = authState.user;
       final role = user?.role;
-      final status = user?.membershipStatus ??
+      final status =
+          user?.membershipStatus ??
           (user?.organizationId != null
               ? MembershipStatus.active
               : MembershipStatus.none);

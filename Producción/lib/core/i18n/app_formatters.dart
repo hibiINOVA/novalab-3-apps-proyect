@@ -44,9 +44,9 @@ abstract final class AppFormatters {
   }
 
   static String _symbolFor(String currencyCode) => switch (currencyCode) {
-        'MXN' => r'$',
-        'USD' => r'$',
-        'EUR' => '€',
-        _ => '$currencyCode ',
-      };
+    'MXN' => r'$',
+    'USD' => r'$',
+    'EUR' => '€',
+    _ => '$currencyCode ',
+  };
 }

@@ -47,7 +47,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
-    await ref.read(authControllerProvider.notifier).signUp(
+    await ref
+        .read(authControllerProvider.notifier)
+        .signUp(
           name: _nameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
@@ -243,12 +245,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       decoration: BoxDecoration(
                         color: DesignTokens.neonCrimson.withValues(alpha: 0.1),
                         border: Border.all(
-                          color:
-                              DesignTokens.neonCrimson.withValues(alpha: 0.4),
+                          color: DesignTokens.neonCrimson.withValues(
+                            alpha: 0.4,
+                          ),
                           width: 1,
                         ),
-                        borderRadius:
-                            BorderRadius.circular(DesignTokens.radiusSm),
+                        borderRadius: BorderRadius.circular(
+                          DesignTokens.radiusSm,
+                        ),
                       ),
                       child: Text(
                         errorMessage,

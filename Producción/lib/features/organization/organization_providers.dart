@@ -10,8 +10,8 @@ import '../auth/auth_providers.dart';
 /// Estado y controlador de la organización actual del usuario.
 final organizationStatusProvider =
     AsyncNotifierProvider<OrganizationStatusNotifier, UserOrganizationStatus>(
-  OrganizationStatusNotifier.new,
-);
+      OrganizationStatusNotifier.new,
+    );
 
 class OrganizationStatusNotifier extends AsyncNotifier<UserOrganizationStatus> {
   @override
@@ -161,8 +161,8 @@ class OrganizationStatusNotifier extends AsyncNotifier<UserOrganizationStatus> {
 /// Proveedor de solicitudes pendientes para el dueño.
 final pendingRequestsProvider =
     AsyncNotifierProvider<PendingRequestsNotifier, List<OrganizationMember>>(
-  PendingRequestsNotifier.new,
-);
+      PendingRequestsNotifier.new,
+    );
 
 class PendingRequestsNotifier extends AsyncNotifier<List<OrganizationMember>> {
   @override

@@ -26,8 +26,10 @@ class QueueController extends AsyncNotifier<Queue> {
   }
 
   Future<Queue> _fetchQueue() async {
-    final response =
-        await ref.read(novalabApiProvider).getQueueApi().getQueue();
+    final response = await ref
+        .read(novalabApiProvider)
+        .getQueueApi()
+        .getQueue();
     final queue = response.data;
     if (queue == null) {
       throw StateError('Respuesta de cola vacía.');
@@ -71,14 +73,16 @@ class QueueController extends AsyncNotifier<Queue> {
 
     state = AsyncData(moved);
     try {
-      final response =
-          await ref.read(novalabApiProvider).getQueueApi().reorderQueue(
-                queueReorderRequest: QueueReorderRequest(
-                  (b) => b
-                    ..version = current.version
-                    ..items.addAll(_entries(moved)),
-                ),
-              );
+      final response = await ref
+          .read(novalabApiProvider)
+          .getQueueApi()
+          .reorderQueue(
+            queueReorderRequest: QueueReorderRequest(
+              (b) => b
+                ..version = current.version
+                ..items.addAll(_entries(moved)),
+            ),
+          );
       final queue = response.data;
       if (queue != null) state = AsyncData(queue);
       return true;
@@ -221,8 +225,8 @@ Queue _applyMove(
 ///  - eventos WS `print_job.started` / `print_job.queued`
 final printJobIdsProvider =
     NotifierProvider<PrintJobIdsController, Map<int, int>>(
-  PrintJobIdsController.new,
-);
+      PrintJobIdsController.new,
+    );
 
 class PrintJobIdsController extends Notifier<Map<int, int>> {
   StreamSubscription<RealtimeMessage>? _subscription;

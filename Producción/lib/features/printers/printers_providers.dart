@@ -12,8 +12,8 @@ import '../../core/realtime/realtime_providers.dart';
 /// Lista de impresoras, cargada del backend y refrescada ante eventos en vivo.
 final printersProvider =
     AsyncNotifierProvider<PrintersController, List<Printer>>(
-  PrintersController.new,
-);
+      PrintersController.new,
+    );
 
 class PrintersController extends AsyncNotifier<List<Printer>> {
   StreamSubscription<RealtimeMessage>? _subscription;
@@ -27,8 +27,10 @@ class PrintersController extends AsyncNotifier<List<Printer>> {
   }
 
   Future<List<Printer>> _fetchPrinters() async {
-    final response =
-        await ref.read(novalabApiProvider).getPrintersApi().listPrinters();
+    final response = await ref
+        .read(novalabApiProvider)
+        .getPrintersApi()
+        .listPrinters();
     return response.data?.toList() ?? <Printer>[];
   }
 
@@ -58,20 +60,22 @@ class PrintersController extends AsyncNotifier<List<Printer>> {
     bool cameraAvailable = false,
     List<String>? cameras,
   }) async {
-    final response =
-        await ref.read(novalabApiProvider).getPrintersApi().createPrinter(
-              printerCreateRequest: PrinterCreateRequest(
-                (b) => b
-                  ..name = name
-                  ..model = model
-                  ..octoprintUrl = octoprintUrl
-                  ..apiKey = apiKey
-                  ..bedWidth = bedWidth
-                  ..bedDepth = bedDepth
-                  ..cameraAvailable = cameraAvailable
-                  ..cameras.replace(cameras ?? <String>[]),
-              ),
-            );
+    final response = await ref
+        .read(novalabApiProvider)
+        .getPrintersApi()
+        .createPrinter(
+          printerCreateRequest: PrinterCreateRequest(
+            (b) => b
+              ..name = name
+              ..model = model
+              ..octoprintUrl = octoprintUrl
+              ..apiKey = apiKey
+              ..bedWidth = bedWidth
+              ..bedDepth = bedDepth
+              ..cameraAvailable = cameraAvailable
+              ..cameras.replace(cameras ?? <String>[]),
+          ),
+        );
     final printer = response.data;
     if (printer != null) {
       final current = state.value ?? <Printer>[];
@@ -92,21 +96,23 @@ class PrintersController extends AsyncNotifier<List<Printer>> {
     bool? cameraAvailable,
     List<String>? cameras,
   }) async {
-    final response =
-        await ref.read(novalabApiProvider).getPrintersApi().updatePrinter(
-              printerId: id,
-              printerUpdateRequest: PrinterUpdateRequest(
-                (b) => b
-                  ..name = name
-                  ..model = model
-                  ..octoprintUrl = octoprintUrl
-                  ..apiKey = apiKey
-                  ..bedWidth = bedWidth
-                  ..bedDepth = bedDepth
-                  ..cameraAvailable = cameraAvailable
-                  ..cameras.replace(cameras ?? <String>[]),
-              ),
-            );
+    final response = await ref
+        .read(novalabApiProvider)
+        .getPrintersApi()
+        .updatePrinter(
+          printerId: id,
+          printerUpdateRequest: PrinterUpdateRequest(
+            (b) => b
+              ..name = name
+              ..model = model
+              ..octoprintUrl = octoprintUrl
+              ..apiKey = apiKey
+              ..bedWidth = bedWidth
+              ..bedDepth = bedDepth
+              ..cameraAvailable = cameraAvailable
+              ..cameras.replace(cameras ?? <String>[]),
+          ),
+        );
     final updated = response.data;
     if (updated != null) {
       final current = state.value ?? <Printer>[];
@@ -137,20 +143,20 @@ class PrintersController extends AsyncNotifier<List<Printer>> {
 /// de posición en lugar de un error.
 final printerCameraSnapshotProvider =
     FutureProvider.family<Uint8List?, ({int printerId, int index})>((
-  ref,
-  key,
-) async {
-  try {
-    final response = await ref
-        .watch(novalabApiProvider)
-        .getPrintersApi()
-        .getPrinterCameraSnapshot(
-          printerId: key.printerId,
-          index: key.index,
-        );
-    return response.data;
-  } on DioException catch (error) {
-    if (error.response?.statusCode == 404) return null;
-    rethrow;
-  }
-});
+      ref,
+      key,
+    ) async {
+      try {
+        final response = await ref
+            .watch(novalabApiProvider)
+            .getPrintersApi()
+            .getPrinterCameraSnapshot(
+              printerId: key.printerId,
+              index: key.index,
+            );
+        return response.data;
+      } on DioException catch (error) {
+        if (error.response?.statusCode == 404) return null;
+        rethrow;
+      }
+    });

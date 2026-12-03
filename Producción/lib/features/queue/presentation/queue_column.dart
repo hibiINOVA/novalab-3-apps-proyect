@@ -5,8 +5,8 @@ import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/design_tokens.dart';
 import 'queue_item_card.dart';
 
-typedef QueueDropCallback = void Function(
-    int itemId, int? printerId, int position);
+typedef QueueDropCallback =
+    void Function(int itemId, int? printerId, int position);
 
 /// Columna de la cola: items sin asignar o de una impresora (P-03).
 ///
@@ -48,8 +48,8 @@ class QueueColumn extends StatelessWidget {
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      fontWeight: FontWeight.w700,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -83,9 +83,7 @@ class QueueColumn extends StatelessWidget {
                         child: Text(
                           AppStrings.queueEmptyColumn,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
+                          style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: DesignTokens.textMuted),
                         ),
                       ),

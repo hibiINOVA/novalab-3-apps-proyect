@@ -19,14 +19,14 @@ void main() {
   group('registro de cuenta', () {
     test('crea la cuenta y devuelve sesión; correo repetido da 409', () async {
       final created = await api.getAuthApi().register(
-            registerRequest: RegisterRequest(
-              (b) => b
-                ..name = 'Nueva Cuenta'
-                ..email = 'nueva@ejemplo.mx'
-                ..password = 'secreta123'
-                ..role = Role.operator_,
-            ),
-          );
+        registerRequest: RegisterRequest(
+          (b) => b
+            ..name = 'Nueva Cuenta'
+            ..email = 'nueva@ejemplo.mx'
+            ..password = 'secreta123'
+            ..role = Role.operator_,
+        ),
+      );
       expect(created.statusCode, 201);
       expect(created.data!.user.email, 'nueva@ejemplo.mx');
       expect(created.data!.user.role, Role.operator_);
@@ -35,14 +35,14 @@ void main() {
       // Segunda vez con el mismo correo → 409.
       try {
         await api.getAuthApi().register(
-              registerRequest: RegisterRequest(
-                (b) => b
-                  ..name = 'Duplicada'
-                  ..email = 'nueva@ejemplo.mx'
-                  ..password = 'secreta123'
-                  ..role = Role.owner,
-              ),
-            );
+          registerRequest: RegisterRequest(
+            (b) => b
+              ..name = 'Duplicada'
+              ..email = 'nueva@ejemplo.mx'
+              ..password = 'secreta123'
+              ..role = Role.owner,
+          ),
+        );
         fail('Se esperaba un 409 por correo duplicado');
       } on DioException catch (error) {
         expect(error.response?.statusCode, 409);
@@ -58,20 +58,20 @@ void main() {
       expect(suggestion.data!.assignments.first.explanation, isNotEmpty);
 
       final queue = await api.getQueueApi().acceptQueueAssignment(
-            queueAcceptRequest: QueueAcceptRequest(
-              (b) => b
-                ..version = suggestion.data!.version
-                ..assignments.addAll(
-                  suggestion.data!.assignments.map(
-                    (a) => QueueAcceptEntry(
-                      (e) => e
-                        ..itemId = a.itemId
-                        ..printerId = a.printerId,
-                    ),
-                  ),
+        queueAcceptRequest: QueueAcceptRequest(
+          (b) => b
+            ..version = suggestion.data!.version
+            ..assignments.addAll(
+              suggestion.data!.assignments.map(
+                (a) => QueueAcceptEntry(
+                  (e) => e
+                    ..itemId = a.itemId
+                    ..printerId = a.printerId,
                 ),
+              ),
             ),
-          );
+        ),
+      );
 
       expect(queue.statusCode, 200);
       expect(queue.data!.unassigned, isEmpty);
@@ -81,42 +81,42 @@ void main() {
   group('P-05 / P-06 print jobs', () {
     test('iniciar, completar y descartar el job de un item', () async {
       final started = await api.getPrintJobsApi().startPrintJob(
-            printJobStartRequest: PrintJobStartRequest(
-              (b) => b
-                ..itemId = 5
-                ..printerId = 2,
-            ),
-          );
+        printJobStartRequest: PrintJobStartRequest(
+          (b) => b
+            ..itemId = 5
+            ..printerId = 2,
+        ),
+      );
       expect(started.statusCode, 201);
       expect(started.data!.state, ItemState.printing);
 
       final completed = await api.getPrintJobsApi().completePrintJob(
-            jobId: started.data!.id,
-          );
+        jobId: started.data!.id,
+      );
       expect(completed.data!.state, ItemState.printed);
     });
 
     test('fallar registra motivo y reimprimir crea un job nuevo', () async {
       final started = await api.getPrintJobsApi().startPrintJob(
-            printJobStartRequest: PrintJobStartRequest(
-              (b) => b
-                ..itemId = 6
-                ..printerId = 2,
-            ),
-          );
+        printJobStartRequest: PrintJobStartRequest(
+          (b) => b
+            ..itemId = 6
+            ..printerId = 2,
+        ),
+      );
 
       final failed = await api.getPrintJobsApi().failPrintJob(
-            jobId: started.data!.id,
-            printJobFailRequest: PrintJobFailRequest(
-              (b) => b..reason = 'Se soltó la cama',
-            ),
-          );
+        jobId: started.data!.id,
+        printJobFailRequest: PrintJobFailRequest(
+          (b) => b..reason = 'Se soltó la cama',
+        ),
+      );
       expect(failed.data!.state, ItemState.failed);
       expect(failed.data!.failureReason, 'Se soltó la cama');
 
       final reprint = await api.getPrintJobsApi().reprintJob(
-            jobId: started.data!.id,
-          );
+        jobId: started.data!.id,
+      );
       expect(reprint.statusCode, 201);
       expect(reprint.data!.id, isNot(started.data!.id));
       expect(reprint.data!.state, ItemState.queued);
@@ -129,8 +129,8 @@ void main() {
       expect(all.data, hasLength(5));
 
       final queued = await api.getOrdersApi().listOrders(
-            status: OrderStatus.queued,
-          );
+        status: OrderStatus.queued,
+      );
       expect(
         queued.data!.map((o) => o.folio),
         containsAll(<String>['NL-1002', 'NL-1003']),
@@ -155,11 +155,11 @@ void main() {
     test('cambio manual de estado se agrega al historial', () async {
       final before = await api.getOrdersApi().getOrder(orderId: 1004);
       final updated = await api.getOrdersApi().updateOrderStatus(
-            orderId: 1004,
-            orderStatusUpdateRequest: OrderStatusUpdateRequest(
-              (b) => b..status = OrderStatus.packed,
-            ),
-          );
+        orderId: 1004,
+        orderStatusUpdateRequest: OrderStatusUpdateRequest(
+          (b) => b..status = OrderStatus.packed,
+        ),
+      );
       expect(updated.data!.status, OrderStatus.packed);
       expect(updated.data!.history, hasLength(before.data!.history.length + 1));
     });
@@ -175,19 +175,19 @@ void main() {
 
     test('crea un pedido con cliente nuevo y calcula el total', () async {
       final created = await api.getOrdersApi().createOrder(
-            orderCreateRequest: OrderCreateRequest(
-              (b) => b
-                ..customerName = 'Nuevo Cliente'
-                ..customerPhone = '555-0199'
-                ..items = ListBuilder(<OrderItemInput>[
-                  OrderItemInput(
-                    (i) => i
-                      ..productId = 1
-                      ..quantity = 2,
-                  ),
-                ]),
-            ),
-          );
+        orderCreateRequest: OrderCreateRequest(
+          (b) => b
+            ..customerName = 'Nuevo Cliente'
+            ..customerPhone = '555-0199'
+            ..items = ListBuilder(<OrderItemInput>[
+              OrderItemInput(
+                (i) => i
+                  ..productId = 1
+                  ..quantity = 2,
+              ),
+            ]),
+        ),
+      );
 
       expect(created.statusCode, 201);
       expect(created.data!.status, OrderStatus.confirmed);
@@ -203,20 +203,20 @@ void main() {
   group('Organizaciones e invitaciones de operadores', () {
     test('Dueño crea organización con nombre único y recibe ID', () async {
       final res = await api.getOrganizationsApi().createOrganization(
-            organizationCreateRequest: OrganizationCreateRequest(
-              (b) => b..name = 'Taller Alfa 3D',
-            ),
-          );
+        organizationCreateRequest: OrganizationCreateRequest(
+          (b) => b..name = 'Taller Alfa 3D',
+        ),
+      );
       expect(res.statusCode, 201);
       expect(res.data!.name, 'Taller Alfa 3D');
       expect(res.data!.code, startsWith('ORG-'));
 
       try {
         await api.getOrganizationsApi().createOrganization(
-              organizationCreateRequest: OrganizationCreateRequest(
-                (b) => b..name = 'Taller Alfa 3D',
-              ),
-            );
+          organizationCreateRequest: OrganizationCreateRequest(
+            (b) => b..name = 'Taller Alfa 3D',
+          ),
+        );
         fail('Se esperaba error por nombre duplicado');
       } on DioException catch (e) {
         expect(e.response?.statusCode, 400);
@@ -225,22 +225,23 @@ void main() {
 
     test('Operador se une con ID de organización y dueño lo acepta', () async {
       final orgRes = await api.getOrganizationsApi().createOrganization(
-            organizationCreateRequest: OrganizationCreateRequest(
-              (b) => b..name = 'Laboratorio Beta',
-            ),
-          );
+        organizationCreateRequest: OrganizationCreateRequest(
+          (b) => b..name = 'Laboratorio Beta',
+        ),
+      );
       final orgCode = orgRes.data!.code;
 
       final joinRes = await api.getOrganizationsApi().joinOrganization(
-            joinOrganizationRequest: JoinOrganizationRequest(
-              (b) => b..organizationCode = orgCode,
-            ),
-          );
+        joinOrganizationRequest: JoinOrganizationRequest(
+          (b) => b..organizationCode = orgCode,
+        ),
+      );
       expect(joinRes.statusCode, 200);
       expect(joinRes.data!.membershipStatus, MembershipStatus.pending);
 
-      final requests =
-          await api.getOrganizationsApi().listOrganizationRequests();
+      final requests = await api
+          .getOrganizationsApi()
+          .listOrganizationRequests();
       expect(requests.statusCode, 200);
       expect(requests.data, isNotEmpty);
       final req = requests.data!.firstWhere(
@@ -266,19 +267,19 @@ void main() {
 
       // Dueño nuevo crea su organización → ve listas vacías.
       await api.getAuthApi().register(
-            registerRequest: RegisterRequest(
-              (b) => b
-                ..name = 'Dueño Nuevo'
-                ..email = 'nuevo.mt@ejemplo.mx'
-                ..password = 'secreta123'
-                ..role = Role.owner,
-            ),
-          );
+        registerRequest: RegisterRequest(
+          (b) => b
+            ..name = 'Dueño Nuevo'
+            ..email = 'nuevo.mt@ejemplo.mx'
+            ..password = 'secreta123'
+            ..role = Role.owner,
+        ),
+      );
       await api.getOrganizationsApi().createOrganization(
-            organizationCreateRequest: OrganizationCreateRequest(
-              (b) => b..name = 'Taller Multi',
-            ),
-          );
+        organizationCreateRequest: OrganizationCreateRequest(
+          (b) => b..name = 'Taller Multi',
+        ),
+      );
 
       final emptyPrinters = await api.getPrintersApi().listPrinters();
       expect(emptyPrinters.data, isEmpty);
@@ -297,12 +298,12 @@ void main() {
 
       // Vuelve la sesión del dueño demo → sus datos siguen intactos.
       await api.getAuthApi().login(
-            loginRequest: LoginRequest(
-              (b) => b
-                ..email = kMockOwnerEmail
-                ..password = kMockPassword,
-            ),
-          );
+        loginRequest: LoginRequest(
+          (b) => b
+            ..email = kMockOwnerEmail
+            ..password = kMockPassword,
+        ),
+      );
       final backPrinters = await api.getPrintersApi().listPrinters();
       expect(backPrinters.data, hasLength(3));
       final backOrders = await api.getOrdersApi().listOrders();
@@ -311,55 +312,55 @@ void main() {
 
     test('folio por org: la org nueva empieza en NL-1', () async {
       await api.getAuthApi().register(
-            registerRequest: RegisterRequest(
-              (b) => b
-                ..name = 'Dueño Folio'
-                ..email = 'folio.mt@ejemplo.mx'
-                ..password = 'secreta123'
-                ..role = Role.owner,
-            ),
-          );
+        registerRequest: RegisterRequest(
+          (b) => b
+            ..name = 'Dueño Folio'
+            ..email = 'folio.mt@ejemplo.mx'
+            ..password = 'secreta123'
+            ..role = Role.owner,
+        ),
+      );
       await api.getOrganizationsApi().createOrganization(
-            organizationCreateRequest: OrganizationCreateRequest(
-              (b) => b..name = 'Taller Folios',
-            ),
-          );
+        organizationCreateRequest: OrganizationCreateRequest(
+          (b) => b..name = 'Taller Folios',
+        ),
+      );
 
       final product = await api.getProductsApi().createProduct(
-            productCreateRequest: ProductCreateRequest(
-              (b) => b
-                ..name = 'Llavero MT'
-                ..basePrice = 50.0
-                ..estimatedMinutes = 10,
-            ),
-          );
+        productCreateRequest: ProductCreateRequest(
+          (b) => b
+            ..name = 'Llavero MT'
+            ..basePrice = 50.0
+            ..estimatedMinutes = 10,
+        ),
+      );
       expect(product.statusCode, 201);
 
       final order = await api.getOrdersApi().createOrder(
-            orderCreateRequest: OrderCreateRequest(
-              (b) => b
-                ..customerName = 'Cliente MT'
-                ..items = ListBuilder(<OrderItemInput>[
-                  OrderItemInput(
-                    (i) => i
-                      ..productId = product.data!.id
-                      ..quantity = 1,
-                  ),
-                ]),
-            ),
-          );
+        orderCreateRequest: OrderCreateRequest(
+          (b) => b
+            ..customerName = 'Cliente MT'
+            ..items = ListBuilder(<OrderItemInput>[
+              OrderItemInput(
+                (i) => i
+                  ..productId = product.data!.id
+                  ..quantity = 1,
+              ),
+            ]),
+        ),
+      );
       expect(order.statusCode, 201);
       // Conteo por org: primera orden de la org nueva → NL-1.
       expect(order.data!.folio, 'NL-1');
 
       // El pedido del demo (NL-1001..) no cambió.
       await api.getAuthApi().login(
-            loginRequest: LoginRequest(
-              (b) => b
-                ..email = kMockOwnerEmail
-                ..password = kMockPassword,
-            ),
-          );
+        loginRequest: LoginRequest(
+          (b) => b
+            ..email = kMockOwnerEmail
+            ..password = kMockPassword,
+        ),
+      );
       final demoOrders = await api.getOrdersApi().listOrders(q: 'NL-1001');
       expect(demoOrders.data, hasLength(1));
     });
@@ -367,23 +368,23 @@ void main() {
     test('crear producto u orden sin org activa da 403', () async {
       // Registro deja al usuario sin organización activa.
       await api.getAuthApi().register(
-            registerRequest: RegisterRequest(
-              (b) => b
-                ..name = 'Sin Org'
-                ..email = 'sinorg.mt@ejemplo.mx'
-                ..password = 'secreta123'
-                ..role = Role.owner,
-            ),
-          );
+        registerRequest: RegisterRequest(
+          (b) => b
+            ..name = 'Sin Org'
+            ..email = 'sinorg.mt@ejemplo.mx'
+            ..password = 'secreta123'
+            ..role = Role.owner,
+        ),
+      );
 
       try {
         await api.getProductsApi().createProduct(
-              productCreateRequest: ProductCreateRequest(
-                (b) => b
-                  ..name = 'Producto Huérfano'
-                  ..basePrice = 10.0,
-              ),
-            );
+          productCreateRequest: ProductCreateRequest(
+            (b) => b
+              ..name = 'Producto Huérfano'
+              ..basePrice = 10.0,
+          ),
+        );
         fail('Se esperaba 403 por membresía inactiva');
       } on DioException catch (e) {
         expect(e.response?.statusCode, 403);

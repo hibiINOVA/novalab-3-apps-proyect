@@ -38,8 +38,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _loadTermsAccepted() async {
     try {
-      final accepted =
-          await ref.read(authTokenStoreProvider).readTermsAccepted();
+      final accepted = await ref
+          .read(authTokenStoreProvider)
+          .readTermsAccepted();
       if (mounted) setState(() => _termsAccepted = accepted);
     } finally {
       if (mounted) setState(() => _termsLoading = false);
@@ -60,7 +61,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
     FocusScope.of(context).unfocus();
-    final ok = await ref.read(authControllerProvider.notifier).signIn(
+    final ok = await ref
+        .read(authControllerProvider.notifier)
+        .signIn(
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
@@ -198,15 +201,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Container(
                         padding: const EdgeInsets.all(DesignTokens.spaceSm),
                         decoration: BoxDecoration(
-                          color:
-                              DesignTokens.neonCrimson.withValues(alpha: 0.1),
+                          color: DesignTokens.neonCrimson.withValues(
+                            alpha: 0.1,
+                          ),
                           border: Border.all(
-                            color:
-                                DesignTokens.neonCrimson.withValues(alpha: 0.4),
+                            color: DesignTokens.neonCrimson.withValues(
+                              alpha: 0.4,
+                            ),
                             width: 1,
                           ),
-                          borderRadius:
-                              BorderRadius.circular(DesignTokens.radiusSm),
+                          borderRadius: BorderRadius.circular(
+                            DesignTokens.radiusSm,
+                          ),
                         ),
                         child: Text(
                           errorMessage,
@@ -229,8 +235,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           onChanged: isSubmitting
                               ? null
                               : (value) => setState(
-                                    () => _termsAccepted = value ?? false,
-                                  ),
+                                  () => _termsAccepted = value ?? false,
+                                ),
                           activeColor: DesignTokens.neonMint,
                           checkColor: DesignTokens.bgVoid,
                           side: const BorderSide(
@@ -257,8 +263,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   AppStrings.termsReadLink,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color:
-                                        Theme.of(context).colorScheme.primary,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),
@@ -284,8 +291,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     const SizedBox(height: DesignTokens.spaceMd),
                     FilledButton(
-                      onPressed:
-                          isSubmitting || !_termsAccepted ? null : _submit,
+                      onPressed: isSubmitting || !_termsAccepted
+                          ? null
+                          : _submit,
                       child: isSubmitting
                           ? const SizedBox(
                               height: 20,
@@ -297,8 +305,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: DesignTokens.spaceMd),
                     TextButton(
                       key: const Key('go-to-register'),
-                      onPressed:
-                          isSubmitting ? null : () => context.go('/register'),
+                      onPressed: isSubmitting
+                          ? null
+                          : () => context.go('/register'),
                       child: const Text(AppStrings.loginGoToRegister),
                     ),
                   ],

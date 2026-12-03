@@ -148,10 +148,7 @@ class _CreateOrganizationScreenState
               decoration: BoxDecoration(
                 color: const Color(0xFF111B33),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: const Color(0xFF1E293B),
-                  width: 1,
-                ),
+                border: Border.all(color: const Color(0xFF1E293B), width: 1),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(DesignTokens.spaceXl),

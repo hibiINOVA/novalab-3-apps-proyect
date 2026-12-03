@@ -148,7 +148,9 @@ class _NewOrderDialogState extends ConsumerState<NewOrderDialog> {
         );
       }).toList();
 
-      final order = await ref.read(ordersListProvider.notifier).createOrder(
+      final order = await ref
+          .read(ordersListProvider.notifier)
+          .createOrder(
             customerId: _selectedCustomer?.id,
             customerName: _selectedCustomer == null
                 ? _customerNameController.text.trim()
@@ -226,9 +228,9 @@ class _NewOrderDialogState extends ConsumerState<NewOrderDialog> {
                 Text(
                   AppStrings.orderCustomer,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: DesignTokens.neonGreen,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: DesignTokens.neonGreen,
+                  ),
                 ),
                 const SizedBox(height: DesignTokens.spaceSm),
                 Row(
@@ -368,9 +370,9 @@ class _NewOrderDialogState extends ConsumerState<NewOrderDialog> {
                     Text(
                       'Piezas a imprimir',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: DesignTokens.neonGreen,
-                          ),
+                        fontWeight: FontWeight.w700,
+                        color: DesignTokens.neonGreen,
+                      ),
                     ),
                     TextButton.icon(
                       onPressed: () => setState(() => _items.add(_DraftItem())),
