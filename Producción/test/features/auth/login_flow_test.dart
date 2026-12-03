@@ -35,6 +35,9 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).at(0), kMockOwnerEmail);
     await tester.enterText(find.byType(TextFormField).at(1), kMockPassword);
+    // Consentimiento expreso de Términos y Condiciones (requerido para entrar).
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, AppStrings.loginSubmit));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -68,6 +71,8 @@ void main() {
 
     await tester.enterText(find.byType(TextFormField).at(0), kMockOwnerEmail);
     await tester.enterText(find.byType(TextFormField).at(1), 'incorrecta');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, AppStrings.loginSubmit));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
