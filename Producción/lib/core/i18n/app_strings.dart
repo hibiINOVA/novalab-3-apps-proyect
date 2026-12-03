@@ -288,6 +288,39 @@ abstract final class AppStrings {
   static const String customerCreated = 'Cliente creado.';
   static const String customerCreateError = 'No se pudo crear el cliente.';
 
+  // Buscador de clientes
+  static const String customersSearchLabel = 'Buscar clientes';
+  static const String customersSearchHint =
+      'Nombre, teléfono o correo electrónico';
+  static const String customersSearchClear = 'Limpiar búsqueda';
+  static const String customersNotFound =
+      'No se encontraron clientes con ese criterio';
+
+  // Detalle de cliente y pedidos
+  static const String customerDetailTitle = 'Detalle del cliente';
+  static const String customerDetailOrders = 'Pedidos';
+  static const String customerDetailTotalOrders = 'Total de pedidos';
+  static const String customerDetailNoOrders =
+      'Este cliente aún no tiene pedidos.';
+  static const String customerDetailCreateOrder = 'Crear primer pedido';
+  static const String customerDetailCopyData = 'Copiar datos del cliente';
+  static const String customerDetailDataCopied = 'Datos copiados al portapapeles';
+  static const String customerDetailCopyTracking = 'Copiar enlace de seguimiento';
+  static const String customerDetailTrackingCopied =
+      'Enlace de seguimiento copiado';
+  static const String customerDetailOrdersLoadError =
+      'No se pudieron cargar los pedidos del cliente.';
+
+  // Estados de pedido (badges)
+  static const String orderStatusConfirmed = 'Confirmado';
+  static const String orderStatusQueued = 'En cola';
+  static const String orderStatusPrinting = 'Imprimiendo';
+  static const String orderStatusPrinted = 'Impreso';
+  static const String orderStatusPacked = 'Empacado';
+  static const String orderStatusShipped = 'Enviado';
+  static const String orderStatusDelivered = 'Entregado';
+  static const String orderStatusCancelled = 'Cancelado';
+
   // Generales
   static const String retry = 'Reintentar';
   static const String loading = 'Cargando…';

@@ -17,6 +17,9 @@ final productsCatalogProvider = FutureProvider<List<Product>>((ref) async {
   return response.data?.toList() ?? <Product>[];
 });
 
+/// Query de búsqueda de clientes en la pestaña Clientes.
+final customerSearchQueryProvider = StateProvider<String>((ref) => '');
+
 /// Catálogo de clientes existentes.
 final customersListProvider = FutureProvider<List<Customer>>((ref) async {
   final response = await ref
@@ -42,6 +45,20 @@ final customerByIdProvider = FutureProvider.family<Customer?, int>((
     rethrow;
   }
 });
+
+/// Pedidos de un cliente concreto (filtrado por `customer_id` dentro de la
+/// organización activa del JWT).
+final ordersByCustomerProvider =
+    FutureProvider.family<List<OrderSummary>, int>((
+      ref,
+      customerId,
+    ) async {
+      final response = await ref
+          .read(novalabApiProvider)
+          .getOrdersApi()
+          .listOrders(customerId: customerId);
+      return response.data?.toList() ?? <OrderSummary>[];
+    });
 
 /// Registro de un nuevo cliente (CRUD de clientes).
 final customerCreateProvider =
