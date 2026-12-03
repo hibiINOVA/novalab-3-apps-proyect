@@ -37,13 +37,13 @@ class PrintersTab extends ConsumerWidget {
               if (filtered.isEmpty) {
                 final emptyText =
                     filter.query.trim().isEmpty && filter.status == null
-                        ? AppStrings.printersEmpty
-                        : AppStrings.printersNotFound;
+                    ? AppStrings.printersEmpty
+                    : AppStrings.printersNotFound;
                 return _CenteredMessage(
                   text: emptyText,
                   icon: Icons.print_disabled_outlined,
-                  onClear: filter.query.trim().isNotEmpty ||
-                          filter.status != null
+                  onClear:
+                      filter.query.trim().isNotEmpty || filter.status != null
                       ? () => ref.read(printersFilterProvider.notifier).clear()
                       : null,
                 );
@@ -93,17 +93,17 @@ class _LiveBar extends ConsumerWidget {
     final status = ref.watch(realtimeStatusProvider);
     final (label, color) = switch (status) {
       RealtimeStatus.connected => (
-          AppStrings.printerLive,
-          DesignTokens.neonGreen,
-        ),
+        AppStrings.printerLive,
+        DesignTokens.neonGreen,
+      ),
       RealtimeStatus.connecting => (
-          AppStrings.printerConnecting,
-          DesignTokens.warning,
-        ),
+        AppStrings.printerConnecting,
+        DesignTokens.warning,
+      ),
       RealtimeStatus.disconnected => (
-          AppStrings.printerNoConnection,
-          DesignTokens.danger,
-        ),
+        AppStrings.printerNoConnection,
+        DesignTokens.danger,
+      ),
     };
 
     return Padding(
@@ -164,10 +164,7 @@ class _PrinterSearchBar extends ConsumerWidget {
       child: TextField(
         onChanged: (value) =>
             ref.read(printersFilterProvider.notifier).setQuery(value),
-        style: const TextStyle(
-          color: DesignTokens.white,
-          fontSize: 14,
-        ),
+        style: const TextStyle(color: DesignTokens.white, fontSize: 14),
         cursorColor: DesignTokens.neonGreen,
         decoration: InputDecoration(
           filled: true,
@@ -194,8 +191,10 @@ class _PrinterSearchBar extends ConsumerWidget {
               : null,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-            borderSide:
-                const BorderSide(color: DesignTokens.borderDim, width: 1),
+            borderSide: const BorderSide(
+              color: DesignTokens.borderDim,
+              width: 1,
+            ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
@@ -218,23 +217,19 @@ class _PrinterSearchBar extends ConsumerWidget {
 class _StatusFilterChips extends ConsumerWidget {
   const _StatusFilterChips();
 
-  static const _options = <(
-    String label,
-    PrinterState? status,
-    IconData icon,
-  )>[
+  static const _options = <(String label, PrinterState? status, IconData icon)>[
     (AppStrings.printersFilterAll, null, Icons.list_outlined),
     (AppStrings.printerStateIdle, PrinterState.idle, Icons.power_outlined),
     (
       AppStrings.printerStatePrinting,
       PrinterState.printing,
-      Icons.print_outlined
+      Icons.print_outlined,
     ),
     (AppStrings.printerStateError, PrinterState.error, Icons.error_outline),
     (
       AppStrings.printerStateOffline,
       PrinterState.offline,
-      Icons.signal_wifi_off_outlined
+      Icons.signal_wifi_off_outlined,
     ),
   ];
 
@@ -303,20 +298,22 @@ class _FilterChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon,
-                size: 16,
-                color: selected
-                    ? DesignTokens.borderGlow
-                    : DesignTokens.textMuted),
+            Icon(
+              icon,
+              size: 16,
+              color: selected
+                  ? DesignTokens.borderGlow
+                  : DesignTokens.textMuted,
+            ),
             const SizedBox(width: DesignTokens.spaceXs),
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: selected
-                        ? DesignTokens.borderGlow
-                        : DesignTokens.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: selected
+                    ? DesignTokens.borderGlow
+                    : DesignTokens.textMuted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -342,8 +339,11 @@ class _CenteredMessage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon,
-              size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          Icon(
+            icon,
+            size: 40,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(height: DesignTokens.spaceSm),
           Text(text, style: Theme.of(context).textTheme.bodyMedium),
           if (onClear != null) ...<Widget>[
