@@ -23,6 +23,7 @@ import {
   AreaChart,
   Area,
   Bar,
+  BarChart,
   PieChart,
   Pie,
   ResponsiveContainer,
@@ -34,7 +35,8 @@ import {
   Cell,
 } from "recharts";
 import { PeriodSelector } from "$components/PeriodSelector";
-import type { PeriodRange } from "$lib/types";
+import { periodRangeToApi } from "$lib/types";
+import type { PeriodApiValue, PeriodRange } from "$lib/types";
 
 const STATUS_LABELS: Record<string, string> = {
   confirmed: "Confirmado",
@@ -99,7 +101,11 @@ export function Dashboard() {
   const [periodRange, setPeriodRange] = useState<PeriodRange>("current_month");
   const [periodMonth, setPeriodMonth] = useState(defaultMonth);
 
-  const { data: insights, isLoading: loadingInsights } = useInsights(periodMonth);
+  const periodApi: PeriodApiValue = periodRangeToApi(periodRange);
+  const { data: insights, isLoading: loadingInsights } = useInsights(
+    periodMonth,
+    periodApi,
+  );
   const { data: goal, isPending: savingGoal } = useGoal(periodMonth);
   const { data: orders = [], isLoading: loadingOrders } = useOrders({
     month: periodMonth,
@@ -243,6 +249,13 @@ export function Dashboard() {
   const moneyLost = waste?.money_lost ?? failures.reduce((s, f) => s + f.money_lost, 0);
   const successRate = waste?.success_rate_pct ?? 0;
   const machineHours = waste?.machine_hours_billed ?? 0;
+
+  // Datos para gráfica de barras de máquinas
+  const machinesForChart = (insights?.machines_ranking ?? []).map((m) => ({
+    name: m.name,
+    hours_printed: m.hours_printed,
+    income_mxn: m.income_mxn,
+  }));
 
   const previousPeriodLabel = insights?.previous_period
     ? monthLabel(insights.previous_period)
@@ -515,7 +528,7 @@ export function Dashboard() {
       </div>
 
       {/* ── Fila 4 — Highlights y Rankings Ejecutivos ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Pedido más grande */}
         <HudCard title="PEDIDO MÁS GRANDE" subtitle="Folio · cliente · monto · margen">
           <div className="space-y-2">
@@ -601,6 +614,49 @@ export function Dashboard() {
             </div>
           </div>
         </HudCard>
+
+        {/* Mejor máquina */}
+        <HudCard title="MEJOR MÁQUINA" subtitle="TOP HARDWARE · rendimiento del período">
+          <div className="space-y-2">
+            <div className="flex items-baseline gap-1 mb-1">
+              <span className="tech-data text-lg font-bold text-[#00FF87] font-mono">
+                {topMachine?.name ?? "—"}
+              </span>
+              {topMachine?.is_historical_leader && (
+                <span className="text-[0.55rem] text-[#FFB800] font-mono ml-1">
+                  · LÍDER HISTÓRICO
+                </span>
+              )}
+            </div>
+            {topMachine?.model && (
+              <span className="text-xs text-[#64748B] font-mono block mb-2">
+                {topMachine.model}
+              </span>
+            )}
+            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
+              <span>Horas impresas</span>
+              <span className="tech-data">{topMachine?.hours_printed?.toFixed(1) ?? 0} h</span>
+            </div>
+            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
+              <span>Ingresos</span>
+              <span className="tech-data">{formatCurrency(topMachine?.income_mxn ?? 0)}</span>
+            </div>
+            <div className="flex justify-between text-tiny font-mono">
+              <span>Tasa éxito</span>
+              <span
+                className={`tech-data ${
+                  topMachine?.success_rate_pct ?? 0 >= 95
+                    ? "text-[#00FF87]"
+                    : topMachine?.success_rate_pct ?? 0 < 85
+                    ? "text-[#FF3366]"
+                    : "text-[#FFB800]"
+                }`}
+              >
+                {(topMachine?.success_rate_pct ?? 0).toFixed(1)}%
+              </span>
+            </div>
+          </div>
+        </HudCard>
       </div>
 
       {/* ── Fila 5 — Tabla rápida de últimos pedidos ── */}
@@ -658,6 +714,130 @@ export function Dashboard() {
             </table>
           </div>
         </CardContent>
+      </HudCard>
+
+      {/* ── Fila 6 — Rendimiento por Máquina / Impresora ── */}
+      <HudCard title="RENDIMIENTO POR MÁQUINA" subtitle="Flota de impresoras — horas, ingresos y tasa de éxito">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Gráfica de barras: horas e ingresos por impresora */}
+          <div className="hud-card-body p-0 h-[280px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={machinesForChart}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }}
+                />
+                <YAxis
+                  tickFormatter={(v) => formatCurrency(v)}
+                  tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }}
+                />
+                <Tooltip
+                  content={({ active, payload }: any) => {
+                    if (!active || !payload || !payload.length) return null;
+                    const p = payload[0].payload;
+                    return (
+                      <div className="panel p-3 font-mono text-xs text-[#F1F5F9]">
+                        <p className="font-bold text-[#00FF87]">{p.name}</p>
+                        <p>Horas: {p.hours_printed.toFixed(1)} h</p>
+                        <p>Ingresos: {formatCurrency(p.income_mxn)}</p>
+                      </div>
+                    );
+                  }}
+                />
+                <Legend />
+                <Bar
+                  dataKey="hours_printed"
+                  stackId="a"
+                  fill="#00E5FF"
+                  radius={[4, 4, 0, 0]}
+                  stackOffset="sign"
+                />
+                <Bar dataKey="income_mxn" fill="#00FF87" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Tabla HUD de Flota */}
+          <div className="space-y-2">
+            <div className="overflow-x-auto">
+              <table className="table-tech">
+                <thead>
+                  <tr>
+                    <th>Máquina</th>
+                    <th className="text-right">Completadas</th>
+                    <th className="text-right">Falladas</th>
+                    <th className="text-right">Éxito</th>
+                    <th className="text-right">Horas</th>
+                    <th className="text-right">Utilización</th>
+                    <th className="text-right">Ingresos</th>
+                    <th className="text-right">Ganancia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {insights?.machines_ranking.map((m) => {
+                    const success = m.success_rate_pct ?? 0;
+                    return (
+                      <tr key={m.printer_id} className="hover:bg-[#00FF87]/04">
+                        <td className="font-mono font-bold text-[#00E5FF]">
+                          {m.name}
+                        </td>
+                        <td className="tech-data text-right font-medium">
+                          {m.completed_pieces}
+                        </td>
+                        <td className="tech-data text-right text-[#FF3366]">
+                          {m.failed_pieces}
+                        </td>
+                        <td className="text-right">
+                          <span
+                            className={`font-mono text-tiny ${
+                              success >= 95
+                                ? "text-[#00FF87]"
+                                : success < 85
+                                ? "text-[#FF3366]"
+                                : "text-[#FFB800]"
+                            }`}
+                          >
+                            {success.toFixed(1)}%
+                          </span>
+                        </td>
+                        <td className="tech-data text-right">
+                          {m.hours_printed.toFixed(1)} h
+                        </td>
+                        <td className="text-right">
+                          <div className="w-24 h-1.5 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative">
+                            <div
+                              className="h-full"
+                              style={{
+                                background:
+                                  success >= 95 ? "#00FF87" : success < 85 ? "#FF3366" : "#FFB800",
+                                width: `${Math.min(100, m.utilization_pct)}%`,
+                                boxShadow: `0 0 10px ${success >= 95 ? "#00FF87" : success < 85 ? "#FF3366" : "#FFB800"}80`,
+                              }}
+                            />
+                          </div>
+                        </td>
+                        <td className="tech-data text-right font-medium">
+                          {formatCurrency(m.income_mxn)}
+                        </td>
+                        <td className="tech-data text-right">
+                          {formatCurrency(m.profit_mxn)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {(!insights?.machines_ranking || insights.machines_ranking.length === 0) && (
+                    <tr>
+                      <td colSpan={8} className="p-6 text-center text-[#64748B] font-mono">
+                        No hay máquinas registradas en este período.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </HudCard>
     </div>
   );
