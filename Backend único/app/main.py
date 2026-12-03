@@ -25,6 +25,7 @@ from app.routers import (
     ws,
 )
 from app.seed import seed_demo
+from app.seed_nova202 import seed_nova202
 
 log = logging.getLogger("novalab")
 
@@ -39,6 +40,10 @@ async def lifespan(app: FastAPI):
         session = get_session_factory()()
         try:
             seed_demo(session)
+            # Poblado idempotente de la organización demo ORG-NOVA-202
+            # ("NOVALAB Studio Bajío") con datos históricos de los últimos 6
+            # meses para Finanzas (pedidos, print_jobs, gastos).
+            seed_nova202(session)
         finally:
             session.close()
     # BE-02: poller de impresoras OctoPrint (se omite en tests vía flag).
