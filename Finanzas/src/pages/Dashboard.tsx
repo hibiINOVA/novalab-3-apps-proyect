@@ -8,7 +8,6 @@ import {
 import {
   formatCurrency,
   formatPercent,
-  formatDateISO,
   monthLabel,
 } from "$lib/format";
 import {
@@ -201,29 +200,6 @@ export function Dashboard() {
     [income, costs, profit],
   );
 
-  // Último punto real (mes actual) para la línea de proyección punteada
-  const lastRealMonth = SIX_MONTHS_LABELS[SIX_MONTHS_LABELS.length - 1];
-  const projectedPoint = {
-    month: "Proyección cierre",
-    income: income * 1.12,
-    costs: costs * 1.08,
-    profit: profit * 1.15,
-  };
-
-  // Gráfica diaria del mes actual (conservada para referencia/forecast)
-  const chartData = useMemo(() => {
-    const days = forecast?.days_in_month ?? 30;
-    const elapsed = forecast?.days_elapsed ?? 0;
-    const daily = income / (elapsed || 1);
-    const pts: { day: string; income: number; costs: number; profit: number }[] = [];
-    for (let d = 1; d <= days; d++) {
-      const inc = d <= elapsed ? daily : daily * 0.9;
-      const cst = costs / (elapsed || 1) * (d / Math.max(elapsed, 1));
-      pts.push({ day: `D${d}`, income: inc, costs: cst, profit: inc - cst });
-    }
-    return pts;
-  }, [income, costs, forecast]);
-
   // Desglose de costos por categoría (desde los pedidos del mes)
   const costBreakdown = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -281,6 +257,11 @@ export function Dashboard() {
   const moneyLost = waste?.money_lost ?? failures.reduce((s, f) => s + f.money_lost, 0);
   const successRate = waste?.success_rate_pct ?? 0;
   const machineHours = waste?.machine_hours_billed ?? 0;
+
+  void failedCount;
+  void moneyLost;
+  void successRate;
+  void machineHours;
 
   // Datos para gráfica de barras de máquinas
   const machinesForChart = (insights?.machines_ranking ?? []).map((m) => ({
@@ -384,15 +365,7 @@ export function Dashboard() {
               <Money value={profit} />
               <Badge
                 variant={margin >= 0 ? "success" : "danger"}
-                className="px-3 py-1 font-mono font-bold text-sm"
-                style={{
-                  borderColor:
-                    margin >= 0 ? "#00FF87" : margin < 0 ? "#FF3366" : "#FFB800",
-                  color:
-                    margin >= 0 ? "#00FF87" : margin < 0 ? "#FF3366" : "#FFB800",
-                  background:
-                    margin >= 0 ? "rgba(0,255,135,0.15)" : margin < 0 ? "rgba(255,51,102,0.15)" : "rgba(255,184,0,0.15)",
-                }}
+                className={`px-3 py-1 font-mono font-bold text-sm border ${margin >= 0 ? "border-[#00FF87] text-[#00FF87] bg-[#00FF87]/15" : margin < 0 ? "border-[#FF3366] text-[#FF3366] bg-[#FF3366]/15" : "border-[#FFB800] text-[#FFB800] bg-[#FFB800]/15"}`}
               >
                 Margen: {formatPercent(margin)}
               </Badge>
