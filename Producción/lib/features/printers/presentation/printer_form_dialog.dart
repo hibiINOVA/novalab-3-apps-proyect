@@ -88,11 +88,17 @@ class _PrinterFormDialogState extends ConsumerState<PrinterFormDialog> {
       .where((line) => line.isNotEmpty)
       .toList();
 
+  static final _validUrl = RegExp(r'^https?://[^\s/$.?#].[^\s]*$');
+
   /// BE-01 (P-13): prueba URL + API key sin guardar.
   Future<void> _testConnection() async {
     final url = _urlController.text.trim();
     if (url.isEmpty) {
       setState(() => _testResult = AppStrings.printerTestConnectionIdle);
+      return;
+    }
+    if (!_validUrl.hasMatch(url)) {
+      setState(() => _testResult = AppStrings.printerTestConnectionInvalidUrl);
       return;
     }
     setState(() {
@@ -114,14 +120,16 @@ class _PrinterFormDialogState extends ConsumerState<PrinterFormDialog> {
           );
       final result = response.data;
       setState(() {
-        _testResult =
-            result?.message ??
-            (result?.ok ?? false
-                ? AppStrings.printerTestConnectionOk
-                : AppStrings.printerErrorSave);
+        if (result?.ok ?? false) {
+          _testResult = result?.message ?? AppStrings.printerTestConnectionOk;
+        } else {
+          // El backend ya devuelve el detalle real (401, timeout, URL no
+          // compatible, etc.). Se muestra tal cual al operador.
+          _testResult = result?.message ?? AppStrings.printerTestConnectionFail;
+        }
       });
     } catch (_) {
-      setState(() => _testResult = AppStrings.printerErrorSave);
+      setState(() => _testResult = AppStrings.printerTestConnectionFail);
     } finally {
       if (mounted) setState(() => _testing = false);
     }

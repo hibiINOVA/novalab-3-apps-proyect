@@ -228,6 +228,10 @@ abstract final class AppStrings {
   static const String printerTestConnection = 'Probar conexión';
   static const String printerTestConnectionOk =
       'Conexión exitosa con OctoPrint.';
+  static const String printerTestConnectionFail =
+      'No se pudo conectar con la impresora.';
+  static const String printerTestConnectionInvalidUrl =
+      'La URL debe comenzar con http:// o https://.';
   static const String printerTestConnectionIdle =
       'Ingresa la URL de OctoPrint para probar la conexión.';
   static const String printerSaved = 'Impresora guardada con éxito.';

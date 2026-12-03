@@ -1191,7 +1191,9 @@ class MockBackend {
     );
   }
 
-  // BE-01: probar conexión a OctoPrint (mock siempre responde ok si hay URL).
+  // BE-01: probar conexión a OctoPrint (mock valida formato de URL).
+  static final _validUrl = RegExp(r'^https?://[^\s/$.?#].[^\s]*$');
+
   MockResponse _testConnection(Object? body) {
     final map = body is Map ? body : const <String, Object?>{};
     final url =
@@ -1201,6 +1203,12 @@ class MockBackend {
       return const MockResponse(422, <String, Object?>{
         'code': 'invalid_url',
         'message': 'La URL de OctoPrint es obligatoria.',
+      });
+    }
+    if (!_validUrl.hasMatch(url)) {
+      return const MockResponse(422, <String, Object?>{
+        'code': 'invalid_url',
+        'message': 'La URL debe comenzar con http:// o https://.',
       });
     }
     return MockResponse(200, <String, Object?>{
@@ -1216,6 +1224,13 @@ class MockBackend {
       return const MockResponse(404, <String, Object?>{
         'code': 'not_found',
         'message': 'Impresora sin URL de OctoPrint configurada.',
+      });
+    }
+    final url = (printer['octoprint_url'] as String?)?.trim() ?? '';
+    if (!_validUrl.hasMatch(url)) {
+      return const MockResponse(422, <String, Object?>{
+        'code': 'invalid_url',
+        'message': 'La URL debe comenzar con http:// o https://.',
       });
     }
     return MockResponse(200, <String, Object?>{
