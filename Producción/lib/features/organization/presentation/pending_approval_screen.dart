@@ -71,10 +71,10 @@ class _PendingApprovalScreenState extends ConsumerState<PendingApprovalScreen> {
             constraints: const BoxConstraints(maxWidth: 480),
             child: Container(
               decoration: BoxDecoration(
-                color: DesignTokens.bgSurface,
-                borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
+                color: const Color(0xFF111B33),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: DesignTokens.borderDim.withValues(alpha: 0.6),
+                  color: const Color(0xFF1E293B),
                   width: 1,
                 ),
               ),

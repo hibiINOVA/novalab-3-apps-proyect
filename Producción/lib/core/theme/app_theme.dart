@@ -19,10 +19,11 @@ abstract final class AppTheme {
       branding.primaryColor,
       fallback: DesignTokens.bgVoid,
     );
-    final surface = colorFromHex(
-      branding.backgroundColor ?? '#0B1120',
-      fallback: DesignTokens.bgSurface,
-    );
+
+    // Superficies oscuras forzadas (Cyberpunk Industrial HUD) — nunca blanco.
+    final surface = DesignTokens.bgSurface;          // #0B1120
+    final surfaceContainer = DesignTokens.bgSurface; // #0B1120
+    final surfaceContainerLow = DesignTokens.bgSurface; // #0B1120
 
     final scheme = ColorScheme(
       brightness: Brightness.dark,
@@ -46,8 +47,8 @@ abstract final class AppTheme {
       onSurface: DesignTokens.textPrimary,
       surfaceContainerHighest: DesignTokens.bgElevated,
       surfaceContainerHigh: DesignTokens.bgElevated,
-      surfaceContainer: DesignTokens.bgSurface,
-      surfaceContainerLow: background,
+      surfaceContainer: surfaceContainer,
+      surfaceContainerLow: surfaceContainerLow,
       surfaceContainerLowest: background,
       onSurfaceVariant: const Color(0xFF90A4AE),
       outline: DesignTokens.borderDim,
