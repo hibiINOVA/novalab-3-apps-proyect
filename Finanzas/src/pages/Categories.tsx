@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useOrders } from "$lib/hooks";
 import { formatCurrency } from "$lib/format";
 import {
@@ -81,21 +82,42 @@ export function Categories() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center justify-between">
-        <div className="flex items-baseline gap-2">
-          <span className="tech-label">DESGLOSE DE COSTOS POR CATEGORÍA</span>
-          <span className="tech-data text-sm">
-            Cuánto se gasta en cada concepto del mes (material, luz, empaque, envío, comisiones, otros).
+      {/* ── Encabezado a ancho completo ── */}
+      <div
+        className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between w-full border-b border-[#1E293B] pb-4"
+      >
+        <div className="flex flex-col gap-1">
+          <span className="tech-label text-xs tracking-wider uppercase">
+            DESGLOSE DE COSTOS POR CATEGORÍA
+          </span>
+          <span
+            className="font-bold font-mono leading-none"
+            style={{ fontSize: "1.75rem", color: "#F8FAFC" }}
+          >
+            Desglose por Categoría
+          </span>
+          <span className="text-xs text-[#64748B] font-mono mt-0.5">
+            Cuánto se gasta en cada concepto del mes (material, luz, empaque,
+            envío, comisiones, otros).
           </span>
         </div>
-        <div className="relative">
-          <label className="tech-label block mb-1">Mes</label>
-          <input
-            type="month"
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="input-tech"
-          />
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+          <div className="relative">
+            <label className="tech-label block mb-1 text-xs">Mes</label>
+            <input
+              type="month"
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="input-tech"
+              style={{ colorScheme: "dark", maxWidth: "200px" }}
+            />
+          </div>
+          <Link
+            to="/expenses"
+            className="px-4 py-2 text-xs font-bold uppercase border border-[#1E293B] rounded-none text-[#64748B] bg-[#0A0E1C] hover:border-[#00E5FF] hover:text-[#00E5FF]"
+          >
+            Volver a Gastos
+          </Link>
         </div>
       </div>
 

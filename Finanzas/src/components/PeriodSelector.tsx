@@ -96,7 +96,7 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
               onChange("current_month", m);
             }}
             className="input-tech text-xs"
-            style={{ width: "170px" }}
+            style={{ colorScheme: "dark", maxWidth: "240px" }}
           />
           <span className="period-label-ref">Mes de referencia</span>
         </div>

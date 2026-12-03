@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import {
   useExpenses,
   useCreateExpense,
   useUpdateExpense,
   useDeleteExpense,
 } from "$lib/hooks";
-import { formatDateISO } from "$lib/format";
+import { formatCurrency, formatDateISO } from "$lib/format";
 import {
   Card,
   CardHeader,
@@ -31,7 +32,8 @@ export function Expenses() {
   const [month, setMonth] = useState(defaultMonth);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<{ id: number } | null>(null);
-  const [date, setDate] = useState("");
+  const today = new Date().toISOString().split("T")[0];
+  const [date, setDate] = useState(today);
   const [category, setCategory] = useState<
     "luz" | "empaque" | "envio" | "comisiones" | "mantenimiento" | "otro"
   >("otro");
@@ -44,6 +46,25 @@ export function Expenses() {
   const remove = useDeleteExpense();
 
   const total = expenses.reduce((s, e) => s + e.amount, 0);
+
+  const categoryTotals = useMemo(
+    () => {
+      const totals: Record<string, number> = {};
+      expenses.forEach((e) => {
+        totals[e.category] = (totals[e.category] ?? 0) + e.amount;
+      });
+      return totals;
+    },
+    [expenses],
+  );
+
+  const topCategory = useMemo(() => {
+    const entries = Object.entries(categoryTotals);
+    if (entries.length === 0) return "—";
+    entries.sort((a, b) => b[1] - a[1]);
+    const [cat] = entries[0];
+    return CATEGORY_LABELS[cat ?? "otro"] ?? cat ?? "—";
+  }, [categoryTotals]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,16 +107,45 @@ export function Expenses() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center justify-between">
-        <div className="flex items-baseline gap-2">
-          <span className="tech-label">GASTOS</span>
-          <span className="tech-data text-sm">Alta, edición y baja con categorías (F-09)</span>
+      {/* ── Encabezado a ancho completo ── */}
+      <div
+        className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between w-full border-b border-[#1E293B] pb-4"
+      >
+        <div className="flex flex-col gap-1">
+          <span className="tech-label text-xs tracking-wider uppercase">
+            GASTOS Y CATEGORÍAS
+          </span>
+          <span
+            className="font-bold font-mono leading-none"
+            style={{ fontSize: "1.75rem", color: "#F8FAFC" }}
+          >
+            Gastos y Categorías
+          </span>
+          <span className="text-xs text-[#64748B] font-mono mt-0.5">
+            Alta, edición y baja de gastos con categorías (F-09)
+          </span>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+          <div className="relative">
+            <label className="tech-label block mb-1 text-xs">Mes</label>
+            <input
+              type="month"
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="input-tech"
+              style={{ colorScheme: "dark", maxWidth: "200px" }}
+            />
+          </div>
+          <Link
+            to="/categories"
+            className="px-4 py-2 text-xs font-bold uppercase border border-[#1E293B] rounded-none text-[#64748B] bg-[#0A0E1C] hover:border-[#00E5FF] hover:text-[#00E5FF]"
+          >
+            Administrar Categorías
+          </Link>
           <button
             onClick={() => {
               setEditing(null);
-              setDate("");
+              setDate(today);
               setCategory("otro");
               setAmount("");
               setOrderId("");
@@ -103,24 +153,21 @@ export function Expenses() {
             }}
             className="btn-primary"
           >
-            Nuevo gasto
+            + NUEVO GASTO
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="relative">
-          <label className="tech-label block mb-1">Mes</label>
-          <input
-            type="month"
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="input-tech"
-          />
-        </div>
-        <KpiCard label="TOTAL DEL MES // LAB">
+      {/* ── Tarjetas resumen superiores ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <KpiCard label="TOTAL DEL MES // MXN">
           <Money value={total} />
         </KpiCard>
+        <KpiCard label="CANTIDAD DE GASTOS">{expenses.length}</KpiCard>
+        <KpiCard label="GASTO PROMEDIO">
+          {expenses.length > 0 ? formatCurrency(total / expenses.length) : "$0.00 MXN"}
+        </KpiCard>
+        <KpiCard label="CATEGORÍA MAYOR">{topCategory}</KpiCard>
       </div>
 
       <Card className="panel-highlight p-0">
@@ -134,26 +181,32 @@ export function Expenses() {
             <table className="table-tech">
               <thead>
                 <tr>
-                  <th>Fecha</th>
-                  <th>Categoría</th>
-                  <th className="text-right">Monto</th>
-                  <th className="text-right">Pedido</th>
-                  <th className="text-right">Acciones</th>
+                  <th>FECHA</th>
+                  <th>CATEGORÍA</th>
+                  <th className="text-right">MONTO</th>
+                  <th className="text-center">PEDIDO</th>
+                  <th className="text-right">ACCIONES</th>
                 </tr>
               </thead>
               <tbody>
                 {expenses.map((e) => (
                   <tr key={e.id}>
-                    <td className="font-mono text-right">{formatDateISO(e.date)}</td>
+                    <td className="font-mono">{formatDateISO(e.date)}</td>
                     <td>
-                      <Badge variant="muted">
-                        {CATEGORY_LABELS[e.category]}
-                      </Badge>
+                      {e.category ? (
+                        <Badge variant="muted">
+                          {CATEGORY_LABELS[e.category]}
+                        </Badge>
+                      ) : (
+                        <span className="text-xs font-mono text-[#64748B]">
+                          SIN CATEGORÍA
+                        </span>
+                      )}
                     </td>
                     <td className="tech-data text-right font-medium">
                       <Money value={e.amount} />
                     </td>
-                    <td className="text-right font-mono">
+                    <td className="text-center font-mono">
                       {e.order_folio ?? "—"}
                     </td>
                     <td className="text-right">
@@ -166,13 +219,13 @@ export function Expenses() {
                           setOrderId(e.order_id?.toString() ?? "");
                           setOpen(true);
                         }}
-                        className="text-[#00FF87] text-xs font-mono underline decoration-[#00FF87]/40 hover:decoration-[#00FF87]"
+                        className="px-3 py-1.5 border border-[#00E5FF] text-[#00E5FF] rounded-sm text-xs font-mono hover:bg-[#00E5FF]/10 transition-colors"
                       >
                         Editar
                       </button>
                       <button
                         onClick={() => remove.mutate(e.id)}
-                        className="ml-2 text-[#FF2A5F] text-xs font-mono underline decoration-[#FF2A5F]/40 hover:decoration-[#FF2A5F]"
+                        className="ml-2 px-3 py-1.5 border border-[#FF3366] text-[#FF3366] rounded-sm text-xs font-mono hover:bg-[#FF3366]/10 transition-colors"
                       >
                         Eliminar
                       </button>
@@ -213,6 +266,7 @@ export function Expenses() {
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="input-tech"
+                  style={{ colorScheme: "dark" }}
                 />
               </div>
               <div>

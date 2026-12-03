@@ -141,6 +141,7 @@ export function Orders() {
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             className="input-tech"
+            style={{ colorScheme: "dark", maxWidth: "240px" }}
           />
         </div>
         <div className="relative">
