@@ -168,3 +168,141 @@ export function KpiCard({
     </div>
   );
 }
+
+/* ── KPI con badge comparativo vs período anterior ── */
+export function KpiWithDelta({
+  className,
+  label,
+  value,
+  delta, // ej. +24.5 (porcentaje)
+  previous, // valor absoluto del período anterior
+  meta, // opcional: barra de meta mensual (0-100)
+  onMetaChange,
+}: {
+  className?: string;
+  label: string;
+  value: React.ReactNode;
+  delta?: number;
+  previous?: number;
+  meta?: { reached: number; goal: number };
+  onMetaChange?: (v: number) => void;
+}) {
+  const up = delta === undefined ? true : delta >= 0;
+  const deltaColor = up ? "text-[#00FF87]" : "text-[#FF2A5F]";
+  const deltaSign = delta === undefined ? "" : delta >= 0 ? "+" : "";
+  const progress = meta && meta.goal > 0 ? Math.min(100, (meta.reached / meta.goal) * 100) : 0;
+  return (
+    <div className={`hud-kpi ${className ?? ""}`}>
+      <span className="hud-kpi-label">{label}</span>
+      <div className="hud-kpi-value">{value}</div>
+      {delta !== undefined && (
+        <div className="hud-kpi-delta">
+          <span className={deltaSign === "" ? "" : deltaColor}>
+            {deltaSign}{delta.toFixed(1)}%
+          </span>
+          <span className="text-tiny text-[#64748B] font-mono ml-1">
+            vs ant.
+          </span>
+          {previous !== undefined && (
+            <span className="text-tiny text-[#64748B] font-mono ml-2">
+              Ant: {formatCurrency(previous)}
+            </span>
+          )}
+        </div>
+      )}
+      {meta !== undefined && (
+        <div className="mt-2">
+          <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-1">
+            <span>Meta mensual</span>
+            <span>{formatCurrency(meta.goal)}</span>
+          </div>
+          <div className="w-full h-1.5 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden">
+            <div
+              className="h-full bg-[#00FF87] shadow-neon-strong"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-tiny font-mono mt-1">
+            <span
+              className={progress >= 100 ? "text-[#00FF87]" : "text-[#64748B]"}
+            >
+              {formatCurrency(meta.reached)} / {formatCurrency(meta.goal)}
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Tarjeta HUD genérica (con esquina acentuada) ── */
+export function HudCard({
+  className,
+  title,
+  subtitle,
+  children,
+  accent = "green",
+}: {
+  className?: string;
+  title?: string;
+  subtitle?: string;
+  children: React.ReactNode;
+  accent?: "green" | "cyan" | "amber" | "red";
+}) {
+  const accentColors: Record<string, string> = {
+    green: "#00FF87",
+    cyan: "#00E5FF",
+    amber: "#FFB800",
+    red: "#FF2A5F",
+  };
+  const color = accentColors[accent];
+  return (
+    <div className={`hud-card ${className ?? ""}`} style={{ "--hud-accent": color }}>
+      {title && (
+        <div className="hud-card-header flex items-baseline gap-2 pb-2 border-b border-[#1E293B]">
+          <span className="tech-label text-tiny">{title}</span>
+          {subtitle && (
+            <span className="tech-data text-smaller text-[#64748B]">
+              {subtitle}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="hud-card-body p-3">{children}</div>
+    </div>
+  );
+}
+
+/* ── Barra de progreso HUD ── */
+export function HudProgress({
+  value, // 0-100
+  label,
+  className,
+  color = "#00FF87",
+}: {
+  value: number;
+  label?: string;
+  className?: string;
+  color?: string;
+}) {
+  return (
+    <div className={`hud-progress ${className ?? ""}`}>
+      {label && (
+        <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-1">
+          <span>{label}</span>
+          <span>{value.toFixed(0)}%</span>
+        </div>
+      )}
+      <div className="w-full h-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative">
+        <div
+          className="h-full"
+          style={{
+            background: `linear-gradient(90deg, ${color} 0%, ${color}88 100%)`,
+            width: `${Math.min(100, Math.max(0, value))}%`,
+            boxShadow: `0 0 14px ${color}80`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}

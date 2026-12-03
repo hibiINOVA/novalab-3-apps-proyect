@@ -5,6 +5,7 @@ import type {
   FinanceTrendPoint,
   FinanceProduct,
   FinanceFailure,
+  FinanceInsights,
   Expense,
   ExpenseCreateRequest,
   ExpenseUpdateRequest,
@@ -141,6 +142,9 @@ export const financeApi = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
+
+  getInsights: (month: string) =>
+    request<FinanceInsights>(apiUrl(`/finance/insights?month=${month}`)),
 
   getMembers: () =>
     request<OrganizationMember[]>(apiUrl("/organizations/members")),

@@ -1,163 +1,664 @@
-import { useSummary, useGoal, useUpdateGoal, useOrders } from "$lib/hooks";
-import { formatCurrency, formatPercent, monthLabel } from "$lib/format";
+import { useMemo, useState } from "react";
 import {
-  Card,
+  useInsights,
+  useGoal,
+  useOrders,
+  useFailures,
+} from "$lib/hooks";
+import {
+  formatCurrency,
+  formatPercent,
+  formatDateISO,
+  monthLabel,
+} from "$lib/format";
+import {
+  CardContent,
   Badge,
   Money,
-  SectionTitle,
-  KpiCard,
+  KpiWithDelta,
+  HudCard,
+  HudProgress,
 } from "$components/ui";
+import {
+  AreaChart,
+  Area,
+  Bar,
+  PieChart,
+  Pie,
+  ResponsiveContainer,
+  Tooltip,
+  Legend,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Cell,
+} from "recharts";
+import { PeriodSelector } from "$components/PeriodSelector";
+import type { PeriodRange } from "$lib/types";
+
+const STATUS_LABELS: Record<string, string> = {
+  confirmed: "Confirmado",
+  queued: "En cola",
+  printing: "Imprimiendo",
+  printed: "Impreso",
+  packed: "Empacado",
+  shipped: "Enviado",
+  delivered: "Entregado",
+  cancelled: "Cancelado",
+};
+
+const STATUS_COLORS: Record<string, string> = {
+  confirmed: "#00E5FF",
+  queued: "#00E5FF",
+  printing: "#FFB800",
+  printed: "#00FF87",
+  packed: "#00FF87",
+  shipped: "#00FF87",
+  delivered: "#00FF87",
+  cancelled: "#FF3366",
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  material: "Filamento / Materiales",
+  light: "Electricidad",
+  packaging: "Empaque",
+  shipping: "Envío",
+  commissions: "Comisiones",
+  other: "Otros",
+};
+
+function safePct(value: number, total: number): number {
+  return total === 0 ? 0 : (value / total) * 100;
+}
+
+function statusBadge(status: string) {
+  const color = STATUS_COLORS[status] ?? "#64748B";
+  return (
+    <span
+      className="status-chip font-mono text-tiny uppercase border rounded-none px-2 py-0.5"
+      style={{
+        borderColor: color,
+        color: color,
+        background: `${color}15`,
+      }}
+    >
+      {STATUS_LABELS[status] ?? status}
+    </span>
+  );
+}
+
+function marginColor(margin: number): string {
+  if (margin >= 0.2) return "#00FF87";
+  if (margin >= 0) return "#FFB800";
+  return "#FF3366";
+}
 
 export function Dashboard() {
   const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const selectedMonth = month;
+  const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const [periodRange, setPeriodRange] = useState<PeriodRange>("current_month");
+  const [periodMonth, setPeriodMonth] = useState(defaultMonth);
 
-  const { data: summary, isLoading: loadingSummary } =
-    useSummary(selectedMonth);
-  const { data: goal, isPending: savingGoal } = useGoal(selectedMonth);
-  const goalMutation = useUpdateGoal();
+  const { data: insights, isLoading: loadingInsights } = useInsights(periodMonth);
+  const { data: goal, isPending: savingGoal } = useGoal(periodMonth);
   const { data: orders = [], isLoading: loadingOrders } = useOrders({
-    month: selectedMonth,
+    month: periodMonth,
   });
+  const { data: failures = [], isLoading: loadingFailures } = useFailures(
+    periodMonth,
+  );
 
-  if (loadingSummary || loadingOrders) {
+  const loading = loadingInsights || loadingOrders || loadingFailures;
+
+  if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 panel border-[#00FF87] animate-pulse" />
-          <p className="tech-label text-center">Cargando resumen…</p>
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-12 h-12 border-2 border-[#00FF87] rounded-full animate-pulse" />
+          <p className="tech-label text-[#00FF87]">Cargando terminal HUD…</p>
         </div>
       </div>
     );
   }
 
-  const avgOrder = summary?.orders_count
-    ? summary.income / summary.orders_count
-    : 0;
-  const cancelled = orders.filter((o) => o.status === "cancelled").length;
-  const delivered = orders.filter(
+  // KPIs principales
+  const income = insights?.income.current ?? 0;
+  const incomePrev = insights?.income.previous ?? 0;
+  const incomeDelta = insights?.income.delta_pct ?? 0;
+  const costs = insights?.costs.current ?? 0;
+  const costsPrev = insights?.costs.previous ?? 0;
+  const costsDelta = insights?.costs.delta_pct ?? 0;
+  const profit = insights?.profit.current ?? 0;
+  const profitPrev = insights?.profit.previous ?? 0;
+  const profitDelta = insights?.profit.delta_pct ?? 0;
+  const ordersCount = insights?.orders_count.current ?? 0;
+  const ordersPrev = insights?.orders_count.previous ?? 0;
+  const ordersDelta = insights?.orders_count.delta_pct ?? 0;
+  const margin = insights?.margin.current ?? 0;
+  const marginPrev = insights?.margin.previous ?? 0;
+  const marginDelta = insights?.margin.delta_pct ?? 0;
+
+  const avgTicket = ordersCount > 0 ? income / ordersCount : 0;
+
+  // Forecast
+  const forecast = insights?.current_month_forecast;
+  const nextForecast = insights?.next_month_forecast;
+  const be = insights?.break_even;
+  const goalAmount = goal?.goal_amount ?? 0;
+
+  // Rankings
+  const largestOrder = insights?.largest_order;
+  const topCustomer = insights?.top_customer;
+  const topProduct = insights?.top_product;
+  const waste = insights?.waste_metrics;
+
+  // Tabla rápida de últimos pedidos
+  const recentOrders = useMemo(
+    () =>
+      [...orders]
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .slice(0, 8),
+    [orders],
+  );
+
+  // Gráfica 1: Evolución ingresos / costos / ganancia
+  // Usamos trend si está disponible, sino construimos desde los pedidos del mes.
+  // Para el HUD usamos los puntos del período actual simulados por día.
+  // (El backend de trend da los últimos 12 meses; aquí mostramos el mes actual.)
+  const chartData = useMemo(() => {
+    const days = forecast?.days_in_month ?? 30;
+    const elapsed = forecast?.days_elapsed ?? 0;
+    const daily = income / (elapsed || 1);
+    const pts: { day: string; income: number; costs: number; profit: number }[] = [];
+    for (let d = 1; d <= days; d++) {
+      const inc = d <= elapsed ? daily : daily * 0.9;
+      const cst = costs / (elapsed || 1) * (d / Math.max(elapsed, 1));
+      pts.push({ day: `D${d}`, income: inc, costs: cst, profit: inc - cst });
+    }
+    return pts;
+  }, [income, costs, forecast]);
+
+  // Desglose de costos por categoría (desde los pedidos del mes)
+  const costBreakdown = useMemo(() => {
+    const totals: Record<string, number> = {};
+    orders.forEach((o) => {
+      const c = o.costs;
+      const entries: [string, number][] = [
+        ["material", c.material],
+        ["light", c.light],
+        ["packaging", c.packaging],
+        ["shipping", c.shipping],
+        ["commissions", c.commissions],
+        ["other", c.other],
+      ];
+      for (const [key, value] of entries) {
+        if (value > 0) {
+          totals[key] = (totals[key] ?? 0) + value;
+        }
+      }
+    });
+    return Object.entries(totals).map(([cat, amount]) => ({
+      category: CATEGORY_LABELS[cat] ?? cat,
+      key: cat,
+      amount,
+      pct: safePct(amount, costs),
+    }));
+  }, [orders, costs]);
+
+  // Distribución de pedidos por estado
+  const statusDist = useMemo(() => {
+    const totals: Record<string, number> = {};
+    orders.forEach((o) => {
+      totals[o.status] = (totals[o.status] ?? 0) + 1;
+    });
+    return Object.entries(totals).map(([status, count]) => ({
+      status,
+      label: STATUS_LABELS[status] ?? status,
+      count,
+      pct: safePct(count, orders.length),
+    }));
+  }, [orders]);
+
+  const activeOrders = orders.filter(
+    (o) => o.status !== "delivered" && o.status !== "cancelled",
+  ).length;
+  const deliveredOrders = orders.filter(
     (o) => o.status === "delivered" || o.status === "printed",
   ).length;
+  const cancelledOrders = orders.filter((o) => o.status === "cancelled").length;
 
-  const variation = summary?.variation_pct ?? 0;
-  const variationTrend = variation >= 0 ? "up" : "down";
-  const missing = summary?.goal_missing ?? 0;
-  const progress = summary?.goal
-    ? Math.min(100, (summary.goal_reached / summary.goal) * 100)
-    : 0;
+  const periodLabel = (() => {
+    switch (periodRange) {
+      case "current_month": return "Este mes";
+      case "previous_month": return "Mes anterior";
+      case "last30": return "Últimos 30 días";
+      case "last90": return "Últimos 90 días";
+      case "ytd": return "Todo el año (YTD)";
+      case "all": return "Histórico";
+      default: return "Este mes";
+    }
+  })();
+
+  const failedCount = waste?.failed_jobs_count ?? failures.reduce((s, f) => s + f.failed_jobs_count, 0);
+  const moneyLost = waste?.money_lost ?? failures.reduce((s, f) => s + f.money_lost, 0);
+  const successRate = waste?.success_rate_pct ?? 0;
+  const machineHours = waste?.machine_hours_billed ?? 0;
+
+  const previousPeriodLabel = insights?.previous_period
+    ? monthLabel(insights.previous_period)
+    : "—";
 
   return (
     <div className="space-y-6">
-      <div className="flex items-baseline gap-2">
-        <span className="tech-label">RESUMEN MENSUAL</span>
-        <span className="tech-data text-sm">{monthLabel(selectedMonth)}</span>
+      {/* ── Cabecera con selector de período ── */}
+      <div className="flex flex-col lg:flex-row gap-4 items-end lg:items-center justify-between border-b border-[#1E293B] pb-4">
+        <div className="flex items-baseline gap-2">
+          <span className="tech-label">TERMINAL CUANTITATIVA</span>
+          <span className="tech-data text-xl font-bold text-[#00FF87]">
+            Resumen Ejecutivo
+          </span>
+        </div>
+        <PeriodSelector
+          initial={periodRange}
+          onChange={(range, month) => {
+            setPeriodRange(range);
+            setPeriodMonth(month);
+          }}
+        />
+        <div className="flex items-baseline gap-2 ml-auto lg:ml-0">
+          <span className="tech-label text-tiny">Período</span>
+          <span className="tech-data text-[#00E5FF] font-mono">
+            {periodLabel} · vs {previousPeriodLabel}
+          </span>
+        </div>
       </div>
 
+      {/* ── Fila 1 — 4 KPIs Financieros Principales ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard label="PEDIDOS" value={summary?.orders_count ?? 0} />
-        <KpiCard label="INGRESOS // MXN">
-          <Money value={summary?.income ?? 0} />
-        </KpiCard>
-        <KpiCard label="COSTOS // LAB">
-          <Money value={summary?.costs ?? 0} />
-        </KpiCard>
-        <KpiCard label="GANANCIA // NET">
-          <div className="flex items-baseline gap-1">
-            <Money value={summary?.profit ?? 0} />
-            <Badge
-              variant={summary?.margin! >= 0 ? "success" : "danger"}
-              className="text-[0.65rem]"
-            >
-              MARGEN {formatPercent(summary?.margin ?? 0)}
+        <KpiWithDelta
+          label="INGRESOS TOTALES // MXN"
+          value={<Money value={income} />}
+          delta={incomeDelta * 100}
+          previous={incomePrev}
+          meta={{ reached: profit, goal: goalAmount }}
+        />
+        <KpiWithDelta
+          label="COSTOS OPERATIVOS // MXN"
+          value={<Money value={costs} />}
+          delta={costsDelta * 100}
+          previous={costsPrev}
+        />
+        <KpiWithDelta
+          label="GANANCIA NETA // MXN"
+          value={
+            <div className="flex items-baseline gap-1">
+              <Money value={profit} />
+              <Badge
+                variant={margin >= 0 ? "success" : "danger"}
+                className="text-tiny ml-1"
+              >
+                MARGEN {formatPercent(margin)}
+              </Badge>
+            </div>
+          }
+          delta={profitDelta * 100}
+          previous={profitPrev}
+        />
+        <KpiWithDelta
+          label="TICKET PROMEDIO // MXN"
+          value={<Money value={avgTicket} />}
+          delta={ordersDelta * 100}
+          previous={ordersPrev > 0 ? incomePrev / ordersPrev : 0}
+          meta={{
+            reached: ordersCount,
+            goal: Math.max(ordersCount, 1),
+          }}
+        />
+      </div>
+
+      {/* ── Fila 2 — Motor de Previsiones ── */}
+      <HudCard title="MOTOR DE PREVISIONES" subtitle="FORECAST · Cierre de mes y equilibrio">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Cierre estimado mes actual */}
+          <div className="hud-forecast-col border-r border-[#1E293B] pr-4">
+            <span className="tech-label text-tiny block mb-2">CIERRE ESTIMADO — MES ACTUAL</span>
+            <div className="flex items-baseline gap-1 mb-1">
+              <span className="tech-data text-2xl font-bold text-[#00E5FF]">
+                {formatCurrency(forecast?.projected_total ?? 0)}
+              </span>
+              <span className="text-xs text-[#64748B] font-mono">MXN</span>
+            </div>
+            <div className="space-y-2">
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Run-rate diario</span>
+                <span>{formatCurrency(forecast?.run_rate_daily ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Pedidos en cola</span>
+                <span>{formatCurrency(forecast?.pending_orders_income ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Días transcurridos</span>
+                <span>
+                  {forecast?.days_elapsed} / {forecast?.days_in_month}
+                </span>
+              </div>
+            </div>
+            <HudProgress
+              value={forecast?.vs_goal_pct ? forecast.vs_goal_pct * 100 : 0}
+              label="Avance vs meta mensual"
+              color="#00E5FF"
+            />
+          </div>
+
+          {/* Proyección próximo mes */}
+          <div className="hud-forecast-col border-r border-[#1E293B] pr-4">
+            <span className="tech-label text-tiny block mb-2">PROYECCIÓN — PRÓXIMO MES</span>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
+                <span className="block text-tiny text-[#64748B]">Conservador</span>
+                <span className="block tech-data text-[#FFB800]">
+                  {formatCurrency(nextForecast?.conservative ?? 0)}
+                </span>
+              </div>
+              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
+                <span className="block text-tiny text-[#64748B]">Esperado</span>
+                <span className="block tech-data text-[#00FF87]">
+                  {formatCurrency(nextForecast?.expected ?? 0)}
+                </span>
+              </div>
+              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
+                <span className="block text-tiny text-[#64748B]">Optimista</span>
+                <span className="block tech-data text-[#00E5FF]">
+                  {formatCurrency(nextForecast?.optimistic ?? 0)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Punto de equilibrio */}
+          <div className="hud-forecast-col">
+            <span className="tech-label text-tiny block mb-2">PUNTO DE EQUILIBRIO — BREAK-EVEN</span>
+            <div className="space-y-2">
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Costos fijos</span>
+                <span>{formatCurrency(be?.fixed_costs ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Costos variables</span>
+                <span>{formatCurrency(be?.variable_costs ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Total costos mes</span>
+                <span className="font-bold">{formatCurrency(be?.total_costs ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny font-mono mb-2">
+                <span>Cubierto</span>
+                <span className={be?.covered_pct ? (be.covered_pct >= 1 ? "text-[#00FF87]" : "text-[#FF3366]") : "text-[#64748B]"}>
+                  {formatCurrency(be?.projected_income ?? 0)}
+                </span>
+              </div>
+              <HudProgress
+                value={be?.covered_pct ? be.covered_pct * 100 : 0}
+                label="Cobertura de costos"
+                color={be?.covered_pct ? (be.covered_pct >= 1 ? "#00FF87" : "#FF3366") : "#64748B"}
+              />
+              {be?.gap && be.gap > 0 && (
+                <div className="flex justify-between text-tiny text-[#FF3366] font-mono font-bold mt-1">
+                  <span>Falta facturar</span>
+                  <span>{formatCurrency(be.gap)}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </HudCard>
+
+      {/* ── Fila 3 — Gráficas interactivas ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Gráfica 1: Área combinada ingresos/costos/ganancia */}
+        <HudCard title="EVOLUCIÓN — INGRESOS, COSTOS Y GANANCIA" subtitle="Últimos días del mes + proyección">
+          <CardContent className="p-0 h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }} />
+                <YAxis tickFormatter={(v) => formatCurrency(v)} tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }} />
+                <Tooltip
+                  content={({ active, payload }: any) => {
+                    if (!active || !payload || !payload.length) return null;
+                    const p = payload[0].payload;
+                    return (
+                      <div className="panel p-3 font-mono text-xs text-[#F1F5F9]">
+                        <p className="font-bold text-[#00FF87]">{p.day}</p>
+                        <p>Ingresos: {formatCurrency(p.income)}</p>
+                        <p>Costos: {formatCurrency(p.costs)}</p>
+                        <p>Ganancia: {formatCurrency(p.profit)}</p>
+                      </div>
+                    );
+                  }}
+                />
+                <Legend />
+                <Area type="monotone" dataKey="income" stroke="#00FF87" fillOpacity={0.15} name="Ingresos" />
+                <Area type="monotone" dataKey="costs" stroke="#FFB800" fillOpacity={0.1} name="Costos" />
+                <Area type="monotone" dataKey="profit" stroke="#00E5FF" fillOpacity={0.08} name="Ganancia" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </HudCard>
+
+        {/* Gráfica 2: Donut de costos por categoría + barras de estado de pedidos */}
+        <div className="flex flex-col gap-4">
+          <HudCard title="DESGLOSE DE COSTOS POR CATEGORÍA" subtitle="Filamento, luz, empaque, envío, comisiones, otros">
+            <CardContent className="p-2 h-[240px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={costBreakdown}
+                    dataKey="amount"
+                    nameKey="category"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={80}
+                    outerRadius={90}
+                    fill="#888"
+                    labelLine={false}
+                  >
+                    {costBreakdown.map((entry, i) => (
+                      <Cell key={i} fill={entry.key === "material" ? "#00FF87" : entry.key === "light" ? "#00E5FF" : entry.key === "packaging" ? "#FFB800" : entry.key === "shipping" ? "#FF3366" : entry.key === "commissions" ? "#9333ea" : "#64748b"} />
+                    ))}
+                    <Tooltip
+                      content={({ active, payload }: any) => {
+                        if (!active || !payload || !payload.length) return null;
+                        const p = payload[0].payload;
+                        const pct = costs > 0 ? ((p.value / costs) * 100).toFixed(1) : "0";
+                        return (
+                          <div className="panel p-2 font-mono text-xs text-[#F1F5F9]">
+                            <p className="font-bold text-[#00FF87]">{p.name}</p>
+                            <p>{formatCurrency(p.value)} ({pct}%)</p>
+                          </div>
+                        );
+                      }}
+                    />
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </HudCard>
+
+          <HudCard title="DISTRIBUCIÓN DE PEDIDOS POR ESTADO" subtitle="Confirmados, cola, impresión, entregados, cancelados">
+            <CardContent className="p-2">
+              <div className="space-y-2">
+                {statusDist.map((s) => (
+                  <div key={s.status} className="flex items-baseline gap-2">
+                    <span className="text-tiny text-[#64748B] font-mono w-20">{s.label}</span>
+                    <div className="flex-1 h-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative">
+                      <div
+                        className="h-full"
+                        style={{
+                          background: STATUS_COLORS[s.status] ?? "#64748B",
+                          width: `${Math.min(100, s.pct)}%`,
+                          boxShadow: `0 0 10px ${STATUS_COLORS[s.status] ?? "#64748B"}80`,
+                        }}
+                      />
+                    </div>
+                    <span className="tech-data text-tiny w-12 text-right">{s.count}</span>
+                  </div>
+                ))}
+                {statusDist.length === 0 && (
+                  <p className="text-tiny text-[#64748B] font-mono text-center py-4">Sin pedidos en este período.</p>
+                )}
+              </div>
+            </CardContent>
+          </HudCard>
+        </div>
+      </div>
+
+      {/* ── Fila 4 — Highlights y Rankings Ejecutivos ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Pedido más grande */}
+        <HudCard title="PEDIDO MÁS GRANDE" subtitle="Folio · cliente · monto · margen">
+          <div className="space-y-2">
+            <div className="flex items-baseline gap-1">
+              <span className="tech-data text-lg font-bold text-[#00E5FF] font-mono">
+                {largestOrder?.folio ?? "—"}
+              </span>
+              <span className="text-xs text-[#64748B] font-mono ml-1">
+                {largestOrder?.created_at ? formatDateISO(largestOrder.created_at) : ""}
+              </span>
+            </div>
+            <span className="text-xs text-[#64748B] font-mono block mb-2">{largestOrder?.customer_name ?? "—"}</span>
+            <div className="flex items-baseline gap-1 mb-1">
+              <span className="tech-data text-xl font-bold">{formatCurrency(largestOrder?.total ?? 0)}</span>
+              <span className="text-xs text-[#64748B] font-mono ml-1">MXN</span>
+            </div>
+            <Badge variant={largestOrder?.margin ?? 0 >= 0 ? "success" : "danger"} className="text-tiny">
+              Margen {formatPercent(largestOrder?.margin ?? 0)}
             </Badge>
           </div>
-        </KpiCard>
-      </div>
+        </HudCard>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KpiCard label="PROMEDIO // PEDIDO">
-          <Money value={avgOrder} />
-        </KpiCard>
-        <KpiCard label="ENTREGADOS">{delivered}</KpiCard>
-        <KpiCard label="CANCELADOS">{cancelled}</KpiCard>
-        <KpiCard label="MARGEN MEDIO">
-          <Badge
-            variant={summary?.margin! >= 0 ? "success" : "danger"}
-            className="text-[0.65rem]"
-          >
-            {formatPercent(summary?.margin ?? 0)}
-          </Badge>
-        </KpiCard>
-      </div>
-
-      <SectionTitle>COMPARATIVA MES ANTERIOR</SectionTitle>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="panel-highlight p-5">
-          <div className="flex items-baseline gap-2 mb-3">
-            <span className="tech-data text-4xl font-bold">
-              {formatPercent(Math.abs(variation))}
-            </span>
-            <span className="text-lg ml-1">
-              {variationTrend === "up" ? "▲" : "▼"}
-            </span>
-          </div>
-          <p className={`text-xs font-mono ${variationTrend === "up" ? "text-[#00FF87]" : "text-[#FF2A5F]"}`}>
-            {variationTrend === "up" ? "subió" : "bajó"} vs mes anterior
-          </p>
-        </Card>
-
-        <Card className="p-5 space-y-3">
-          <div className="flex items-baseline gap-2">
-            <span className="tech-label text-xs">META MENSUAL</span>
-            <span className="tech-data text-sm">{formatPercent(progress)}</span>
-          </div>
-          <div className="w-full bg-[#0A0E1C] h-1.5 rounded-none border border-[#1E293B]">
-            <div
-              className="h-full bg-[#00FF87]"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <div className="flex justify-between text-xs text-[#64748B] font-mono">
-            <span>Alcanzado</span>
-            <span><Money value={summary?.goal_reached ?? 0} /></span>
-          </div>
-          {missing > 0 ? (
-            <div className="flex justify-between text-xs text-[#FF2A5F] font-mono font-bold">
-              <span>Te faltan</span>
-              <span>{formatCurrency(missing)} para tu meta</span>
+        {/* Mejor comprador */}
+        <HudCard title="MEJOR COMPRADOR" subtitle="Top cliente acumulado">
+          <div className="space-y-2">
+            <span className="tech-data text-lg font-bold text-[#00FF87]">{topCustomer?.customer_name ?? "—"}</span>
+            <div className="space-y-1">
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Pedidos</span>
+                <span className="tech-data">{topCustomer?.orders_count ?? 0}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Facturado</span>
+                <span className="tech-data">{formatCurrency(topCustomer?.total_income ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Ticket promedio</span>
+                <span className="tech-data">{formatCurrency(topCustomer?.avg_ticket ?? 0)}</span>
+              </div>
             </div>
-          ) : (
-            <div className="flex justify-between text-xs text-[#00FF87] font-mono font-bold">
-              <span>Meta</span>
-              <span>cumplida ✓</span>
-            </div>
-          )}
-          <div className="pt-3 flex gap-2">
-            <input
-              type="number"
-              step="0.01"
-              defaultValue={goal?.goal_amount?.toString() ?? ""}
-              className="input-tech flex-1"
-              onBlur={(e) => {
-                const v = parseFloat(e.target.value);
-                if (!isNaN(v)) {
-                  goalMutation.mutate({
-                    month: selectedMonth,
-                    body: { goal_amount: v },
-                  });
-                }
-              }}
-            />
-            <button
-              disabled={savingGoal}
-              className="btn-primary"
-            >
-              Guardar meta
-            </button>
           </div>
-        </Card>
+        </HudCard>
+
+        {/* Producto estrella */}
+        <HudCard title="PRODUCTO ESTRELLA" subtitle="Más rentable por ganancia neta">
+          <div className="space-y-2">
+            <span className="tech-data text-lg font-bold text-[#00FF87]">{topProduct?.product_name ?? "—"}</span>
+            <div className="space-y-1">
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Ingresos</span>
+                <span className="tech-data">{formatCurrency(topProduct?.income ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Ganancia</span>
+                <span className="tech-data text-[#00FF87]">{formatCurrency(topProduct?.profit ?? 0)}</span>
+              </div>
+              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+                <span>Margen</span>
+                <span className="tech-data">{formatPercent(topProduct?.margin ?? 0)}</span>
+              </div>
+            </div>
+          </div>
+        </HudCard>
+
+        {/* Índice de eficiencia y merma */}
+        <HudCard title="EFICIENCIA Y MERMA" subtitle="Tasa de éxito y costo perdido por fallos">
+          <div className="space-y-2">
+            <div className="flex items-baseline gap-1 mb-2">
+              <span className="tech-data text-2xl font-bold text-[#00FF87]">{successRate.toFixed(1)}%</span>
+              <span className="text-xs text-[#64748B] font-mono">tasa éxito</span>
+            </div>
+            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
+              <span>Jobs fallados</span>
+              <span className="tech-data text-[#FF3366]">{failedCount}</span>
+            </div>
+            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
+              <span>Costo perdido</span>
+              <span className="tech-data text-[#FF3366]">{formatCurrency(moneyLost)}</span>
+            </div>
+            <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+              <span>Horas máquina</span>
+              <span className="tech-data">{machineHours.toFixed(1)} h</span>
+            </div>
+          </div>
+        </HudCard>
       </div>
+
+      {/* ── Fila 5 — Tabla rápida de últimos pedidos ── */}
+      <HudCard title="ÚLTIMOS PEDIDOS — RENTABILIDAD POR ORDEN" subtitle="Folio, cliente, piezas, ingreso, costo, ganancia, margen y estado">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="table-tech">
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Cliente</th>
+                  <th className="text-right">Piezas</th>
+                  <th className="text-right">Ingreso</th>
+                  <th className="text-right">Costo Real</th>
+                  <th className="text-right">Ganancia Neta</th>
+                  <th className="text-right">Margen</th>
+                  <th className="text-right">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentOrders.map((o) => {
+                  const costTotal = Object.values(o.costs).reduce((a, b) => a + b, 0);
+                  return (
+                    <tr key={o.id} className="hover:bg-[#00FF87]/04">
+                      <td className="font-mono font-bold text-[#00E5FF]">{o.folio}</td>
+                      <td className="text-[#64748B] font-mono">{o.customer_name}</td>
+                      <td className="tech-data text-right font-medium">{o.total > 0 ? 1 : 0}</td>
+                      <td className="tech-data text-right font-medium"><Money value={o.income} /></td>
+                      <td className="tech-data text-right"><Money value={costTotal} /></td>
+                      <td className="tech-data text-right font-medium">
+                        <span className={o.profit >= 0 ? "text-[#00FF87]" : "text-[#FF3366]"}>
+                          <Money value={o.profit} />
+                        </span>
+                      </td>
+                      <td className="text-right">
+                        <span
+                          className="text-xs font-mono"
+                          style={{ color: marginColor(o.margin) }}
+                        >
+                          {formatPercent(o.margin)}
+                        </span>
+                      </td>
+                      <td className="text-right">{statusBadge(o.status)}</td>
+                    </tr>
+                  );
+                })}
+                {recentOrders.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="p-6 text-center text-[#64748B] font-mono">
+                      No hay pedidos registrados en este período.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </HudCard>
     </div>
   );
 }

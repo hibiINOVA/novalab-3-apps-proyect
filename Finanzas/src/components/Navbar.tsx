@@ -1,4 +1,4 @@
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "$lib/auth";
 import { TermsModal } from "$components/TermsModal";
@@ -10,26 +10,8 @@ interface NavbarProps {
 
 export function Navbar({ user, onLogout }: NavbarProps) {
   const navigate = useNavigate();
-  const location = useLocation();
   const { isOwner: isOwnerRole } = useAuth();
   const [termsOpen, setTermsOpen] = useState(false);
-
-  const items = [
-    { to: "/", label: "RESUMEN" },
-    { to: "/orders", label: "PEDIDOS" },
-    { to: "/trend", label: "TENDENCIA" },
-    { to: "/products", label: "PRODUCTOS" },
-    { to: "/failures", label: "FALLAS" },
-    { to: "/expenses", label: "GASTOS" },
-    { to: "/categories", label: "CATEGORÍAS" },
-    { to: "/user-stats", label: "USUARIO STATS" },
-    { to: "/users", label: "USUARIOS" },
-    { to: "/settings", label: "AJUSTES" },
-  ];
-
-  const isActive = (to: string) =>
-    location.pathname === to ||
-    (to !== "/" && location.pathname.startsWith(to + "/"));
 
   return (
     <header className="flex items-center justify-between h-16" style={{
@@ -65,29 +47,10 @@ export function Navbar({ user, onLogout }: NavbarProps) {
             letterSpacing: "0.2em",
           }}
         >
-          // FINANZAS
+          // FINANZAS — TERMINAL HUD
         </span>
       </div>
-      <nav className="hidden md:flex items-center gap-2" style={{ fontFamily: "var(--font-mono)" }}>
-        {items.map((item) => {
-          const active = isActive(item.to);
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="nav-item"
-              style={{
-                color: active ? "var(--neon-green)" : "var(--text-muted)",
-                borderLeft: active ? "3px solid var(--neon-green)" : "transparent",
-                background: active
-                  ? "rgba(0, 255, 135, 0.08)"
-                  : "transparent",
-              }}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+      <div className="flex items-center gap-2">
         <a
           onClick={() => setTermsOpen(true)}
           style={{
@@ -119,7 +82,7 @@ export function Navbar({ user, onLogout }: NavbarProps) {
         >
           TÉRMINOS
         </a>
-      </nav>
+      </div>
       <div className="flex items-center gap-3" style={{ paddingRight: "20px" }}>
         <span
           className="f-tech"

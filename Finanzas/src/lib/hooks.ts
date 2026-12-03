@@ -3,6 +3,7 @@ import { financeApi } from "$lib/api";
 import type {
   FinanceSummary,
   FinanceOrder,
+  FinanceInsights,
   ExpenseCreateRequest,
   ExpenseUpdateRequest,
   MonthlyGoalUpdate,
@@ -100,6 +101,14 @@ export function useGoal(month: string) {
   });
 }
 
+export function useInsights(month: string) {
+  return useQuery({
+    queryKey: ["finance", "insights", month],
+    queryFn: () => financeApi.getInsights(month),
+    enabled: !!month,
+  });
+}
+
 export function useUpdateGoal() {
   const qc = useQueryClient();
   return useMutation({
@@ -129,6 +138,7 @@ export function useUserStats() {
 export type {
   FinanceSummary,
   FinanceOrder,
+  FinanceInsights,
   OrganizationMember,
   UserStatsResponse,
 };

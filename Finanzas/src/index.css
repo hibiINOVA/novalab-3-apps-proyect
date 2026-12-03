@@ -863,6 +863,9 @@ select { appearance: none; cursor: pointer; }
 .text-xs { font-size: 0.75rem; }
 .text-sm { font-size: 0.875rem; }
 .text-base { font-size: 1rem; }
+.text-tiny { font-size: 0.6rem; }
+.text-smaller { font-size: 0.65rem; }
+.text-small { font-size: 0.7rem; }
 .font-medium { font-weight: 500; }
 .font-bold { font-weight: 700; }
 .uppercase { text-transform: uppercase; }
@@ -906,3 +909,152 @@ select { appearance: none; cursor: pointer; }
 
 /* ── Colspan (utilidad de tabla) ── */
 .col-span { }
+
+/* ── Terminal HUD: componentes del dashboard ejecutivo ── */
+
+.period-selector .panel-header {
+  background: rgba(0, 255, 135, 0.05);
+  border-top: 1px solid var(--border-glow);
+  box-shadow: 0 0 14px rgba(0, 255, 135, 0.08);
+}
+
+.period-btn {
+  border: 1px solid #1E293B;
+  background: #0A0E1C;
+  color: #64748B;
+}
+
+.period-btn:hover {
+  border-color: rgba(0, 229, 255, 0.5);
+  color: #00E5FF;
+}
+
+.hud-kpi {
+  background: var(--bg-panel);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+.hud-kpi::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; width: 4px; height: 4px;
+  border-top: 1px solid var(--neon-green);
+  border-left: 1px solid var(--neon-green);
+}
+.hud-kpi::after {
+  content: "";
+  position: absolute;
+  bottom: 0; right: 0; width: 4px; height: 4px;
+  border-bottom: 1px solid var(--neon-cyan);
+  border-right: 1px solid var(--neon-cyan);
+}
+.hud-kpi:hover {
+  border-color: rgba(0, 255, 135, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(0, 255, 135, 0.06);
+}
+.hud-kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.hud-kpi-value {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.hud-kpi-delta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ── Tarjeta HUD ── */
+.hud-card {
+  background: var(--bg-panel);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  transition: var(--transition);
+}
+.hud-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; width: 6px; height: 6px;
+  border-top: 1px solid var(--hud-accent, #00FF87);
+  border-left: 1px solid var(--hud-accent, #00FF87);
+}
+.hud-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0; right: 0; width: 6px; height: 6px;
+  border-bottom: 1px solid var(--hud-accent, #00E5FF);
+  border-right: 1px solid var(--hud-accent, #00E5FF);
+}
+.hud-card:hover {
+  border-color: rgba(0, 255, 135, 0.35);
+  transform: translateY(-2px);
+}
+.hud-card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+}
+.hud-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Columnas de forecast ── */
+.hud-forecast-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── Barra de progreso HUD ── */
+.hud-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── Chip de estado ── */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+}
+
+/* ── Utilidades adicionales de espaciado ── */
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+.w-12 { width: 3rem; }
+.w-20 { width: 5rem; }

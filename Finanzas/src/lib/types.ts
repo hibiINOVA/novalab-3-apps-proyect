@@ -152,6 +152,100 @@ export interface CategoryBreakdown {
   orders_count: number;
 }
 
+/* ── Inteligencia financiera / previsiones (espejo de backend schemas) ── */
+
+export interface PeriodComparison {
+  current: number;
+  previous: number;
+  delta_pct: number;
+}
+
+export interface CurrentMonthForecast {
+  days_elapsed: number;
+  days_in_month: number;
+  run_rate_daily: number;
+  projected_income: number;
+  pending_orders_income: number;
+  projected_total: number;
+  vs_goal_pct: number;
+}
+
+export interface NextMonthForecast {
+  conservative: number;
+  expected: number;
+  optimistic: number;
+}
+
+export interface BreakEven {
+  fixed_costs: number;
+  variable_costs: number;
+  total_costs: number;
+  projected_income: number;
+  gap: number;
+  covered_pct: number;
+}
+
+export interface LargestOrder {
+  id: number;
+  folio: string;
+  customer_name: string;
+  total: number;
+  profit: number;
+  margin: number;
+  created_at: string;
+}
+
+export interface TopCustomer {
+  customer_id: number;
+  customer_name: string;
+  orders_count: number;
+  total_income: number;
+  avg_ticket: number;
+}
+
+export interface TopProduct {
+  product_id: number;
+  product_name: string;
+  orders_count: number;
+  income: number;
+  costs: number;
+  profit: number;
+  margin: number;
+}
+
+export interface WasteMetrics {
+  failed_jobs_count: number;
+  success_rate_pct: number;
+  money_lost: number;
+  machine_hours_billed: number;
+}
+
+export interface FinanceInsights {
+  period: string;
+  previous_period: string;
+  income: PeriodComparison;
+  costs: PeriodComparison;
+  profit: PeriodComparison;
+  orders_count: PeriodComparison;
+  margin: PeriodComparison;
+  current_month_forecast: CurrentMonthForecast;
+  next_month_forecast: NextMonthForecast;
+  break_even: BreakEven;
+  largest_order: LargestOrder | null;
+  top_customer: TopCustomer | null;
+  top_product: TopProduct | null;
+  waste_metrics: WasteMetrics;
+}
+
+/* Período seleccionable del dashboard */
+export type PeriodRange =
+  | "current_month"
+  | "previous_month"
+  | "last30"
+  | "last90"
+  | "ytd"
+  | "all";
+
 export interface User {
   id: number;
   name: string;
