@@ -70,6 +70,8 @@ jobs:
         run: |
           mkdir -p _site/seguimiento _site/finanzas _site/produccion
           cp -r "Seguimiento del cliente/build/"* _site/seguimiento/
+          # index.html es el entry SPA; 404.html es el fallback para F5 en rutas /seguimiento/p/<token>
+          cp _site/seguimiento/index.html _site/seguimiento/404.html
           cp -r "Finanzas/dist/"* _site/finanzas/
           cp -r "Producción/build/web/"* _site/produccion/
           touch _site/.nojekyll
