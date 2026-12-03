@@ -62,7 +62,8 @@ jobs:
           flutter pub get
           flutter build web --release \
             --base-href "/novalab-3-apps-proyect/produccion/" \
-            --dart-define=API_BASE_URL=${{ env.API_PRIVATE_URL }}
+            --dart-define=API_BASE_URL=${{ env.API_PRIVATE_URL }} \
+            --dart-define=USE_MOCKS=false
 
       # 4. Unificar los 3 builds en _site
       - name: Assemble GitHub Pages artifact

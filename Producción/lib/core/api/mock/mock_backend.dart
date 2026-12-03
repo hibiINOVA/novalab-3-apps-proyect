@@ -946,10 +946,12 @@ class MockBackend {
     if (owner is MockResponse) return owner;
     final org = owner as Map<String, Object?>;
     final members = <Map<String, Object?>>[];
+    final seenIds = <int>{};
     for (final user in _userOrgMap.values) {
       if (user['organization_id'] != org['id']) continue;
       final status = (user['membership_status'] as String?) ?? 'none';
       if (status != 'active') continue;
+      seenIds.add(user['id'] as int);
       members.add(<String, Object?>{
         'id': user['id'],
         'user_id': user['id'],
@@ -957,6 +959,25 @@ class MockBackend {
         'user_email': user['email'],
         'role': user['role'],
         'status': status,
+        'organization_code': org['code'],
+        'organization_name': org['name'],
+        'created_at': org['created_at'],
+      });
+    }
+    // Asegura que el creador/dueño de la organización aparezca como miembro
+    // activo incluso si el filtrado por _userOrgMap falla por estado residual.
+    final currentUser = _userOrgMap[_currentUserId];
+    if (currentUser != null &&
+        currentUser['organization_id'] == org['id'] &&
+        (currentUser['membership_status'] as String?) == 'active' &&
+        !seenIds.contains(currentUser['id'] as int)) {
+      members.add(<String, Object?>{
+        'id': currentUser['id'],
+        'user_id': currentUser['id'],
+        'user_name': currentUser['name'],
+        'user_email': currentUser['email'],
+        'role': currentUser['role'],
+        'status': 'active',
         'organization_code': org['code'],
         'organization_name': org['name'],
         'created_at': org['created_at'],
