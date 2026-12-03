@@ -7,6 +7,7 @@ import {
   CardTitle,
   CardContent,
   KpiCard,
+  Badge,
 } from "$components/ui";
 
 export function Failures() {
@@ -15,11 +16,15 @@ export function Failures() {
   const [month, setMonth] = useState(defaultMonth);
   const { data: failures = [], isLoading } = useFailures(month);
 
-  // Memoizada antes del retorno condicional de carga para respetar las
-  // Reglas de Hooks (mismo número de hooks en cada render).
+  // Ordenar del mes más reciente al más antiguo
+  const sorted = useMemo(
+    () => [...failures].sort((a, b) => b.month.localeCompare(a.month)),
+    [failures],
+  );
+
   const totals = useMemo(
     () =>
-      failures.reduce(
+      sorted.reduce(
         (a, f) => ({
           jobs: a.jobs + f.failed_jobs_count,
           grams: a.grams + f.grams_lost,
@@ -27,8 +32,10 @@ export function Failures() {
         }),
         { jobs: 0, grams: 0, money: 0 },
       ),
-    [failures],
+    [sorted],
   );
+
+  const hasFailures = totals.jobs > 0;
 
   if (isLoading)
     return (
@@ -42,12 +49,26 @@ export function Failures() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row gap-3 items-end sm:items-center justify-between">
-        <div className="flex items-baseline gap-2">
-          <span className="tech-label">COSTO DE FALLAS</span>
-          <span className="tech-data text-sm">{monthLabel(month)}</span>
+      {/* ── Encabezado a ancho completo ── */}
+      <div
+        className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between w-full border-b border-[#1E293B] pb-4"
+      >
+        <div className="flex flex-col gap-1">
+          <span className="tech-label text-xs tracking-wider uppercase">
+            FALLAS Y MERMA
+          </span>
+          <span
+            className="font-bold font-mono leading-none"
+            style={{ fontSize: "1.75rem", color: "#F8FAFC" }}
+          >
+            Fallas y Merma
+          </span>
+          <span className="text-xs text-[#64748B] font-mono mt-0.5">
+            Métricas de fallas de impresión y material perdido del período
+            seleccionado.
+          </span>
         </div>
-        <div className="relative">
+        <div className="relative flex items-end">
           <label className="tech-label block mb-1">Mes</label>
           <input
             type="month"
@@ -58,16 +79,32 @@ export function Failures() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KpiCard label="Jobs fallados">{totals.jobs}</KpiCard>
-        <KpiCard label="Gramos perdidos">
+      {/* ── KPIs en grid de 3 columnas ── */}
+      <div className="grid grid-cols-3 gap-4">
+        <KpiCard
+          label="Jobs fallados"
+          variant={hasFailures ? "danger" : "default"}
+          className={`border ${hasFailures ? "border-[#FF3366]" : ""}`}
+        >
+          {totals.jobs}
+        </KpiCard>
+        <KpiCard
+          label="Gramos perdidos"
+          variant={hasFailures ? "warning" : "default"}
+          className={`border ${hasFailures ? "border-[#FFB800]" : ""}`}
+        >
           {totals.grams.toLocaleString("es-MX")} g
         </KpiCard>
-        <KpiCard label="Dinero perdido // MXN">
+        <KpiCard
+          label="Dinero perdido // MXN"
+          variant={hasFailures ? "danger" : "default"}
+          className={`border ${hasFailures ? "border-[#FF3366]" : ""}`}
+        >
           {formatCurrency(totals.money)}
         </KpiCard>
       </div>
 
+      {/* ── Tabla Detalle por mes ── */}
       <Card className="panel-highlight p-0">
         <CardHeader>
           <CardTitle className="flex items-baseline gap-2">
@@ -86,19 +123,37 @@ export function Failures() {
                 </tr>
               </thead>
               <tbody>
-                {failures.map((f) => (
+                {sorted.map((f) => (
                   <tr key={f.month}>
                     <td className="font-medium">{monthLabel(f.month)}</td>
-                    <td className="tech-data text-right font-medium">{f.failed_jobs_count}</td>
+                    <td className="tech-data text-right font-medium">
+                      {f.failed_jobs_count}
+                    </td>
                     <td className="tech-data text-right">
                       {f.grams_lost.toLocaleString("es-MX")} g
                     </td>
                     <td className="tech-data text-right font-medium">
-                      {formatCurrency(f.money_lost)}
+                      <Badge variant="danger" className="text-[0.7rem] px-2 py-0.5">
+                        {formatCurrency(f.money_lost)}
+                      </Badge>
                     </td>
                   </tr>
                 ))}
-                {failures.length === 0 && (
+                {sorted.length > 0 && (
+                  <tr className="font-bold border-t border-[#1E293B]">
+                    <td className="text-[#64748B] font-mono">Total</td>
+                    <td className="tech-data text-right font-medium">
+                      {totals.jobs}
+                    </td>
+                    <td className="tech-data text-right">
+                      {totals.grams.toLocaleString("es-MX")} g
+                    </td>
+                    <td className="tech-data text-right font-medium">
+                      {formatCurrency(totals.money)}
+                    </td>
+                  </tr>
+                )}
+                {sorted.length === 0 && (
                   <tr>
                     <td colSpan={4} className="p-6 text-center text-[#64748B] font-mono">
                       No hay fallas registradas en este mes.
