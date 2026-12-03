@@ -82,7 +82,7 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
                 {p.label}
               </button>
             );
-          })}}
+          })}
         </div>
         <div className="mt-3 flex items-end gap-2">
           <span className="tech-label text-smaller">Mes base</span>
