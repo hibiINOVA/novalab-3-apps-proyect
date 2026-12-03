@@ -470,6 +470,10 @@ class FinanceCategory(str, Enum):
     envio = "envio"
     comisiones = "comisiones"
     mantenimiento = "mantenimiento"
+    electricidad = "electricidad"
+    filamento = "filamento"
+    refacciones = "refacciones"
+    software = "software"
     otro = "otro"
 
 
