@@ -224,14 +224,6 @@ export function Dashboard() {
     }));
   }, [orders]);
 
-  const activeOrders = orders.filter(
-    (o) => o.status !== "delivered" && o.status !== "cancelled",
-  ).length;
-  const deliveredOrders = orders.filter(
-    (o) => o.status === "delivered" || o.status === "printed",
-  ).length;
-  const cancelledOrders = orders.filter((o) => o.status === "cancelled").length;
-
   const periodLabel = (() => {
     switch (periodRange) {
       case "current_month": return "Este mes";
