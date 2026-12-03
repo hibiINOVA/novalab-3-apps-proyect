@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router-dom";
 import type { User, LoginResponse } from "$lib/types";
+import { queryClient } from "$lib/queryClient";
 
 const TOKEN_KEY = "nv_token";
 const USER_KEY = "nv_user";
@@ -64,11 +65,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = useCallback((res: LoginResponse) => {
+    // Limpia cualquier caché de react-query de la sesión anterior para evitar
+    // mostrar datos de otra organización al cambiar de cuenta sin recargar.
+    queryClient.clear();
     setSession(res.access_token, res.user);
     setUser(res.user);
   }, []);
 
   const register = useCallback((res: LoginResponse) => {
+    queryClient.clear();
     setSession(res.access_token, res.user);
     setUser(res.user);
   }, []);
@@ -76,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     clearSession();
     setUser(null);
+    queryClient.clear();
   }, []);
 
   const value = {
