@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.config import settings
 from app.db import Base, get_session_factory, get_engine, init_db
@@ -26,8 +26,23 @@ from app.routers import (
 )
 from app.seed import seed_demo
 from app.seed_nova202 import seed_nova202
+from app.seed_all_orgs import PEDIDOS_MINIMOS_PARA_SKIP, seed_all_orgs
 
 log = logging.getLogger("novalab")
+
+
+def _hay_org_con_pocos_pedidos(session) -> bool:
+    """Devuelve True si alguna organización tiene menos de 20 pedidos."""
+    from app.models import Order, Organization
+    for org in session.scalars(select(Organization)).all():
+        n = session.scalar(
+            select(func.count(Order.id)).where(
+                Order.organization_id == org.id
+            )
+        ) or 0
+        if n < PEDIDOS_MINIMOS_PARA_SKIP:
+            return True
+    return False
 
 
 @asynccontextmanager
@@ -44,6 +59,12 @@ async def lifespan(app: FastAPI):
             # ("NOVALAB Studio Bajío") con datos históricos de los últimos 6
             # meses para Finanzas (pedidos, print_jobs, gastos).
             seed_nova202(session)
+            # Poblado idempotente de datos históricos de 6 meses (jul-dic
+            # 2026) para TODAS las organizaciones que tengan menos de 20
+            # pedidos (ORG-NOVA-101, ORG-NOVA-202 y cualquier otra activa).
+            # Solo se ejecuta si alguna organización tiene menos de 20 pedidos.
+            if _hay_org_con_pocos_pedidos(session):
+                seed_all_orgs(session)
         finally:
             session.close()
     # BE-02: poller de impresoras OctoPrint (se omite en tests vía flag).
