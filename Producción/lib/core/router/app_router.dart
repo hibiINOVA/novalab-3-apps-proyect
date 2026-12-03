@@ -28,6 +28,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final authState = ref.read(authControllerProvider);
+      // Mientras se restaura y valida la sesión persistida (F5), no redirigir:
+      // conservar la ruta actual hasta que GET /api/auth/me confirme la
+      // organización activa y evitar enviar al usuario a /organization/create
+      // con datos de sesión obsoletos.
+      if (authState.isInitializing) return null;
+
       final loggedIn = authState.status == AuthStatus.authenticated;
       final location = state.matchedLocation;
       final atAuthScreen = location == '/login' || location == '/register';
@@ -38,8 +44,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final user = authState.user;
       final role = user?.role;
-      final status =
-          user?.membershipStatus ??
+      final status = user?.membershipStatus ??
           (user?.organizationId != null
               ? MembershipStatus.active
               : MembershipStatus.none);

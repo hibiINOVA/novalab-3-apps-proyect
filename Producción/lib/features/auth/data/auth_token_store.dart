@@ -76,11 +76,14 @@ class SharedPreferencesAuthTokenStore implements AuthTokenStore {
       await _prefs.setBool(_termsKey, accepted);
 
   String _encodeUser(User user) => jsonEncode(<String, Object?>{
-    'id': user.id,
-    'name': user.name,
-    'email': user.email,
-    'role': user.role == Role.owner ? 'owner' : 'operator',
-  });
+        'id': user.id,
+        'name': user.name,
+        'email': user.email,
+        'role': user.role == Role.owner ? 'owner' : 'operator',
+        'organization_id': user.organizationId,
+        'organization_code': user.organizationCode,
+        'membership_status': user.membershipStatus?.name,
+      });
 
   User? _decodeUser(String? raw) {
     if (raw == null) return null;
@@ -91,8 +94,20 @@ class SharedPreferencesAuthTokenStore implements AuthTokenStore {
           ..id = map['id'] as int
           ..name = map['name'] as String
           ..email = map['email'] as String
-          ..role = map['role'] == 'owner' ? Role.owner : Role.operator_,
+          ..role = map['role'] == 'owner' ? Role.owner : Role.operator_
+          ..organizationId = map['organization_id'] as int?
+          ..organizationCode = map['organization_code'] as String?
+          ..membershipStatus = _decodeMembership(map['membership_status']),
       );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  MembershipStatus? _decodeMembership(Object? value) {
+    if (value == null) return null;
+    try {
+      return MembershipStatus.valueOf(value.toString());
     } catch (_) {
       return null;
     }

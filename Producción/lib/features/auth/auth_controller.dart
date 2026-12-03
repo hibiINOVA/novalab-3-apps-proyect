@@ -15,16 +15,33 @@ import 'auth_state.dart';
 /// llamada, se guarda el resultado y se persiste la sesión en el dispositivo.
 class AuthController extends Notifier<AuthState> {
   @override
-  AuthState build() => ref.watch(initialAuthStateProvider);
+  AuthState build() {
+    final initial = ref.watch(initialAuthStateProvider);
+    // Al restaurar una sesión persistida (F5), validar la organización activa
+    // contra el backend ANTES de que el router evalúe sus redirecciones, para
+    // no enviar al usuario a /organization/create con datos de sesión obsoletos.
+    if (initial.accessToken != null && initial.isInitializing) {
+      _initSession();
+    }
+    return initial;
+  }
+
+  /// Valida la sesión restaurada contra `GET /api/organizations/current`
+  /// (equivalente a `GET /api/auth/me` para el estado de membresía) y publica
+  /// la organización vigente en [state] antes de desbloquear las redirecciones.
+  Future<void> _initSession() async {
+    try {
+      await refreshSessionUser();
+    } finally {
+      state = state.copyWith(isInitializing: false);
+    }
+  }
 
   Future<bool> signIn({required String email, required String password}) async {
     state = state.copyWith(status: AuthStatus.authenticating, clearError: true);
 
     try {
-      final response = await ref
-          .read(novalabApiProvider)
-          .getAuthApi()
-          .login(
+      final response = await ref.read(novalabApiProvider).getAuthApi().login(
             loginRequest: LoginRequest(
               (b) => b
                 ..email = email
@@ -66,10 +83,7 @@ class AuthController extends Notifier<AuthState> {
     state = state.copyWith(status: AuthStatus.authenticating, clearError: true);
 
     try {
-      final response = await ref
-          .read(novalabApiProvider)
-          .getAuthApi()
-          .register(
+      final response = await ref.read(novalabApiProvider).getAuthApi().register(
             registerRequest: RegisterRequest(
               (b) => b
                 ..name = name

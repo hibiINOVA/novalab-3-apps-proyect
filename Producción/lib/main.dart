@@ -19,7 +19,12 @@ Future<void> main() async {
       overrides: [
         authTokenStoreProvider.overrideWithValue(tokenStore),
         initialAuthStateProvider.overrideWithValue(
-          restoredSession ?? const AuthState(),
+          (restoredSession ?? const AuthState()).copyWith(
+            // Si hay una sesión guardada, marcarla como inicializando hasta
+            // validar la organización activa contra el backend; así el router
+            // no redirige prematuramente al recargar (F5).
+            isInitializing: restoredSession?.accessToken != null,
+          ),
         ),
       ],
       child: const NovalabApp(),
