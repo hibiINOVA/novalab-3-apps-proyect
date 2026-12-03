@@ -146,7 +146,7 @@ class _CreateOrganizationScreenState
             constraints: const BoxConstraints(maxWidth: 480),
             child: Container(
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
+                color: DesignTokens.bgSurface,
                 borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
                 border: Border.all(
                   color: DesignTokens.borderDim.withValues(alpha: 0.6),
