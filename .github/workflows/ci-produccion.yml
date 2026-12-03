@@ -19,6 +19,9 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,9 +36,17 @@ jobs:
         working-directory: Producción
         run: flutter pub get
 
-      - name: Dart format check
+      - name: Dart format (auto-aplica y hace commit si hay cambios)
         working-directory: Producción
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: |
+          dart format lib test
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "ci(produccion): auto-formatear codigo dart en CI [skip ci]"
+            git push
+          fi
 
       - name: Flutter analyze
         working-directory: Producción
