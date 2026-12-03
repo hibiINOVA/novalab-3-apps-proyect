@@ -18,14 +18,7 @@ final productsCatalogProvider = FutureProvider<List<Product>>((ref) async {
 });
 
 /// Query de búsqueda de clientes en la pestaña Clientes.
-class _CustomerSearchQuery extends StateNotifier<String> {
-  _CustomerSearchQuery() : super('');
-}
-
-final customerSearchQueryProvider =
-    StateNotifierProvider<_CustomerSearchQuery, String>((ref) {
-      return _CustomerSearchQuery();
-    });
+final customerSearchQueryProvider = StateProvider<String>((ref) => '');
 
 /// Catálogo de clientes existentes.
 final customersListProvider = FutureProvider<List<Customer>>((ref) async {
