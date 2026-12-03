@@ -24,8 +24,8 @@ class _CustomerSearchQuery extends StateNotifier<String> {
 
 final customerSearchQueryProvider =
     StateNotifierProvider<_CustomerSearchQuery, String>((ref) {
-  return _CustomerSearchQuery();
-});
+      return _CustomerSearchQuery();
+    });
 
 /// Catálogo de clientes existentes.
 final customersListProvider = FutureProvider<List<Customer>>((ref) async {
@@ -55,17 +55,15 @@ final customerByIdProvider = FutureProvider.family<Customer?, int>((
 
 /// Pedidos de un cliente concreto (filtrado por `customer_id` dentro de la
 /// organización activa del JWT).
-final ordersByCustomerProvider =
-    FutureProvider.family<List<OrderSummary>, int>((
-      ref,
-      customerId,
-    ) async {
-      final response = await ref
-          .read(novalabApiProvider)
-          .getOrdersApi()
-          .listOrders(customerId: customerId);
-      return response.data?.toList() ?? <OrderSummary>[];
-    });
+final ordersByCustomerProvider = FutureProvider.family<List<OrderSummary>, int>(
+  (ref, customerId) async {
+    final response = await ref
+        .read(novalabApiProvider)
+        .getOrdersApi()
+        .listOrders(customerId: customerId);
+    return response.data?.toList() ?? <OrderSummary>[];
+  },
+);
 
 /// Registro de un nuevo cliente (CRUD de clientes).
 final customerCreateProvider =
