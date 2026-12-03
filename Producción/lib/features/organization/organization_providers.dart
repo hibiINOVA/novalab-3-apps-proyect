@@ -57,6 +57,14 @@ class OrganizationStatusNotifier extends AsyncNotifier<UserOrganizationStatus> {
     final org = response.data;
     if (org != null) {
       ref.invalidateSelf();
+      // Invalida el estado de dominio de la organización anterior para evitar
+      // mostrar datos de otra org tras crear una nueva sin recargar (F5).
+      ref.invalidate(printersProvider);
+      ref.invalidate(queueProvider);
+      ref.invalidate(ordersListProvider);
+      ref.invalidate(customersListProvider);
+      ref.invalidate(productsCatalogProvider);
+      ref.invalidate(brandingProvider);
       // Refrescar también el usuario en AuthController si aplica
       await ref.read(authControllerProvider.notifier).refreshSessionUser();
     }
@@ -142,6 +150,14 @@ class OrganizationStatusNotifier extends AsyncNotifier<UserOrganizationStatus> {
       final status = response.data;
       if (status != null) {
         state = AsyncData(status);
+        // Invalida el estado de dominio de la organización anterior para evitar
+        // mostrar datos de otra org tras unirse a una sin recargar (F5).
+        ref.invalidate(printersProvider);
+        ref.invalidate(queueProvider);
+        ref.invalidate(ordersListProvider);
+        ref.invalidate(customersListProvider);
+        ref.invalidate(productsCatalogProvider);
+        ref.invalidate(brandingProvider);
         await ref.read(authControllerProvider.notifier).refreshSessionUser();
         return true;
       }

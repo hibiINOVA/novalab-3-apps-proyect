@@ -6,6 +6,10 @@ import 'package:novalab_api/novalab_api.dart';
 
 import '../../core/config/app_providers.dart';
 import '../../core/i18n/app_strings.dart';
+import '../../features/organization/organization_providers.dart';
+import '../../features/orders/orders_providers.dart';
+import '../../features/printers/printers_providers.dart';
+import '../../features/queue/queue_providers.dart';
 import 'auth_providers.dart';
 import 'auth_state.dart';
 
@@ -67,6 +71,9 @@ class AuthController extends Notifier<AuthState> {
       );
       state = next;
       await _persist(next);
+      // Invalida todo el estado de dominio de la sesión anterior para que no
+      // quede caché de otra organización al cambiar de cuenta sin recargar (F5).
+      _invalidateDomainState();
       return true;
     } on DioException catch (error) {
       state = state.copyWith(
@@ -114,6 +121,9 @@ class AuthController extends Notifier<AuthState> {
       );
       state = next;
       await _persist(next);
+      // Invalida todo el estado de dominio de la sesión anterior para que no
+      // quede caché de otra organización al cambiar de cuenta sin recargar (F5).
+      _invalidateDomainState();
       return true;
     } on DioException catch (error) {
       state = state.copyWith(
@@ -127,6 +137,9 @@ class AuthController extends Notifier<AuthState> {
   void signOut() {
     state = const AuthState();
     unawaited(_clearPersisted());
+    // Invalida todo el estado de dominio para que el siguiente usuario que inicie
+    // sesión en la misma pestaña no vea datos cacheados de la organización previa.
+    _invalidateDomainState();
   }
 
   /// Limpia el mensaje de error de autenticación sin tocar la sesión.
@@ -174,6 +187,25 @@ class AuthController extends Notifier<AuthState> {
     } catch (_) {
       // Ignorar fallos de almacenamiento al cerrar sesión.
     }
+  }
+
+  /// Invalida todos los providers de dominio que cachesan datos de la
+  /// organización activa, para evitar contaminación entre sesiones de
+  /// distintos usuarios en la misma pestaña sin recargar (F5).
+  void _invalidateDomainState() {
+    ref.invalidate(organizationStatusProvider);
+    ref.invalidate(pendingRequestsProvider);
+    ref.invalidate(organizationMembersProvider);
+    ref.invalidate(organizationLogoProvider);
+    ref.invalidate(printersProvider);
+    ref.invalidate(printersFilterProvider);
+    ref.invalidate(queueProvider);
+    ref.invalidate(printJobIdsProvider);
+    ref.invalidate(ordersListProvider);
+    ref.invalidate(customersListProvider);
+    ref.invalidate(customerSearchQueryProvider);
+    ref.invalidate(productsCatalogProvider);
+    ref.invalidate(brandingProvider);
   }
 
   String _messageFor(DioException error) {

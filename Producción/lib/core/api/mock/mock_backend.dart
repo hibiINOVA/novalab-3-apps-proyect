@@ -63,11 +63,59 @@ class MockBackend {
   int _nextPrinterId = 4;
   int _currentUserId = 1;
 
-  /// Correos ya registrados (los de demo cuentan como tomados).
-  final Set<String> _registeredEmails = <String>{
-    kMockOwnerEmail,
-    kMockOperatorEmail,
-  };
+    _organizations = <int, Map<String, Object?>>{
+      1: <String, Object?>{
+        'id': 1,
+        'code': 'ORG-NOVA-101',
+        'name': 'NOVALAB Demo',
+        'description': null,
+        'vision': null,
+        'mission': null,
+        'has_logo': false,
+        'owner_id': 1,
+        'created_at': '2026-10-12T08:00:00Z',
+      },
+      2: <String, Object?>{
+        'id': 2,
+        'code': 'ORG-NOVA-202',
+        'name': 'NOVALAB Studio Bajío',
+        'description': null,
+        'vision': null,
+        'mission': null,
+        'has_logo': false,
+        'owner_id': 3,
+        'created_at': '2026-12-03T09:00:00Z',
+      },
+    };
+    _userOrgMap = <int, Map<String, Object?>>{
+      1: <String, Object?>{
+        'id': 1,
+        'name': 'Dueño Demo',
+        'email': kMockOwnerEmail,
+        'role': 'owner',
+        'organization_id': 1,
+        'organization_code': 'ORG-NOVA-101',
+        'membership_status': 'active',
+      },
+      2: <String, Object?>{
+        'id': 2,
+        'name': 'Operador Demo',
+        'email': kMockOperatorEmail,
+        'role': 'operator',
+        'organization_id': 1,
+        'organization_code': 'ORG-NOVA-101',
+        'membership_status': 'active',
+      },
+      3: <String, Object?>{
+        'id': 3,
+        'name': 'Administrador Bajío',
+        'email': 'admin.bajio@novalab.mx',
+        'role': 'owner',
+        'organization_id': 2,
+        'organization_code': 'ORG-NOVA-202',
+        'membership_status': 'active',
+      },
+    };
 
   late List<Map<String, Object?>> _printers;
   late List<Map<String, Object?>> _queueItems;
@@ -340,6 +388,22 @@ class MockBackend {
     ]) {
       row['organization_id'] = 1;
     }
+
+    // Datos de la segunda organización (ORG-NOVA-202), para probar el cambio
+    // de sesión entre orgs sin recargar la app.
+    _printers.addAll(<Map<String, Object?>>[
+      <String, Object?>{
+        'id': 10,
+        'name': 'Impresora Bajío 1',
+        'model': 'Creality K1 Max',
+        'state': 'idle',
+        'camera_available': true,
+        'last_seen': '2026-12-03T09:00:00Z',
+      },
+    ]);
+    _customers.addAll(<Map<String, Object?>>[
+      _customer(10, 'Bajío Cliente', '555-0201', 'bajio@example.com'),
+    ]);
   }
 
   static Map<String, Object?> _customer(
