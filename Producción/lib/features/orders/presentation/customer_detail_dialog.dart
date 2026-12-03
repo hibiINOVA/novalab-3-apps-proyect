@@ -189,9 +189,11 @@ class CustomerDetailDialog extends ConsumerWidget {
                       Column(
                         children: <Widget>[
                           FilledButton.icon(
-                            onPressed: () =>
-                                _copy(context, _customerData(customer),
-                                    AppStrings.customerDetailDataCopied),
+                            onPressed: () => _copy(
+                              context,
+                              _customerData(customer),
+                              AppStrings.customerDetailDataCopied,
+                            ),
                             icon: const Icon(
                               Icons.copy,
                               size: 18,
@@ -309,9 +311,7 @@ class CustomerDetailDialog extends ConsumerWidget {
                             children: <Widget>[
                               for (final order in orders) ...<Widget>[
                                 _OrderCard(order: order),
-                                const SizedBox(
-                                  height: DesignTokens.spaceSm,
-                                ),
+                                const SizedBox(height: DesignTokens.spaceSm),
                               ],
                             ],
                           ),
@@ -319,8 +319,7 @@ class CustomerDetailDialog extends ConsumerWidget {
                       ),
                   ],
                 ),
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, __) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -383,7 +382,8 @@ class CustomerDetailDialog extends ConsumerWidget {
     );
   }
 
-  String _customerData(Customer c) => '''
+  String _customerData(Customer c) =>
+      '''
 Nombre: ${c.name}
 Teléfono: ${c.phone ?? '-'}
 Correo: ${c.email ?? '-'}
@@ -441,9 +441,7 @@ class _OrderCard extends ConsumerWidget {
                             child: Text(
                               order.createdAt == null
                                   ? ''
-                                  : AppFormatters.dateMedium(
-                                      order.createdAt!,
-                                    ),
+                                  : AppFormatters.dateMedium(order.createdAt!),
                               style: const TextStyle(
                                 color: DesignTokens.textMuted,
                                 fontSize: 11,
@@ -571,19 +569,17 @@ class _OrderDetailInline extends ConsumerWidget {
                       ...items.map(
                         (item) => Padding(
                           padding: const EdgeInsets.only(
-                              bottom: DesignTokens.spaceXs),
+                            bottom: DesignTokens.spaceXs,
+                          ),
                           child: Row(
                             children: <Widget>[
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
                                       '${item.productName}'
-                                      '${item.color != null
-                                          ? ' · ${item.color}'
-                                          : ''}',
+                                      '${item.color != null ? ' · ${item.color}' : ''}',
                                       style: const TextStyle(
                                         color: DesignTokens.white,
                                         fontSize: 13,
@@ -767,9 +763,7 @@ class _TrackingLink extends ConsumerWidget {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text(
-                    AppStrings.customerDetailTrackingCopied,
-                  ),
+                  content: const Text(AppStrings.customerDetailTrackingCopied),
                   backgroundColor: DesignTokens.bgElevated,
                 ),
               );
@@ -797,10 +791,7 @@ class _CenteredMessage extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: 40, color: DesignTokens.textMuted),
           const SizedBox(height: DesignTokens.spaceSm),
-          Text(
-            text,
-            style: const TextStyle(color: DesignTokens.textPrimary),
-          ),
+          Text(text, style: const TextStyle(color: DesignTokens.textPrimary)),
         ],
       ),
     );
@@ -808,14 +799,16 @@ class _CenteredMessage extends StatelessWidget {
 }
 
 /// Detalle completo de un pedido por ID (usa `GET /api/orders/{orderId}`).
-final orderDetailProvider =
-    FutureProvider.family<OrderDetail?, int>((ref, orderId) async {
-      final response = await ref
-          .read(novalabApiProvider)
-          .getOrdersApi()
-          .getOrder(orderId: orderId);
-      return response.data;
-    });
+final orderDetailProvider = FutureProvider.family<OrderDetail?, int>((
+  ref,
+  orderId,
+) async {
+  final response = await ref
+      .read(novalabApiProvider)
+      .getOrdersApi()
+      .getOrder(orderId: orderId);
+  return response.data;
+});
 
 /// Diálogo para crear un pedido preseleccionando a un cliente (P-09).
 ///
@@ -869,9 +862,9 @@ class _NewOrderDialogPreselectState
       if (!mounted) return;
       if (order != null) {
         Navigator.of(context).pop(order);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(AppStrings.orderSuccess)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text(AppStrings.orderSuccess)));
       } else {
         setState(() {
           _submitting = false;
@@ -962,7 +955,9 @@ class _NewOrderDialogPreselectState
             Row(
               children: <Widget>[
                 TextButton(
-                  onPressed: _submitting ? null : () => Navigator.of(context).pop(),
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).pop(),
                   child: const Text(AppStrings.cancel),
                 ),
                 const Spacer(),

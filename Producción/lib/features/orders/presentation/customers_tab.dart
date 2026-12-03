@@ -43,9 +43,9 @@ class CustomersTab extends ConsumerWidget {
                       AppStrings.customersTitle,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: DesignTokens.neonGreen,
-                          ),
+                        fontWeight: FontWeight.w700,
+                        color: DesignTokens.neonGreen,
+                      ),
                     ),
                   ),
                   const SizedBox(width: DesignTokens.spaceMd),
@@ -55,7 +55,8 @@ class CustomersTab extends ConsumerWidget {
                       if (customer != null && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                              content: Text(AppStrings.customerCreated)),
+                            content: Text(AppStrings.customerCreated),
+                          ),
                         );
                       }
                     },
@@ -110,8 +111,10 @@ class CustomersTab extends ConsumerWidget {
       if (c.name.toLowerCase().contains(q)) return true;
       if (c.email != null && c.email!.toLowerCase().contains(q)) return true;
       final phone = (c.phone ?? '').replaceAll(RegExp(r'\D'), '');
-      if (phoneDigits.isNotEmpty && phoneDigits.length >= 3 &&
-          phone.contains(phoneDigits)) return true;
+      if (phoneDigits.isNotEmpty &&
+          phoneDigits.length >= 3 &&
+          phone.contains(phoneDigits))
+        return true;
       return false;
     }).toList();
   }
@@ -127,10 +130,7 @@ class _CustomerSearchBar extends ConsumerWidget {
     return TextField(
       onChanged: (value) =>
           ref.read(customerSearchQueryProvider.notifier).state = value,
-      style: const TextStyle(
-        color: DesignTokens.white,
-        fontSize: 14,
-      ),
+      style: const TextStyle(color: DesignTokens.white, fontSize: 14),
       decoration: InputDecoration(
         filled: true,
         fillColor: DesignTokens.bgElevated,
@@ -140,14 +140,8 @@ class _CustomerSearchBar extends ConsumerWidget {
           color: DesignTokens.textMuted,
           fontSize: 12,
         ),
-        hintStyle: const TextStyle(
-          color: Color(0xFF546E7A),
-          fontSize: 12,
-        ),
-        prefixIcon: const Icon(
-          Icons.search,
-          color: DesignTokens.textMuted,
-        ),
+        hintStyle: const TextStyle(color: Color(0xFF546E7A), fontSize: 12),
+        prefixIcon: const Icon(Icons.search, color: DesignTokens.textMuted),
         suffixIcon: query.isNotEmpty
             ? IconButton(
                 icon: const Icon(
@@ -162,10 +156,7 @@ class _CustomerSearchBar extends ConsumerWidget {
             : null,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-          borderSide: const BorderSide(
-            color: DesignTokens.borderDim,
-            width: 1,
-          ),
+          borderSide: const BorderSide(color: DesignTokens.borderDim, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
@@ -205,10 +196,7 @@ class _CustomersList extends StatelessWidget {
                 child: ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: DesignTokens.neonGreen,
-                    child: Icon(
-                      Icons.person,
-                      color: DesignTokens.midnightBlue,
-                    ),
+                    child: Icon(Icons.person, color: DesignTokens.midnightBlue),
                   ),
                   title: Text(
                     customer.name,
@@ -221,8 +209,7 @@ class _CustomersList extends StatelessWidget {
                     '${customer.phone ?? '-'} · ${customer.email ?? '-'}',
                     style: const TextStyle(color: DesignTokens.white),
                   ),
-                  trailing: customer.notes != null &&
-                          customer.notes!.isNotEmpty
+                  trailing: customer.notes != null && customer.notes!.isNotEmpty
                       ? const Icon(Icons.note_outlined, size: 18)
                       : const Icon(
                           Icons.chevron_right,

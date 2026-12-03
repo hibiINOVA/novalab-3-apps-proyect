@@ -304,8 +304,10 @@ abstract final class AppStrings {
       'Este cliente aún no tiene pedidos.';
   static const String customerDetailCreateOrder = 'Crear primer pedido';
   static const String customerDetailCopyData = 'Copiar datos del cliente';
-  static const String customerDetailDataCopied = 'Datos copiados al portapapeles';
-  static const String customerDetailCopyTracking = 'Copiar enlace de seguimiento';
+  static const String customerDetailDataCopied =
+      'Datos copiados al portapapeles';
+  static const String customerDetailCopyTracking =
+      'Copiar enlace de seguimiento';
   static const String customerDetailTrackingCopied =
       'Enlace de seguimiento copiado';
   static const String customerDetailOrdersLoadError =
