@@ -30,16 +30,6 @@ export function Navbar({ user, onLogout }: NavbarProps) {
           }}
         />
         <span
-          className="f-heading"
-          style={{
-            fontSize: "18px",
-            letterSpacing: "0.16em",
-            color: "var(--text-primary)",
-          }}
-        >
-          NOVA<span style={{ color: "var(--neon-green)" }}>LAB</span>
-        </span>
-        <span
           className="f-tech"
           style={{
             fontSize: "11px",

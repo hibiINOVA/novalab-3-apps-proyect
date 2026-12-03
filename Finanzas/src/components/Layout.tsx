@@ -64,25 +64,6 @@ export function Layout() {
               );
             })}
           </nav>
-          <div className="nav-footer p-4 border-t border-[#1E293B]">
-            <div className="flex items-baseline gap-1 mb-2">
-              <span className="tech-data text-xs text-[#00E5FF]">
-                {user?.name ?? user?.email ?? "USUARIO"}
-              </span>
-              <span className="text-[0.55rem] text-[#64748B] font-mono ml-0.5">
-                · DUEÑO
-              </span>
-            </div>
-            <button
-              onClick={() => {
-                logout();
-                navigate("/login");
-              }}
-              className="w-full btn-ghost text-xs text-[#00FF87] hover:bg-[#00FF87]/10 hover:border-[#00FF87]"
-            >
-              Cerrar sesión
-            </button>
-          </div>
         </aside>
         <div className="app-main">
           <main>

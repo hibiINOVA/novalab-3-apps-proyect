@@ -19,6 +19,8 @@ import type {
   OrganizationMember,
   UserStatsResponse,
 } from "$lib/types";
+import { queryClient } from "$lib/queryClient";
+import { clearSession } from "$lib/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
@@ -42,6 +44,18 @@ class ApiError extends Error {
   }
 }
 
+function onUnauthorized(): void {
+  // El token es inválido o expiró: limpia sesión, caché de consultas y redirige
+  // al login para que el usuario vuelva a autenticarse en lugar de quedarse
+  // con una pantalla trabada mostrando "Token inválido o expirado.".
+  // Se navega a /login de forma absoluta (raíz del origen) para que funcione
+  // desde cualquier ruta interna (/orders, /trend, etc.) sin depender de la
+  // ruta actual.
+  clearSession();
+  queryClient.clear();
+  window.location.href = "/login";
+}
+
 async function request<T>(
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -58,6 +72,10 @@ async function request<T>(
     },
     ...init,
   });
+  if (res.status === 401) {
+    onUnauthorized();
+    throw new ApiError(401, { code: "unauthorized", message: "Token inválido o expirado." });
+  }
   if (!res.ok) {
     let body: ErrorBody = { code: "error", message: `Error ${res.status}` };
     try {
