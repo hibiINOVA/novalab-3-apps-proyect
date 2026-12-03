@@ -115,6 +115,24 @@ abstract final class AppTheme {
         ),
       ),
 
+      // ── Botones elevados: superficie oscura, sin blanco por defecto ────────
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: DesignTokens.bgElevated,
+          foregroundColor: DesignTokens.textPrimary,
+          minimumSize: const Size(0, 44),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            letterSpacing: 0.04,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+            side: const BorderSide(color: DesignTokens.borderDim, width: 1),
+          ),
+        ),
+      ),
+
       // ── Botones de texto ─────────────────────────────────────────────────
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(

@@ -144,8 +144,15 @@ class _CreateOrganizationScreenState
           padding: const EdgeInsets.all(DesignTokens.spaceLg),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
-            child: Card(
-              elevation: 2,
+            child: Container(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
+                border: Border.all(
+                  color: DesignTokens.borderDim.withValues(alpha: 0.6),
+                  width: 1,
+                ),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(DesignTokens.spaceXl),
                 child: _createdOrg != null
@@ -236,7 +243,8 @@ class _CreateOrganizationScreenState
           const SizedBox(height: DesignTokens.spaceMd),
           TextFormField(
             controller: _descriptionController,
-            maxLines: 3,
+            minLines: 1,
+            maxLines: 2,
             decoration: const InputDecoration(
               labelText: AppStrings.orgDescriptionLabel,
               hintText: AppStrings.orgDescriptionHint,
@@ -248,7 +256,8 @@ class _CreateOrganizationScreenState
           const SizedBox(height: DesignTokens.spaceMd),
           TextFormField(
             controller: _visionController,
-            maxLines: 3,
+            minLines: 1,
+            maxLines: 2,
             decoration: const InputDecoration(
               labelText: AppStrings.orgVisionLabel,
               hintText: AppStrings.orgVisionHint,
@@ -260,7 +269,8 @@ class _CreateOrganizationScreenState
           const SizedBox(height: DesignTokens.spaceMd),
           TextFormField(
             controller: _missionController,
-            maxLines: 3,
+            minLines: 1,
+            maxLines: 2,
             decoration: const InputDecoration(
               labelText: AppStrings.orgMissionLabel,
               hintText: AppStrings.orgMissionHint,
@@ -271,6 +281,16 @@ class _CreateOrganizationScreenState
           ),
           const SizedBox(height: DesignTokens.spaceLg),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: DesignTokens.neonMint,
+              foregroundColor: DesignTokens.bgVoid,
+              minimumSize: const Size(0, 48),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                letterSpacing: 0.04,
+              ),
+            ),
             onPressed: _loading ? null : _submit,
             child: _loading
                 ? const SizedBox(

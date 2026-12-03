@@ -69,8 +69,15 @@ class _PendingApprovalScreenState extends ConsumerState<PendingApprovalScreen> {
           padding: const EdgeInsets.all(DesignTokens.spaceLg),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
-            child: Card(
-              elevation: 2,
+            child: Container(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
+                border: Border.all(
+                  color: DesignTokens.borderDim.withValues(alpha: 0.6),
+                  width: 1,
+                ),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(DesignTokens.spaceXl),
                 child: Column(
@@ -141,6 +148,16 @@ class _PendingApprovalScreenState extends ConsumerState<PendingApprovalScreen> {
                       const SizedBox(height: DesignTokens.spaceXl),
                     ],
                     FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: DesignTokens.neonMint,
+                        foregroundColor: DesignTokens.bgVoid,
+                        minimumSize: const Size(0, 48),
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          letterSpacing: 0.04,
+                        ),
+                      ),
                       onPressed: _checking ? null : _checkStatus,
                       icon: _checking
                           ? const SizedBox(

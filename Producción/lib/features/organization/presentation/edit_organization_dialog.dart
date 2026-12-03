@@ -162,7 +162,8 @@ class _EditOrganizationDialogState
                 const SizedBox(height: DesignTokens.spaceMd),
                 TextFormField(
                   controller: _descriptionController,
-                  maxLines: 3,
+                  minLines: 1,
+                  maxLines: 2,
                   decoration: const InputDecoration(
                     labelText: AppStrings.orgDescriptionLabel,
                     hintText: AppStrings.orgDescriptionHint,
@@ -174,7 +175,8 @@ class _EditOrganizationDialogState
                 const SizedBox(height: DesignTokens.spaceMd),
                 TextFormField(
                   controller: _visionController,
-                  maxLines: 3,
+                  minLines: 1,
+                  maxLines: 2,
                   decoration: const InputDecoration(
                     labelText: AppStrings.orgVisionLabel,
                     hintText: AppStrings.orgVisionHint,
@@ -186,7 +188,8 @@ class _EditOrganizationDialogState
                 const SizedBox(height: DesignTokens.spaceMd),
                 TextFormField(
                   controller: _missionController,
-                  maxLines: 3,
+                  minLines: 1,
+                  maxLines: 2,
                   decoration: const InputDecoration(
                     labelText: AppStrings.orgMissionLabel,
                     hintText: AppStrings.orgMissionHint,
@@ -266,6 +269,16 @@ class _EditOrganizationDialogState
           child: const Text(AppStrings.cancel),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: DesignTokens.neonMint,
+            foregroundColor: DesignTokens.bgVoid,
+            minimumSize: const Size(0, 44),
+            textStyle: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              letterSpacing: 0.04,
+            ),
+          ),
           onPressed: _saving ? null : _save,
           child: _saving
               ? const SizedBox(
