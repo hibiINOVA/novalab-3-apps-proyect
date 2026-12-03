@@ -1,0 +1,46 @@
+name: CI — Producción (Flutter)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "Producción/**"
+      - "packages/**"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "Producción/**"
+      - "packages/**"
+
+concurrency:
+  group: ci-produccion-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Install dependencies
+        working-directory: Producción
+        run: flutter pub get
+
+      - name: Dart format check
+        working-directory: Producción
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Flutter analyze
+        working-directory: Producción
+        run: flutter analyze
+
+      - name: Flutter test
+        working-directory: Producción
+        run: flutter test
