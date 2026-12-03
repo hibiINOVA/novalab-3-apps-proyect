@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { formatCurrency } from "$lib/format";
-import { useInsights } from "$lib/hooks";
 import type { PeriodRange } from "$lib/types";
 
 const PERIODS: { value: PeriodRange; label: string }[] = [

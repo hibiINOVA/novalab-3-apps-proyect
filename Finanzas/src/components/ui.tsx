@@ -177,7 +177,6 @@ export function KpiWithDelta({
   delta, // ej. +24.5 (porcentaje)
   previous, // valor absoluto del período anterior
   meta, // opcional: barra de meta mensual (0-100)
-  onMetaChange,
 }: {
   className?: string;
   label: string;
@@ -185,7 +184,6 @@ export function KpiWithDelta({
   delta?: number;
   previous?: number;
   meta?: { reached: number; goal: number };
-  onMetaChange?: (v: number) => void;
 }) {
   const up = delta === undefined ? true : delta >= 0;
   const deltaColor = up ? "text-[#00FF87]" : "text-[#FF2A5F]";
@@ -257,7 +255,7 @@ export function HudCard({
   };
   const color = accentColors[accent];
   return (
-    <div className={`hud-card ${className ?? ""}`} style={{ "--hud-accent": color }}>
+    <div className={`hud-card ${className ?? ""}`} style={{ "--hud-accent": color } as React.CSSProperties}>
       {title && (
         <div className="hud-card-header flex items-baseline gap-2 pb-2 border-b border-[#1E293B]">
           <span className="tech-label text-tiny">{title}</span>

@@ -106,7 +106,7 @@ export function Dashboard() {
     periodMonth,
     periodApi,
   );
-  const { data: goal, isPending: savingGoal } = useGoal(periodMonth);
+  const { data: goal } = useGoal(periodMonth);
   const { data: orders = [], isLoading: loadingOrders } = useOrders({
     month: periodMonth,
   });
@@ -141,8 +141,6 @@ export function Dashboard() {
   const ordersPrev = insights?.orders_count.previous ?? 0;
   const ordersDelta = insights?.orders_count.delta_pct ?? 0;
   const margin = insights?.margin.current ?? 0;
-  const marginPrev = insights?.margin.previous ?? 0;
-  const marginDelta = insights?.margin.delta_pct ?? 0;
 
   const avgTicket = ordersCount > 0 ? income / ordersCount : 0;
 
@@ -156,6 +154,7 @@ export function Dashboard() {
   const largestOrder = insights?.largest_order;
   const topCustomer = insights?.top_customer;
   const topProduct = insights?.top_product;
+  const topMachine = insights?.top_machine ?? null;
   const waste = insights?.waste_metrics;
 
   // Tabla rápida de últimos pedidos
@@ -751,7 +750,6 @@ export function Dashboard() {
                   stackId="a"
                   fill="#00E5FF"
                   radius={[4, 4, 0, 0]}
-                  stackOffset="sign"
                 />
                 <Bar dataKey="income_mxn" fill="#00FF87" radius={[4, 4, 0, 0]} />
               </BarChart>

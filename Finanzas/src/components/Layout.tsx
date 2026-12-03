@@ -75,7 +75,7 @@ export function Layout() {
             </div>
             <button
               onClick={() => {
-                onLogout();
+                logout();
                 navigate("/login");
               }}
               className="w-full btn-ghost text-xs text-[#00FF87] hover:bg-[#00FF87]/10 hover:border-[#00FF87]"
