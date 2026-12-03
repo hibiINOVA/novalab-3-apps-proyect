@@ -177,6 +177,7 @@ export function HighlightCard({
   sub,
   icon,
   variant = "green",
+  valueClassName,
 }: {
   className?: string;
   title: string;
@@ -184,6 +185,7 @@ export function HighlightCard({
   sub?: React.ReactNode;
   icon: React.ReactNode;
   variant?: "green" | "cyan" | "amber" | "red";
+  valueClassName?: string;
 }) {
   const variantMap: Record<string, string> = {
     green: "highlight-icon green",
@@ -195,7 +197,7 @@ export function HighlightCard({
     <div className={`highlight-card ${className ?? ""}`}>
       <div className={`${variantMap[variant]}`}>{icon}</div>
       <span className="highlight-title">{title}</span>
-      <div className="highlight-value">{value}</div>
+      <div className={`highlight-value ${valueClassName ?? ""}`}>{value}</div>
       {sub && <span className="highlight-sub">{sub}</span>}
     </div>
   );

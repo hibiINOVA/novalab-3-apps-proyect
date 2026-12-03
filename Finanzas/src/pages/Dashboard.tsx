@@ -8,7 +8,6 @@ import {
 import {
   formatCurrency,
   formatPercent,
-  monthLabel,
 } from "$lib/format";
 import {
   CardContent,
@@ -241,18 +240,6 @@ export function Dashboard() {
     }));
   }, [orders]);
 
-  const periodLabel = (() => {
-    switch (periodRange) {
-      case "current_month": return "Este mes";
-      case "previous_month": return "Mes anterior";
-      case "last30": return "Últimos 30 días";
-      case "last90": return "Últimos 90 días";
-      case "ytd": return "Todo el año (YTD)";
-      case "all": return "Histórico";
-      default: return "Este mes";
-    }
-  })();
-
   const failedCount = waste?.failed_jobs_count ?? failures.reduce((s, f) => s + f.failed_jobs_count, 0);
   const moneyLost = waste?.money_lost ?? failures.reduce((s, f) => s + f.money_lost, 0);
   const successRate = waste?.success_rate_pct ?? 0;
@@ -266,46 +253,42 @@ export function Dashboard() {
   // Datos para gráfica de barras de máquinas
   const machinesForChart = (insights?.machines_ranking ?? []).map((m) => ({
     name: m.name,
-    hours_printed: m.hours_printed,
-    income_mxn: m.income_mxn,
+    hours_printed: Number(m.hours_printed) || 0,
+    income_mxn: Number(m.income_mxn) || 0,
   }));
 
   // ── Datos Highlights Ejecutivos ──
   const highlightBestCustomer = topCustomer
     ? {
         name: topCustomer.customer_name,
-        value: formatCurrency(topCustomer.total_income),
-        sub: `${topCustomer.orders_count} pedidos · Ticket ${formatCurrency(topCustomer.avg_ticket)}`,
+        value: topCustomer.customer_name,
+        sub: `${formatCurrency(topCustomer.total_income)} · ${topCustomer.orders_count} pedidos · Ticket ${formatCurrency(topCustomer.avg_ticket)}`,
       }
-    : { name: "—", value: "$0.00 MXN", sub: "Sin pedidos" };
+    : { name: "—", value: "—", sub: "Sin pedidos" };
 
   const highlightLargestOrder = largestOrder
     ? {
         name: largestOrder.folio,
-        value: formatCurrency(largestOrder.total),
-        sub: `${largestOrder.customer_name} · Margen ${formatPercent(largestOrder.margin)}`,
+        value: largestOrder.folio,
+        sub: `${largestOrder.customer_name} · ${formatCurrency(largestOrder.total)} · Margen ${formatPercent(largestOrder.margin)}`,
       }
-    : { name: "—", value: "$0.00 MXN", sub: "Sin pedidos" };
+    : { name: "—", value: "—", sub: "Sin pedidos" };
 
   const highlightTopMachine = topMachine
     ? {
         name: topMachine.name,
-        value: formatCurrency(topMachine.income_mxn),
-        sub: `${topMachine.hours_printed.toFixed(1)} h · Éxito ${(topMachine.success_rate_pct ?? 0).toFixed(1)}%`,
+        value: topMachine.name,
+        sub: `${formatCurrency(topMachine.income_mxn)} · ${topMachine.hours_printed.toFixed(1)} h · Éxito ${(topMachine.success_rate_pct ?? 0).toFixed(1)}%`,
       }
-    : { name: "—", value: "$0.00 MXN", sub: "Sin máquinas" };
+    : { name: "—", value: "—", sub: "Sin máquinas" };
 
   const highlightTopProduct = topProduct
     ? {
         name: topProduct.product_name,
-        value: formatCurrency(topProduct.income),
-        sub: `Ganancia ${formatCurrency(topProduct.profit)} · Margen ${formatPercent(topProduct.margin)}`,
+        value: topProduct.product_name,
+        sub: `${formatCurrency(topProduct.income)} · Ganancia ${formatCurrency(topProduct.profit)} · Margen ${formatPercent(topProduct.margin)}`,
       }
-    : { name: "—", value: "$0.00 MXN", sub: "Sin productos" };
-
-  const previousPeriodLabel = insights?.previous_period
-    ? monthLabel(insights.previous_period)
-    : "—";
+    : { name: "—", value: "—", sub: "Sin productos" };
 
   if (loading) {
     return (
@@ -320,26 +303,27 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Cabecera con selector de período ── */}
-      <div className="flex flex-col lg:flex-row gap-4 items-end lg:items-center justify-between border-b border-[#1E293B] pb-6">
-        <div className="flex items-baseline gap-2">
-          <span className="tech-label">TERMINAL EJECUTIVA</span>
-          <span className="tech-data text-2xl font-bold text-[#00FF87]">
+      {/* ── Cabecera ejecutiva a ancho completo ── */}
+      <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between border-b border-[#1E293B] pb-6 w-full">
+        <div className="flex flex-col gap-1">
+          <span className="tech-label text-xs tracking-wider uppercase">
+            TERMINAL EJECUTIVA
+          </span>
+          <span className="text-2xl font-bold text-[#00FF87] font-mono leading-none">
             Resumen Ejecutivo
           </span>
-        </div>
-        <PeriodSelector
-          initial={periodRange}
-          onChange={(range, month) => {
-            setPeriodRange(range);
-            setPeriodMonth(month);
-          }}
-        />
-        <div className="flex items-baseline gap-2 ml-auto lg:ml-0">
-          <span className="tech-label text-tiny">Período</span>
-          <span className="tech-data text-[#00E5FF] font-mono">
-            {periodLabel} · vs {previousPeriodLabel}
+          <span className="text-xs text-[#64748B] font-mono mt-0.5">
+            Métricas financieras del período seleccionado · datos en tiempo real
           </span>
+        </div>
+        <div className="flex items-center gap-4 ml-auto lg:ml-0 w-full lg:w-auto justify-end">
+          <PeriodSelector
+            initial={periodRange}
+            onChange={(range, month) => {
+              setPeriodRange(range);
+              setPeriodMonth(month);
+            }}
+          />
         </div>
       </div>
 
@@ -391,23 +375,25 @@ export function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Cierre estimado mes actual */}
           <div className="hud-forecast-col border-r border-[#1E293B] pr-4">
-            <span className="tech-label text-tiny block mb-2">CIERRE ESTIMADO — MES ACTUAL</span>
-            <div className="flex items-baseline gap-1 mb-1">
-              <span className="tech-data text-2xl font-bold text-[#00E5FF]">
+            <span className="forecast-label block mb-2 text-[0.95rem] font-bold tracking-wide uppercase">
+              CIERRE ESTIMADO — MES ACTUAL
+            </span>
+            <div className="flex items-baseline gap-1 mb-3">
+              <span className="forecast-value text-[#00E5FF] font-bold text-[1.75rem] font-mono leading-none">
                 {formatCurrency(forecast?.projected_total ?? 0)}
               </span>
               <span className="text-xs text-[#64748B] font-mono">MXN</span>
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Run-rate diario</span>
                 <span>{formatCurrency(forecast?.run_rate_daily ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Pedidos en cola</span>
                 <span>{formatCurrency(forecast?.pending_orders_income ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Días transcurridos</span>
                 <span>
                   {forecast?.days_elapsed} / {forecast?.days_in_month}
@@ -423,23 +409,25 @@ export function Dashboard() {
 
           {/* Proyección próximo mes */}
           <div className="hud-forecast-col border-r border-[#1E293B] pr-4">
-            <span className="tech-label text-tiny block mb-2">PROYECCIÓN — PRÓXIMO MES</span>
-            <div className="grid grid-cols-3 gap-2 mt-2">
+            <span className="forecast-label block mb-3 text-[0.95rem] font-bold tracking-wide uppercase">
+              PROYECCIÓN — PRÓXIMO MES
+            </span>
+            <div className="grid grid-cols-3 gap-2 mb-3">
               <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
-                <span className="block text-tiny text-[#64748B]">Conservador</span>
-                <span className="block tech-data text-[#FFB800]">
+                <span className="block text-sm text-[#64748B] font-mono uppercase">Conservador</span>
+                <span className="block forecast-value text-[#FFB800] font-bold text-[1.35rem] font-mono">
                   {formatCurrency(nextForecast?.conservative ?? 0)}
                 </span>
               </div>
               <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
-                <span className="block text-tiny text-[#64748B]">Esperado</span>
-                <span className="block tech-data text-[#00FF87]">
+                <span className="block text-sm text-[#64748B] font-mono uppercase">Esperado</span>
+                <span className="block forecast-value text-[#00FF87] font-bold text-[1.5rem] font-mono">
                   {formatCurrency(nextForecast?.expected ?? 0)}
                 </span>
               </div>
               <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
-                <span className="block text-tiny text-[#64748B]">Optimista</span>
-                <span className="block tech-data text-[#00E5FF]">
+                <span className="block text-sm text-[#64748B] font-mono uppercase">Optimista</span>
+                <span className="block forecast-value text-[#00E5FF] font-bold text-[1.5rem] font-mono">
                   {formatCurrency(nextForecast?.optimistic ?? 0)}
                 </span>
               </div>
@@ -448,22 +436,24 @@ export function Dashboard() {
 
           {/* Punto de equilibrio */}
           <div className="hud-forecast-col">
-            <span className="tech-label text-tiny block mb-2">PUNTO DE EQUILIBRIO — BREAK-EVEN</span>
+            <span className="forecast-label block mb-3 text-[0.95rem] font-bold tracking-wide uppercase">
+              PUNTO DE EQUILIBRIO — BREAK-EVEN
+            </span>
             <div className="space-y-2">
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Costos fijos</span>
                 <span>{formatCurrency(be?.fixed_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Costos variables</span>
                 <span>{formatCurrency(be?.variable_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Total costos mes</span>
-                <span className="font-bold">{formatCurrency(be?.total_costs ?? 0)}</span>
+                <span className="font-bold text-[#F8FAFC]">{formatCurrency(be?.total_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-tiny font-mono mb-2">
-                <span>Cubierto</span>
+              <div className="flex justify-between text-sm font-mono mb-3">
+                <span className="text-[#64748B]">Cubierto</span>
                 <span className={be?.covered_pct ? (be.covered_pct >= 1 ? "text-[#00FF87]" : "text-[#FF3366]") : "text-[#64748B]"}>
                   {formatCurrency(be?.projected_income ?? 0)}
                 </span>
@@ -474,7 +464,7 @@ export function Dashboard() {
                 color={be?.covered_pct ? (be.covered_pct >= 1 ? "#00FF87" : "#FF3366") : "#64748B"}
               />
               {be?.gap && be.gap > 0 && (
-                <div className="flex justify-between text-tiny text-[#FF3366] font-mono font-bold mt-1">
+                <div className="flex justify-between text-sm text-[#FF3366] font-mono font-bold mt-2">
                   <span>Falta facturar</span>
                   <span>{formatCurrency(be.gap)}</span>
                 </div>
@@ -610,9 +600,27 @@ export function Dashboard() {
                       const total = orders.length;
                       const pct = total > 0 ? ((p.value / total) * 100).toFixed(1) : "0";
                       return (
-                        <div className="panel p-2 font-mono text-xs text-[#F1F5F9]">
-                          <p className="font-bold text-[#00E5FF]">{p.name}</p>
-                          <p>{p.value} pedidos ({pct}%)</p>
+                        <div
+                          className="font-mono text-xs text-[#F8FAFC]"
+                          style={{
+                            background: "#0B132B",
+                            border: "1px solid #00FF87",
+                            color: "#F8FAFC",
+                            padding: "10px 12px",
+                            borderRadius: 6,
+                            boxShadow: "0 0 20px rgba(0,255,135,0.25)",
+                            minWidth: 140,
+                          }}
+                        >
+                          <p className="font-bold text-[#00FF87] mb-1">{p.name}</p>
+                          <p className="flex justify-between">
+                            <span>Pedidos</span>
+                            <span>{p.value}</span>
+                          </p>
+                          <p className="flex justify-between">
+                            <span>Participación</span>
+                            <span>{pct}%</span>
+                          </p>
                         </div>
                       );
                     }}
@@ -621,13 +629,32 @@ export function Dashboard() {
               </PieChart>
             </ResponsiveContainer>
           </CardContent>
+          {/* Leyenda inferior de estados */}
+          {statusDist.length > 0 && (
+            <div className="mt-3 flex flex-wrap justify-center gap-4 text-xs font-mono">
+              {statusDist.map((s) => (
+                <span
+                  key={s.status}
+                  className="flex items-center gap-1.5"
+                >
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: STATUS_COLORS[s.status] ?? "#64748B" }}
+                  />
+                  <span className="text-[#64748B]">{s.label}</span>
+                  <span className="text-[#F8FAFC] font-bold">{s.count} pedidos</span>
+                  <span className="text-[#00E5FF]">({s.pct.toFixed(1)}%)</span>
+                </span>
+              ))}
+            </div>
+          )}
         </HudCard>
 
         {/* Gráfica 4: Barras Horizontales — Rendimiento por Máquina */}
         <HudCard title="RENDIMIENTO POR MÁQUINA" subtitle="Ingresos y horas por impresora del taller">
           <CardContent className="p-0 h-[300px]">
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={machinesForChart} layout="vertical" margin={{ left: 80, right: 20, top: 20, bottom: 20 }}>
+              <BarChart data={machinesForChart} layout="vertical" margin={{ left: 90, right: 20, top: 20, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" horizontal={false} />
                 <YAxis
                   dataKey="name"
@@ -635,7 +662,8 @@ export function Dashboard() {
                   tick={{ fontSize: 11, fill: "#64748B", fontFamily: "JetBrains Mono" }}
                 />
                 <XAxis
-                  tickFormatter={(v) => formatCurrency(v)}
+                  type="number"
+                  tickFormatter={(v) => formatCurrency(Number(v))}
                   tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }}
                 />
                 <Tooltip
@@ -643,17 +671,34 @@ export function Dashboard() {
                     if (!active || !payload || !payload.length) return null;
                     const p = payload[0].payload;
                     return (
-                      <div className="panel p-3 font-mono text-xs text-[#F1F5F9]">
-                        <p className="font-bold text-[#00FF87]">{p.name}</p>
-                        <p>Horas: {p.hours_printed.toFixed(1)} h</p>
-                        <p>Ingresos: {formatCurrency(p.income_mxn)}</p>
+                      <div
+                        className="font-mono text-xs text-[#F8FAFC]"
+                        style={{
+                          background: "#0B132B",
+                          border: "1px solid #00FF87",
+                          color: "#F8FAFC",
+                          padding: "10px 12px",
+                          borderRadius: 6,
+                          boxShadow: "0 0 20px rgba(0,255,135,0.25)",
+                          minWidth: 150,
+                        }}
+                      >
+                        <p className="font-bold text-[#00FF87] mb-1">{p.name}</p>
+                        <p className="flex justify-between">
+                          <span>Horas impresas</span>
+                          <span>{Number(p.hours_printed).toFixed(1)} hrs</span>
+                        </p>
+                        <p className="flex justify-between">
+                          <span>Ingresos</span>
+                          <span className="text-[#F8FAFC]">{formatCurrency(Number(p.income_mxn))}</span>
+                        </p>
                       </div>
                     );
                   }}
                 />
                 <Legend />
-                <Bar dataKey="hours_printed" stackId="a" fill="#00E5FF" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="income_mxn" stackId="a" fill="#00FF87" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="hours_printed" stackId="a" fill="#00E5FF" radius={[4, 4, 0, 0]} name="Horas impresas" />
+                <Bar dataKey="income_mxn" stackId="a" fill="#00FF87" radius={[4, 4, 0, 0]} name="Ingresos (MXN)" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -668,6 +713,7 @@ export function Dashboard() {
           sub={highlightBestCustomer.sub}
           icon={<span className="text-xl">👤</span>}
           variant="green"
+          valueClassName="text-[#00FF87] font-bold text-[1.25rem] font-mono leading-none"
         />
         <HighlightCard
           title="Pedido Más Grande"
@@ -675,6 +721,7 @@ export function Dashboard() {
           sub={highlightLargestOrder.sub}
           icon={<span className="text-xl">📦</span>}
           variant="cyan"
+          valueClassName="text-[#00E5FF] font-bold text-[1.25rem] font-mono leading-none"
         />
         <HighlightCard
           title="Mejor Máquina"
@@ -682,6 +729,7 @@ export function Dashboard() {
           sub={highlightTopMachine.sub}
           icon={<span className="text-xl">🖨️</span>}
           variant="amber"
+          valueClassName="text-[#FFB800] font-bold text-[1.25rem] font-mono leading-none"
         />
         <HighlightCard
           title="Producto Estrella"
@@ -689,6 +737,7 @@ export function Dashboard() {
           sub={highlightTopProduct.sub}
           icon={<span className="text-xl">⭐</span>}
           variant="red"
+          valueClassName="text-[#FF2A5F] font-bold text-[1.25rem] font-mono leading-none"
         />
       </div>
 
