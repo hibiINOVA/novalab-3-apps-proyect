@@ -12,7 +12,7 @@ Semántica de costos (§3.8, sin doble conteo):
 """
 
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -49,7 +49,9 @@ from app.schemas import (
     FinanceSummary,
     FinanceTrendPoint,
     LargestOrder,
+    MachinePerformance,
     MonthlyGoal as MonthlyGoalSchema,
+    TopMachine,
     MonthlyGoalUpdate,
     NextMonthForecast,
     PeriodComparison,
@@ -695,6 +697,56 @@ def _days_elapsed(month: str, tz_name: str) -> int:
     return min((today - first).days + 1, _days_in_month(year, mon))
 
 
+def _period_bounds(
+    period: str, month: str | None, tz_name: str
+) -> tuple[datetime, datetime, str, str]:
+    """Resuelve (start, end, period_label, previous_label) para el selector
+    de rango de fechas.
+
+    period: current_month | previous_month | 30d | 90d | all
+    month:  YYYY-MM base (usado para current_month / previous_month).
+    """
+    tz = _tz(tz_name)
+    now = datetime.now(UTC).astimezone(tz)
+    today = now.date()
+
+    if period == "current_month":
+        year, mon = int(month[:4]), int(month[5:])
+        start = datetime(year, mon, 1, tzinfo=tz)
+        end = (datetime(year + 1, 1, 1, tzinfo=tz) if mon == 12
+               else datetime(year, mon + 1, 1, tzinfo=tz))
+        period_label = month
+        previous_label = _shift_month(month, -1)
+    elif period == "previous_month":
+        year, mon = int(month[:4]), int(month[5:])
+        py, pm = (year - 1, 12) if mon == 1 else (year, mon - 1)
+        start = datetime(py, pm, 1, tzinfo=tz)
+        end = (datetime(py + 1, 1, 1, tzinfo=tz) if pm == 12
+               else datetime(py, pm + 1, 1, tzinfo=tz))
+        period_label = f"{py:04d}-{pm:02d}"
+        previous_label = _shift_month(period_label, -1)
+    elif period == "30d":
+        end = datetime(now.year, now.month, now.day, tzinfo=tz) + timedelta(days=1)
+        start = end - timedelta(days=30)
+        period_label = "últimos 30 días"
+        previous_label = "30 días previos"
+    elif period == "90d":
+        end = datetime(now.year, now.month, now.day, tzinfo=tz) + timedelta(days=1)
+        start = end - timedelta(days=90)
+        period_label = "últimos 90 días"
+        previous_label = "90 días previos"
+    else:  # "all"
+        start = datetime(2000, 1, 1, tzinfo=tz)
+        end = datetime(now.year, now.month, now.day, tzinfo=tz) + timedelta(days=1)
+        period_label = "histórico"
+        previous_label = ""
+
+    # Convertir a UTC naive (como guarda la BD).
+    start_utc = start.astimezone(UTC).replace(tzinfo=None)
+    end_utc = end.astimezone(UTC).replace(tzinfo=None)
+    return start_utc, end_utc, period_label, previous_label
+
+
 def _pending_orders_income(
     db: Session, org: Organization, biz: Business,
     start: datetime, end: datetime,
@@ -750,18 +802,45 @@ def _month_fixed_and_variable_costs(
 @router.get("/insights", operation_id="financeInsights",
             response_model=FinanceInsights)
 def insights(month: str = Query(...),
+             period: str = Query("current_month"),
              org: Organization = Depends(_owner_org),
              db: Session = Depends(get_db)):
     """Inteligencia financiera: comparativas, previsiones, punto de
     equilibrio y rankings (extensión F-04..F-11). Todo filtrado por la org
-    activa del owner (BE-17 + multi-tenant)."""
+    activa del owner (BE-17 + multi-tenant). `period` soporta:
+    current_month, previous_month, 30d, 90d, all."""
     biz = _business(db, org)
-    period = month
-    previous = _shift_month(month, -1)
+    tz_name = biz.timezone
+
+    # Resuelve límites del período seleccionado.
+    range_start, range_end, period_label, previous_label = _period_bounds(
+        period, month, tz_name)
+
+    # Para métricas mensuales clásicas usamos el mes base (current_month o
+    # previous_month). Para rangos arbitrarios (30d/90d/all) usamos el mes
+    # del etiquetado como referencia.
+    if period in ("current_month", "previous_month"):
+        period_month = period_label
+    else:
+        period_month = month
+    previous = _shift_month(period_month, -1)
 
     # --- métricas del período y anterior ------------------------------------
-    cur = _month_report(db, org, biz, period)
-    prev = _month_report(db, org, biz, previous)
+    if period in ("current_month", "previous_month"):
+        cur = _month_report(db, org, biz, period_month)
+        prev = _month_report(db, org, biz, previous)
+    else:
+        # Para 30d / 90d / all se calcula el rango anterior equivalente.
+        if period == "all":
+            prev_start = prev_end = range_start
+        elif period == "30d":
+            prev_start = range_start - timedelta(days=30)
+            prev_end = range_start
+        else:  # "90d"
+            prev_start = range_start - timedelta(days=90)
+            prev_end = range_start
+        cur = _range_report(db, org, biz, range_start, range_end)
+        prev = _range_report(db, org, biz, prev_start, prev_end)
 
     income = _period_comparison(cur["income"], prev["income"])
     costs = _period_comparison(cur["costs"], prev["costs"])
@@ -774,15 +853,24 @@ def insights(month: str = Query(...),
     )
 
     # --- cierre estimado de mes actual (run-rate + pedidos pendientes) -----
-    year, mon = int(period[:4]), int(period[5:])
-    days_in_month = _days_in_month(year, mon)
-    days_elapsed = _days_elapsed(period, biz.timezone)
-    start, end = _month_bounds(period, biz.timezone)
+    if period in ("current_month", "previous_month"):
+        year, mon = int(period_month[:4]), int(period_month[5:])
+        days_in_month = _days_in_month(year, mon)
+        days_elapsed = _days_elapsed(period_month, biz.timezone)
+        f_start, f_end = _month_bounds(period_month, biz.timezone)
+    else:
+        # Para rangos arbitrarios: días transcurridos y duración del rango.
+        delta = range_end - range_start
+        days_in_month = max(1, delta.days)
+        days_elapsed = min(delta.days,
+                           max(0, (datetime.now(UTC).replace(tzinfo=None)
+                                   - range_start).days))
+        f_start, f_end = range_start, range_end
     run_rate_daily = (cur["income"] / days_elapsed) if days_elapsed > 0 else 0.0
     projected_income = run_rate_daily * days_in_month
-    pending_income = _pending_orders_income(db, org, biz, start, end)
+    pending_income = _pending_orders_income(db, org, biz, f_start, f_end)
     projected_total = projected_income + pending_income
-    goal = _goal_amount(db, org, biz, period)
+    goal = _goal_amount(db, org, biz, period_month)
     vs_goal_pct = (projected_total / goal) if goal > 0 else 0.0
 
     current_month_forecast = CurrentMonthForecast(
@@ -797,7 +885,7 @@ def insights(month: str = Query(...),
 
     # --- proyección próximo mes: tendencia móvil de los últimos 3 meses -----
     months_back = [
-        _shift_month(period, -i) for i in (2, 1, 0)
+        _shift_month(period_month, -i) for i in (2, 1, 0)
     ]
     incomes = []
     for m in months_back:
@@ -813,7 +901,7 @@ def insights(month: str = Query(...),
 
     # --- punto de equilibrio ------------------------------------------------
     fixed_costs, variable_costs = _month_fixed_and_variable_costs(
-        db, org, biz, period)
+        db, org, biz, period_month)
     total_costs = fixed_costs + variable_costs
     gap = max(0.0, total_costs - projected_total)
     covered_pct = (projected_total / total_costs) if total_costs > 0 else 0.0
@@ -880,24 +968,24 @@ def insights(month: str = Query(...),
         )
 
     # --- métricas de merma (fallos) ----------------------------------------
-    failed = _failed_tuples(db, org, biz, start, end)
+    failed = _failed_tuples(db, org, biz, range_start, range_end)
     money_lost = costo_fallas(failed, biz.printer_kw,
                               biz.electricity_tariff_kwh)
     total_jobs = len([j for j in db.scalars(
         select(PrintJob).where(PrintJob.organization_id == org.id,
-                               PrintJob.finished_at >= start,
-                               PrintJob.finished_at < end)
+                               PrintJob.finished_at >= range_start,
+                               PrintJob.finished_at < range_end)
     ).all()])
     printed_jobs = total_jobs - len(failed)
     success_rate = ((printed_jobs / total_jobs) * 100.0
                     if total_jobs > 0 else 0.0)
-    # Horas máquina facturadas: minutos de jobs impresos del mes.
+    # Horas máquina facturadas: minutos de jobs impresos del rango.
     minutes_printed = db.scalar(
         select(func.coalesce(func.sum(PrintJob.minutes_real), 0))
         .where(PrintJob.organization_id == org.id,
                PrintJob.state == "printed",
-               PrintJob.finished_at >= start,
-               PrintJob.finished_at < end)
+               PrintJob.finished_at >= range_start,
+               PrintJob.finished_at < range_end)
     ) or 0
     machine_hours = float(minutes_printed) / 60.0
 
@@ -908,8 +996,24 @@ def insights(month: str = Query(...),
         machine_hours_billed=machine_hours,
     )
 
+    # --- rendimiento por máquina / impresora --------------------------------
+    machines = _machine_performance(db, org, biz, range_start, range_end)
+    top_machine: TopMachine | None = None
+    historical_leader_name = _historical_leader(db, org, biz)
+    if machines:
+        best = machines[0]
+        top_machine = TopMachine(
+            printer_id=best.printer_id,
+            name=best.name,
+            model=best.model,
+            hours_printed=best.hours_printed,
+            income_mxn=best.income_mxn,
+            success_rate_pct=best.success_rate_pct,
+            is_historical_leader=(best.name == historical_leader_name),
+        )
+
     return FinanceInsights(
-        period=period, previous_period=previous,
+        period=period_label, previous_period=previous_label,
         income=income, costs=costs, profit=profit,
         orders_count=orders_count, margin=margin,
         current_month_forecast=current_month_forecast,
@@ -919,6 +1023,8 @@ def insights(month: str = Query(...),
         top_customer=top_customer,
         top_product=top_product,
         waste_metrics=waste_metrics,
+        top_machine=top_machine,
+        machines_ranking=machines,
     )
 
 
@@ -970,3 +1076,151 @@ def _product_ranking(
         })
     result.sort(key=lambda p: p["profit"], reverse=True)
     return result
+
+
+def _range_report(
+    db: Session, org: Organization, biz: Business,
+    start: datetime, end: datetime,
+) -> dict:
+    """Ingresos, costos, ganancia y pedidos en un rango de fechas arbitrario."""
+    orders = db.scalars(
+        select(Order)
+        .where(Order.organization_id == org.id,
+               Order.created_at >= start, Order.created_at < end)
+        .options(selectinload(Order.customer))
+    ).all()
+    rows = _finance_rows(db, org, biz, orders)
+    income = sum(row.income for row in rows)
+    order_costs = sum(
+        row.costs.material + row.costs.light + row.costs.packaging
+        + row.costs.shipping + row.costs.commissions + row.costs.other
+        for row in rows
+    )
+    d_start = start.date()
+    d_end = end.date()
+    unlinked = db.scalars(
+        select(Expense).where(Expense.organization_id == org.id,
+                              Expense.order_id.is_(None),
+                              Expense.date >= d_start, Expense.date < d_end)
+    ).all()
+    failed = _failed_tuples(db, org, biz, start, end)
+    costs = (order_costs + sum(e.amount for e in unlinked)
+             + costo_fallas(failed, biz.printer_kw,
+                            biz.electricity_tariff_kwh))
+    return {
+        "orders": rows,
+        "income": income,
+        "costs": costs,
+        "profit": ganancia_pedido(income, costs),
+    }
+
+
+def _machine_performance(
+    db: Session, org: Organization, biz: Business,
+    start: datetime, end: datetime,
+) -> list[MachinePerformance]:
+    """Rendimiento por impresora en un rango de fechas."""
+    printers = db.scalars(
+        select(Printer).where(Printer.organization_id == org.id)
+        .order_by(Printer.name)
+    ).all()
+    jobs = db.scalars(
+        select(PrintJob)
+        .where(PrintJob.organization_id == org.id,
+               PrintJob.finished_at >= start, PrintJob.finished_at < end)
+        .options(selectinload(PrintJob.item).selectinload(OrderItem.order))
+    ).all()
+
+    # Total horas impresas del taller (para utilización).
+    total_minutes = db.scalar(
+        select(func.coalesce(func.sum(PrintJob.minutes_real), 0))
+        .where(PrintJob.organization_id == org.id,
+               PrintJob.state == "printed",
+               PrintJob.finished_at >= start, PrintJob.finished_at < end)
+    ) or 0
+    total_hours = float(total_minutes) / 60.0
+
+    agg: dict[int, dict] = {}
+    for p in printers:
+        agg[p.id] = {
+            "name": p.name, "model": p.model,
+            "completed": 0, "failed": 0, "minutes": 0,
+            "material_grams": 0.0, "waste_cost": 0.0,
+            "income": 0.0, "profit": 0.0,
+        }
+
+    spool_cost = _spool_costs(db, org)
+    for job in jobs:
+        pdata = agg.get(job.printer_id)
+        if pdata is None:
+            continue
+        minutes = job.minutes_real or 0
+        pdata["minutes"] += minutes
+        cpg = spool_cost.get(job.printer_id, 0.0)
+        if job.state == "printed":
+            pdata["completed"] += 1
+            grams = job.grams_real or 0.0
+            pdata["material_grams"] += grams
+            item = job.item
+            if item and item.order:
+                order = item.order
+                # Atribuir ingreso prorrateado por minutos de la máquina en el pedido.
+                order_minutes = db.scalar(
+                    select(func.coalesce(func.sum(PrintJob.minutes_real), 0))
+                    .where(PrintJob.organization_id == org.id,
+                           PrintJob.item_id.in_(
+                               select(OrderItem.id).where(
+                                   OrderItem.order_id == order.id)),
+                           PrintJob.state == "printed",
+                           PrintJob.finished_at >= start,
+                           PrintJob.finished_at < end)
+                ) or 0
+                share = (minutes / order_minutes) if order_minutes > 0 else 1.0
+                row = _finance_row(order, [item],
+                                   {item.id: (0.0, 0.0)}, [])
+                pdata["income"] += row.income * share
+                pdata["profit"] += row.profit * share
+        elif job.state == "failed":
+            pdata["failed"] += 1
+            grams = job.grams_real or 0.0
+            pdata["material_grams"] += grams
+            pdata["waste_cost"] += costo_material(grams, cpg)
+            pdata["waste_cost"] += costo_luz(minutes / 60.0,
+                                             biz.printer_kw,
+                                             biz.electricity_tariff_kwh)
+
+    result: list[MachinePerformance] = []
+    for pid, pdata in agg.items():
+        total = pdata["completed"] + pdata["failed"]
+        success_rate = (pdata["completed"] / total * 100.0
+                        if total > 0 else 0.0)
+        hours = pdata["minutes"] / 60.0
+        utilization = (hours / total_hours * 100.0
+                       if total_hours > 0 else 0.0)
+        result.append(MachinePerformance(
+            printer_id=pid,
+            name=pdata["name"], model=pdata["model"],
+            completed_pieces=pdata["completed"],
+            failed_pieces=pdata["failed"],
+            success_rate_pct=success_rate,
+            hours_printed=hours,
+            utilization_pct=min(100.0, utilization),
+            material_grams=pdata["material_grams"],
+            waste_cost_mxn=pdata["waste_cost"],
+            income_mxn=pdata["income"],
+            profit_mxn=pdata["profit"],
+        ))
+    result.sort(key=lambda m: m.profit_mxn, reverse=True)
+    return result
+
+
+def _historical_leader(
+    db: Session, org: Organization, biz: Business
+) -> str | None:
+    """Nombre de la impresora con más ganancia histórica acumulada."""
+    all_start = datetime(2000, 1, 1)
+    all_end = datetime.now(UTC).replace(tzinfo=None)
+    perf = _machine_performance(db, org, biz, all_start, all_end)
+    if not perf:
+        return None
+    return max(perf, key=lambda m: m.profit_mxn).name

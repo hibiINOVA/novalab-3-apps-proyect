@@ -8,6 +8,7 @@ import type {
   ExpenseUpdateRequest,
   MonthlyGoalUpdate,
   OrganizationMember,
+  PeriodApiValue,
   UserStatsResponse,
 } from "$lib/types";
 
@@ -101,10 +102,10 @@ export function useGoal(month: string) {
   });
 }
 
-export function useInsights(month: string) {
+export function useInsights(month: string, period: PeriodApiValue = "current_month") {
   return useQuery({
-    queryKey: ["finance", "insights", month],
-    queryFn: () => financeApi.getInsights(month),
+    queryKey: ["finance", "insights", month, period],
+    queryFn: () => financeApi.getInsights(month, period),
     enabled: !!month,
   });
 }

@@ -220,6 +220,31 @@ export interface WasteMetrics {
   machine_hours_billed: number;
 }
 
+export interface MachinePerformance {
+  printer_id: number;
+  name: string;
+  model: string | null;
+  completed_pieces: number;
+  failed_pieces: number;
+  success_rate_pct: number;
+  hours_printed: number;
+  utilization_pct: number;
+  material_grams: number;
+  waste_cost_mxn: number;
+  income_mxn: number;
+  profit_mxn: number;
+}
+
+export interface TopMachine {
+  printer_id: number;
+  name: string;
+  model: string | null;
+  hours_printed: number;
+  income_mxn: number;
+  success_rate_pct: number;
+  is_historical_leader: boolean;
+}
+
 export interface FinanceInsights {
   period: string;
   previous_period: string;
@@ -235,6 +260,8 @@ export interface FinanceInsights {
   top_customer: TopCustomer | null;
   top_product: TopProduct | null;
   waste_metrics: WasteMetrics;
+  top_machine: TopMachine | null;
+  machines_ranking: MachinePerformance[];
 }
 
 /* Período seleccionable del dashboard */
@@ -245,6 +272,25 @@ export type PeriodRange =
   | "last90"
   | "ytd"
   | "all";
+
+export type PeriodApiValue =
+  | "current_month"
+  | "previous_month"
+  | "30d"
+  | "90d"
+  | "all";
+
+function periodRangeToApi(range: PeriodRange): PeriodApiValue {
+  switch (range) {
+    case "last30": return "30d";
+    case "last90": return "90d";
+    case "ytd": return "current_month";
+    case "all": return "all";
+    default: return range;
+  }
+}
+
+export { periodRangeToApi };
 
 export interface User {
   id: number;

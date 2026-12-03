@@ -143,8 +143,10 @@ export const financeApi = {
       body: JSON.stringify(body),
     }),
 
-  getInsights: (month: string) =>
-    request<FinanceInsights>(apiUrl(`/finance/insights?month=${month}`)),
+  getInsights: (month: string, period: string = "current_month") =>
+    request<FinanceInsights>(
+      apiUrl(`/finance/insights?month=${month}&period=${period}`),
+    ),
 
   getMembers: () =>
     request<OrganizationMember[]>(apiUrl("/organizations/members")),

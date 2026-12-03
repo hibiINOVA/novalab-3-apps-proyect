@@ -1461,3 +1461,60 @@ def test_finance_insights_multitenant_isolation(client):
     assert d["largest_order"] is None
     assert d["top_customer"] is None
     assert d["top_product"] is None
+
+
+def test_finance_insights_machine_ranking(client):
+    """GET /api/finance/insights incluye ranking de máquinas por org."""
+    h = _auth(client)
+    month = _finance_month()
+    r = client.get(f"/api/finance/insights?month={month}", headers=h)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    # ranking de máquinas presente
+    assert "machines_ranking" in d
+    assert isinstance(d["machines_ranking"], list)
+    for m in d["machines_ranking"]:
+        assert "name" in m
+        assert "completed_pieces" in m
+        assert "failed_pieces" in m
+        assert "success_rate_pct" in m
+        assert "hours_printed" in m
+        assert "utilization_pct" in m
+        assert "material_grams" in m
+        assert "waste_cost_mxn" in m
+        assert "income_mxn" in m
+        assert "profit_mxn" in m
+        assert m["success_rate_pct"] == m["success_rate_pct"]  # no NaN
+    # mejor máquina
+    if d["machines_ranking"]:
+        assert d["top_machine"] is not None
+        assert d["top_machine"]["name"] == d["machines_ranking"][0]["name"]
+        assert d["top_machine"]["hours_printed"] == d["machines_ranking"][0]["hours_printed"]
+
+
+def test_finance_insights_periods(client):
+    """GET /api/finance/insights soporta periodos 30d, 90d, all."""
+    h = _auth(client)
+    month = _finance_month()
+    for period in ("current_month", "previous_month", "30d", "90d", "all"):
+        r = client.get(f"/api/finance/insights?month={month}&period={period}",
+                       headers=h)
+        assert r.status_code == 200, f"{period}: {r.text}"
+        d = r.json()
+        assert d["period"] is not None
+        assert "income" in d and "costs" in d and "profit" in d
+        assert "machines_ranking" in d
+
+
+def test_finance_insights_machines_multitenant(client):
+    """La org nueva ve máquinas vacías (aislamiento multi-tenant)."""
+    h_b, _ = _make_org(client, "Taller Máquinas",
+                       "maquinas-isla@ejemplo.mx")
+    month = _finance_month()
+    r = client.get(f"/api/finance/insights?month={month}&period=all",
+                   headers=h_b)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["machines_ranking"] == []
+    assert d["top_machine"] is None
+    assert d["income"]["current"] == 0.0

@@ -675,6 +675,33 @@ class WasteMetrics(BaseModel):
     machine_hours_billed: float  # minutos impresos / 60
 
 
+class MachinePerformance(BaseModel):
+    """Rendimiento de una impresora en un período."""
+    printer_id: int
+    name: str
+    model: str | None
+    completed_pieces: int
+    failed_pieces: int
+    success_rate_pct: float
+    hours_printed: float
+    utilization_pct: float  # % de horas impresas vs total de horas del taller
+    material_grams: float  # gramos de material consumido (exitosos)
+    waste_cost_mxn: float  # costo de merma por fallos en esta máquina
+    income_mxn: float  # ingresos atribuibles a esta máquina
+    profit_mxn: float  # ganancia neta generada por esta máquina
+
+
+class TopMachine(BaseModel):
+    """Mejor máquina del período con comparativa histórica."""
+    printer_id: int
+    name: str
+    model: str | None
+    hours_printed: float
+    income_mxn: float
+    success_rate_pct: float
+    is_historical_leader: bool
+
+
 class FinanceInsights(BaseModel):
     """Bloque de inteligencia financiera para el dashboard ejecutivo."""
     period: str  # YYYY-MM del período seleccionado
@@ -691,3 +718,5 @@ class FinanceInsights(BaseModel):
     top_customer: TopCustomer | None
     top_product: TopProduct | None
     waste_metrics: WasteMetrics
+    top_machine: TopMachine | None
+    machines_ranking: list[MachinePerformance]

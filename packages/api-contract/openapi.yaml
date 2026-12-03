@@ -1356,6 +1356,13 @@ paths:
           schema:
             type: string
             pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [current_month, previous_month, 30d, 90d, all]
+            default: current_month
       responses:
         '200':
           description: Bloque de inteligencia financiera para el dashboard ejecutivo
@@ -2738,6 +2745,65 @@ components:
           nullable: true
         waste_metrics:
           $ref: '#/components/schemas/WasteMetrics'
+        top_machine:
+          $ref: '#/components/schemas/TopMachine'
+          nullable: true
+        machines_ranking:
+          type: array
+          items:
+            $ref: '#/components/schemas/MachinePerformance'
+
+    MachinePerformance:
+      type: object
+      required: [printer_id, name, completed_pieces, failed_pieces, success_rate_pct, hours_printed, utilization_pct, material_grams, waste_cost_mxn, income_mxn, profit_mxn]
+      properties:
+        printer_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        model:
+          type: string
+          nullable: true
+        completed_pieces:
+          type: integer
+        failed_pieces:
+          type: integer
+        success_rate_pct:
+          type: number
+        hours_printed:
+          type: number
+        utilization_pct:
+          type: number
+        material_grams:
+          type: number
+        waste_cost_mxn:
+          type: number
+        income_mxn:
+          type: number
+        profit_mxn:
+          type: number
+
+    TopMachine:
+      type: object
+      required: [printer_id, name, hours_printed, income_mxn, success_rate_pct]
+      properties:
+        printer_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        model:
+          type: string
+          nullable: true
+        hours_printed:
+          type: number
+        income_mxn:
+          type: number
+        success_rate_pct:
+          type: number
+        is_historical_leader:
+          type: boolean
 
     Expense:
       type: object
