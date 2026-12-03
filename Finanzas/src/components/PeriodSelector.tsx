@@ -106,4 +106,4 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
         </div>
       </div>
     </div>
-  );
+  );}
