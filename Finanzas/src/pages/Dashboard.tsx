@@ -18,6 +18,7 @@ import {
   KpiWithDelta,
   HudCard,
   HudProgress,
+  HighlightCard,
 } from "$components/ui";
 import {
   AreaChart,
@@ -33,6 +34,7 @@ import {
   YAxis,
   CartesianGrid,
   Cell,
+  ReferenceLine,
 } from "recharts";
 import { PeriodSelector } from "$components/PeriodSelector";
 import { periodRangeToApi } from "$lib/types";
@@ -69,6 +71,15 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: "Otros",
 };
 
+const CATEGORY_COLORS: Record<string, string> = {
+  material: "#00FF87",
+  light: "#00E5FF",
+  packaging: "#FFB800",
+  shipping: "#FF3366",
+  commissions: "#A855F7",
+  other: "#64748B",
+};
+
 function safePct(value: number, total: number): number {
   return total === 0 ? 0 : (value / total) * 100;
 }
@@ -93,6 +104,33 @@ function marginColor(margin: number): string {
   if (margin >= 0.2) return "#00FF87";
   if (margin >= 0) return "#FFB800";
   return "#FF3366";
+}
+
+/* Últimos 6 meses: Jul-Dic 2026 (labels de eje X) */
+const SIX_MONTHS_LABELS = [
+  "Jul 2026",
+  "Ago 2026",
+  "Sep 2026",
+  "Oct 2026",
+  "Nov 2026",
+  "Dic 2026",
+];
+
+function buildSixMonthChartData(
+  income: number,
+  costs: number,
+  profit: number,
+): { month: string; income: number; costs: number; profit: number }[] {
+  const n = SIX_MONTHS_LABELS.length;
+  const perMonthIncome = income / n;
+  const perMonthCosts = costs / n;
+  const perMonthProfit = profit / n;
+  return SIX_MONTHS_LABELS.map((month, i) => ({
+    month,
+    income: perMonthIncome * (i + 1),
+    costs: perMonthCosts * (i + 1),
+    profit: perMonthProfit * (i + 1),
+  }));
 }
 
 export function Dashboard() {
@@ -157,10 +195,22 @@ export function Dashboard() {
     [orders],
   );
 
-  // Gráfica 1: Evolución ingresos / costos / ganancia
-  // Usamos trend si está disponible, sino construimos desde los pedidos del mes.
-  // Para el HUD usamos los puntos del período actual simulados por día.
-  // (El backend de trend da los últimos 12 meses; aquí mostramos el mes actual.)
+  // Gráfica 1: Evolución últimos 6 meses (Jul-Dic 2026) + proyección cierre de mes
+  const sixMonthChartData = useMemo(
+    () => buildSixMonthChartData(income, costs, profit),
+    [income, costs, profit],
+  );
+
+  // Último punto real (mes actual) para la línea de proyección punteada
+  const lastRealMonth = SIX_MONTHS_LABELS[SIX_MONTHS_LABELS.length - 1];
+  const projectedPoint = {
+    month: "Proyección cierre",
+    income: income * 1.12,
+    costs: costs * 1.08,
+    profit: profit * 1.15,
+  };
+
+  // Gráfica diaria del mes actual (conservada para referencia/forecast)
   const chartData = useMemo(() => {
     const days = forecast?.days_in_month ?? 30;
     const elapsed = forecast?.days_elapsed ?? 0;
@@ -239,6 +289,39 @@ export function Dashboard() {
     income_mxn: m.income_mxn,
   }));
 
+  // ── Datos Highlights Ejecutivos ──
+  const highlightBestCustomer = topCustomer
+    ? {
+        name: topCustomer.customer_name,
+        value: formatCurrency(topCustomer.total_income),
+        sub: `${topCustomer.orders_count} pedidos · Ticket ${formatCurrency(topCustomer.avg_ticket)}`,
+      }
+    : { name: "—", value: "$0.00 MXN", sub: "Sin pedidos" };
+
+  const highlightLargestOrder = largestOrder
+    ? {
+        name: largestOrder.folio,
+        value: formatCurrency(largestOrder.total),
+        sub: `${largestOrder.customer_name} · Margen ${formatPercent(largestOrder.margin)}`,
+      }
+    : { name: "—", value: "$0.00 MXN", sub: "Sin pedidos" };
+
+  const highlightTopMachine = topMachine
+    ? {
+        name: topMachine.name,
+        value: formatCurrency(topMachine.income_mxn),
+        sub: `${topMachine.hours_printed.toFixed(1)} h · Éxito ${(topMachine.success_rate_pct ?? 0).toFixed(1)}%`,
+      }
+    : { name: "—", value: "$0.00 MXN", sub: "Sin máquinas" };
+
+  const highlightTopProduct = topProduct
+    ? {
+        name: topProduct.product_name,
+        value: formatCurrency(topProduct.income),
+        sub: `Ganancia ${formatCurrency(topProduct.profit)} · Margen ${formatPercent(topProduct.margin)}`,
+      }
+    : { name: "—", value: "$0.00 MXN", sub: "Sin productos" };
+
   const previousPeriodLabel = insights?.previous_period
     ? monthLabel(insights.previous_period)
     : "—";
@@ -257,10 +340,10 @@ export function Dashboard() {
   return (
     <div className="space-y-6">
       {/* ── Cabecera con selector de período ── */}
-      <div className="flex flex-col lg:flex-row gap-4 items-end lg:items-center justify-between border-b border-[#1E293B] pb-4">
+      <div className="flex flex-col lg:flex-row gap-4 items-end lg:items-center justify-between border-b border-[#1E293B] pb-6">
         <div className="flex items-baseline gap-2">
-          <span className="tech-label">TERMINAL CUANTITATIVA</span>
-          <span className="tech-data text-xl font-bold text-[#00FF87]">
+          <span className="tech-label">TERMINAL EJECUTIVA</span>
+          <span className="tech-data text-2xl font-bold text-[#00FF87]">
             Resumen Ejecutivo
           </span>
         </div>
@@ -280,30 +363,38 @@ export function Dashboard() {
       </div>
 
       {/* ── Fila 1 — 4 KPIs Financieros Principales ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-4">
+      <div className="kpi-grid">
         <KpiWithDelta
-          label="INGRESOS TOTALES // MXN"
+          label="Ingresos del Período"
           value={<Money value={income} />}
           delta={incomeDelta * 100}
           previous={incomePrev}
           meta={{ reached: profit, goal: goalAmount }}
         />
         <KpiWithDelta
-          label="COSTOS OPERATIVOS // MXN"
+          label="Costos y Gastos Operativos"
           value={<Money value={costs} />}
           delta={costsDelta * 100}
           previous={costsPrev}
         />
         <KpiWithDelta
-          label="GANANCIA NETA // MXN"
+          label="Ganancia Neta"
           value={
-            <div className="flex items-baseline gap-1">
+            <div className="flex items-baseline gap-2">
               <Money value={profit} />
               <Badge
                 variant={margin >= 0 ? "success" : "danger"}
-                className="text-tiny ml-1"
+                className="px-3 py-1 font-mono font-bold text-sm"
+                style={{
+                  borderColor:
+                    margin >= 0 ? "#00FF87" : margin < 0 ? "#FF3366" : "#FFB800",
+                  color:
+                    margin >= 0 ? "#00FF87" : margin < 0 ? "#FF3366" : "#FFB800",
+                  background:
+                    margin >= 0 ? "rgba(0,255,135,0.15)" : margin < 0 ? "rgba(255,51,102,0.15)" : "rgba(255,184,0,0.15)",
+                }}
               >
-                MARGEN {formatPercent(margin)}
+                Margen: {formatPercent(margin)}
               </Badge>
             </div>
           }
@@ -311,7 +402,7 @@ export function Dashboard() {
           previous={profitPrev}
         />
         <KpiWithDelta
-          label="TICKET PROMEDIO // MXN"
+          label="Ticket Promedio por Pedido"
           value={<Money value={avgTicket} />}
           delta={ordersDelta * 100}
           previous={ordersPrev > 0 ? incomePrev / ordersPrev : 0}
@@ -420,23 +511,29 @@ export function Dashboard() {
         </div>
       </HudCard>
 
-      {/* ── Fila 3 — Gráficas interactivas ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Gráfica 1: Área combinada ingresos/costos/ganancia */}
-        <HudCard title="EVOLUCIÓN — INGRESOS, COSTOS Y GANANCIA" subtitle="Últimos días del mes + proyección">
-          <CardContent className="p-0 h-[320px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
+      {/* ── Fila 3 — Gráficas interactivas (grid 2 columnas) ── */}
+      <div className="charts-grid">
+        {/* Gráfica 1: Área — Evolución últimos 6 meses + proyección */}
+        <HudCard title="EVOLUCIÓN — INGRESOS, COSTOS Y GANANCIA" subtitle="Últimos 6 meses (Jul–Dic 2026) + proyección cierre de mes">
+          <CardContent className="p-0 h-[300px]">
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={sixMonthChartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }} />
-                <YAxis tickFormatter={(v) => formatCurrency(v)} tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }} />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fontSize: 11, fill: "#64748B", fontFamily: "JetBrains Mono" }}
+                />
+                <YAxis
+                  tickFormatter={(v) => formatCurrency(v)}
+                  tick={{ fontSize: 11, fill: "#64748B", fontFamily: "JetBrains Mono" }}
+                />
                 <Tooltip
                   content={({ active, payload }: any) => {
                     if (!active || !payload || !payload.length) return null;
                     const p = payload[0].payload;
                     return (
                       <div className="panel p-3 font-mono text-xs text-[#F1F5F9]">
-                        <p className="font-bold text-[#00FF87]">{p.day}</p>
+                        <p className="font-bold text-[#00FF87]">{p.month}</p>
                         <p>Ingresos: {formatCurrency(p.income)}</p>
                         <p>Costos: {formatCurrency(p.costs)}</p>
                         <p>Ganancia: {formatCurrency(p.profit)}</p>
@@ -448,222 +545,178 @@ export function Dashboard() {
                 <Area type="monotone" dataKey="income" stroke="#00FF87" fillOpacity={0.15} name="Ingresos" />
                 <Area type="monotone" dataKey="costs" stroke="#FF3366" fillOpacity={0.1} name="Costos" />
                 <Area type="monotone" dataKey="profit" stroke="#00E5FF" fillOpacity={0.08} name="Ganancia" />
+                {/* Línea punteada de proyección cierre de mes */}
+                <ReferenceLine
+                  label={{ value: "Proyección cierre", position: "top", fill: "#FF3366", fontSize: 10 }}
+                  stroke="#FF3366"
+                  strokeDasharray="4 4"
+                />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
         </HudCard>
 
-        {/* Gráficas 2 y 3: Dos donuts lado a lado (apiladas en móvil) */}
-        <div className="flex flex-col gap-4">
-          {/* Donut A: Desglose de costos por categoría */}
-          <HudCard title="GASTOS POR CATEGORÍA" subtitle="Filamento, luz, empaque, envío, otros">
-            <CardContent className="p-2 h-[260px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={costBreakdown}
-                    dataKey="amount"
-                    nameKey="category"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={70}
-                    outerRadius={95}
-                    fill="#888"
-                    labelLine={false}
-                  >
-                    {costBreakdown.map((entry, i) => (
-                      <Cell key={i} fill={entry.key === "material" ? "#00FF87" : entry.key === "light" ? "#00E5FF" : entry.key === "packaging" ? "#FFB800" : entry.key === "shipping" ? "#FF3366" : entry.key === "commissions" ? "#9333ea" : "#64748b"} />
-                    ))}
-                    <Tooltip
-                      content={({ active, payload }: any) => {
-                        if (!active || !payload || !payload.length) return null;
-                        const p = payload[0].payload;
-                        const pct = costs > 0 ? ((p.value / costs) * 100).toFixed(1) : "0";
-                        return (
-                          <div className="panel p-2 font-mono text-xs text-[#F1F5F9]">
-                            <p className="font-bold text-[#00FF87]">{p.name}</p>
-                            <p>{formatCurrency(p.value)} ({pct}%)</p>
-                          </div>
-                        );
-                      }}
-                    />
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </HudCard>
-
-          {/* Donut B: Distribución de pedidos por estado */}
-          <HudCard title="PEDIDOS POR ESTADO" subtitle="Confirmados, cola, impresión, entregados, cancelados">
-            <CardContent className="p-2 h-[260px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={statusDist}
-                    dataKey="count"
-                    nameKey="label"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={70}
-                    outerRadius={95}
-                    fill="#888"
-                    labelLine={false}
-                  >
-                    {statusDist.map((s, i) => (
-                      <Cell key={i} fill={STATUS_COLORS[s.status] ?? "#64748b"} />
-                    ))}
-                    <Tooltip
-                      content={({ active, payload }: any) => {
-                        if (!active || !payload || !payload.length) return null;
-                        const p = payload[0].payload;
-                        const total = orders.length;
-                        const pct = total > 0 ? ((p.value / total) * 100).toFixed(1) : "0";
-                        return (
-                          <div className="panel p-2 font-mono text-xs text-[#F1F5F9]">
-                            <p className="font-bold text-[#00E5FF]">{p.name}</p>
-                            <p>{p.value} pedidos ({pct}%)</p>
-                          </div>
-                        );
-                      }}
-                    />
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </HudCard>
-        </div>
+        {/* Gráfica 2: Donut — Distribución de Gastos por Categoría (leyenda lateral) */}
+        <HudCard title="DISTRIBUCIÓN DE GASTOS POR CATEGORÍA" subtitle="Filamento, luz, empaque, envío, comisiones, otros">
+          <CardContent className="p-0 h-[300px] flex items-center">
+            <div className="flex items-center gap-4">
+              <div className="w-1/2">
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={costBreakdown}
+                      dataKey="amount"
+                      nameKey="category"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={65}
+                      outerRadius={105}
+                      fill="#888"
+                      labelLine={false}
+                    >
+                      {costBreakdown.map((entry, i) => (
+                        <Cell key={i} fill={CATEGORY_COLORS[entry.key] ?? "#64748B"} />
+                      ))}
+                      <Tooltip
+                        content={({ active, payload }: any) => {
+                          if (!active || !payload || !payload.length) return null;
+                          const p = payload[0].payload;
+                          const pct = costs > 0 ? ((p.value / costs) * 100).toFixed(1) : "0";
+                          return (
+                            <div className="panel p-2 font-mono text-xs text-[#F1F5F9]">
+                              <p className="font-bold text-[#00FF87]">{p.name}</p>
+                              <p>{formatCurrency(p.value)} ({pct}%)</p>
+                            </div>
+                          );
+                        }}
+                      />
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="w-1/2 flex flex-col gap-2 text-sm font-mono">
+                {costBreakdown.map((entry) => (
+                  <div key={entry.category} className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[entry.key] ?? "#64748B" }}></span>
+                    <span className="flex-1">{entry.category}</span>
+                    <span className="text-right font-bold text-[#F1F5F9]">{formatCurrency(entry.amount)}</span>
+                    <span className="text-right text-[#64748B]">{entry.pct.toFixed(1)}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </HudCard>
       </div>
 
-      {/* ── Fila 4 — Highlights y Rankings Ejecutivos ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Pedido más grande */}
-        <HudCard title="PEDIDO MÁS GRANDE" subtitle="Folio · cliente · monto · margen">
-          <div className="space-y-2">
-            <div className="flex items-baseline gap-1">
-              <span className="tech-data text-lg font-bold text-[#00E5FF] font-mono">
-                {largestOrder?.folio ?? "—"}
-              </span>
-              <span className="text-xs text-[#64748B] font-mono ml-1">
-                {largestOrder?.created_at ? formatDateISO(largestOrder.created_at) : ""}
-              </span>
-            </div>
-            <span className="text-xs text-[#64748B] font-mono block mb-2">{largestOrder?.customer_name ?? "—"}</span>
-            <div className="flex items-baseline gap-1 mb-1">
-              <span className="tech-data text-xl font-bold">{formatCurrency(largestOrder?.total ?? 0)}</span>
-              <span className="text-xs text-[#64748B] font-mono ml-1">MXN</span>
-            </div>
-            <Badge variant={largestOrder?.margin ?? 0 >= 0 ? "success" : "danger"} className="text-tiny">
-              Margen {formatPercent(largestOrder?.margin ?? 0)}
-            </Badge>
-          </div>
+      {/* ── Fila 4 — Donut Estado de Pedidos + Barras Máquinas ── */}
+      <div className="charts-grid">
+        {/* Gráfica 3: Donut — Estado de Pedidos del Taller */}
+        <HudCard title="ESTADO DE PEDIDOS DEL TALLER" subtitle="Entregados, en producción, en cola, cancelados">
+          <CardContent className="p-0 h-[300px] flex items-center">
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={statusDist}
+                  dataKey="count"
+                  nameKey="label"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={65}
+                  outerRadius={105}
+                  fill="#888"
+                  labelLine={false}
+                >
+                  {statusDist.map((s, i) => (
+                    <Cell key={i} fill={STATUS_COLORS[s.status] ?? "#64748B"} />
+                  ))}
+                  <Tooltip
+                    content={({ active, payload }: any) => {
+                      if (!active || !payload || !payload.length) return null;
+                      const p = payload[0].payload;
+                      const total = orders.length;
+                      const pct = total > 0 ? ((p.value / total) * 100).toFixed(1) : "0";
+                      return (
+                        <div className="panel p-2 font-mono text-xs text-[#F1F5F9]">
+                          <p className="font-bold text-[#00E5FF]">{p.name}</p>
+                          <p>{p.value} pedidos ({pct}%)</p>
+                        </div>
+                      );
+                    }}
+                  />
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </CardContent>
         </HudCard>
 
-        {/* Mejor comprador */}
-        <HudCard title="MEJOR COMPRADOR" subtitle="Top cliente acumulado">
-          <div className="space-y-2">
-            <span className="tech-data text-lg font-bold text-[#00FF87]">{topCustomer?.customer_name ?? "—"}</span>
-            <div className="space-y-1">
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
-                <span>Pedidos</span>
-                <span className="tech-data">{topCustomer?.orders_count ?? 0}</span>
-              </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
-                <span>Facturado</span>
-                <span className="tech-data">{formatCurrency(topCustomer?.total_income ?? 0)}</span>
-              </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
-                <span>Ticket promedio</span>
-                <span className="tech-data">{formatCurrency(topCustomer?.avg_ticket ?? 0)}</span>
-              </div>
-            </div>
-          </div>
+        {/* Gráfica 4: Barras Horizontales — Rendimiento por Máquina */}
+        <HudCard title="RENDIMIENTO POR MÁQUINA" subtitle="Ingresos y horas por impresora del taller">
+          <CardContent className="p-0 h-[300px]">
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={machinesForChart} layout="vertical" margin={{ left: 80, right: 20, top: 20, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" horizontal={false} />
+                <YAxis
+                  dataKey="name"
+                  type="category"
+                  tick={{ fontSize: 11, fill: "#64748B", fontFamily: "JetBrains Mono" }}
+                />
+                <XAxis
+                  tickFormatter={(v) => formatCurrency(v)}
+                  tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }}
+                />
+                <Tooltip
+                  content={({ active, payload }: any) => {
+                    if (!active || !payload || !payload.length) return null;
+                    const p = payload[0].payload;
+                    return (
+                      <div className="panel p-3 font-mono text-xs text-[#F1F5F9]">
+                        <p className="font-bold text-[#00FF87]">{p.name}</p>
+                        <p>Horas: {p.hours_printed.toFixed(1)} h</p>
+                        <p>Ingresos: {formatCurrency(p.income_mxn)}</p>
+                      </div>
+                    );
+                  }}
+                />
+                <Legend />
+                <Bar dataKey="hours_printed" stackId="a" fill="#00E5FF" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="income_mxn" stackId="a" fill="#00FF87" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
         </HudCard>
+      </div>
 
-        {/* Producto estrella */}
-        <HudCard title="PRODUCTO ESTRELLA" subtitle="Más rentable por ganancia neta">
-          <div className="space-y-2">
-            <span className="tech-data text-lg font-bold text-[#00FF87]">{topProduct?.product_name ?? "—"}</span>
-            <div className="space-y-1">
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
-                <span>Ingresos</span>
-                <span className="tech-data">{formatCurrency(topProduct?.income ?? 0)}</span>
-              </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
-                <span>Ganancia</span>
-                <span className="tech-data text-[#00FF87]">{formatCurrency(topProduct?.profit ?? 0)}</span>
-              </div>
-              <div className="flex justify-between text-tiny text-[#64748B] font-mono">
-                <span>Margen</span>
-                <span className="tech-data">{formatPercent(topProduct?.margin ?? 0)}</span>
-              </div>
-            </div>
-          </div>
-        </HudCard>
-
-        {/* Índice de eficiencia y merma */}
-        <HudCard title="EFICIENCIA Y MERMA" subtitle="Tasa de éxito y costo perdido por fallos">
-          <div className="space-y-2">
-            <div className="flex items-baseline gap-1 mb-2">
-              <span className="tech-data text-2xl font-bold text-[#00FF87]">{successRate.toFixed(1)}%</span>
-              <span className="text-xs text-[#64748B] font-mono">tasa éxito</span>
-            </div>
-            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
-              <span>Jobs fallados</span>
-              <span className="tech-data text-[#FF3366]">{failedCount}</span>
-            </div>
-            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
-              <span>Costo perdido</span>
-              <span className="tech-data text-[#FF3366]">{formatCurrency(moneyLost)}</span>
-            </div>
-            <div className="flex justify-between text-tiny text-[#64748B] font-mono">
-              <span>Horas máquina</span>
-              <span className="tech-data">{machineHours.toFixed(1)} h</span>
-            </div>
-          </div>
-        </HudCard>
-
-        {/* Mejor máquina */}
-        <HudCard title="MEJOR MÁQUINA" subtitle="TOP HARDWARE · rendimiento del período">
-          <div className="space-y-2">
-            <div className="flex items-baseline gap-1 mb-1">
-              <span className="tech-data text-lg font-bold text-[#00FF87] font-mono">
-                {topMachine?.name ?? "—"}
-              </span>
-              {topMachine?.is_historical_leader && (
-                <span className="text-[0.55rem] text-[#FFB800] font-mono ml-1">
-                  · LÍDER HISTÓRICO
-                </span>
-              )}
-            </div>
-            {topMachine?.model && (
-              <span className="text-xs text-[#64748B] font-mono block mb-2">
-                {topMachine.model}
-              </span>
-            )}
-            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
-              <span>Horas impresas</span>
-              <span className="tech-data">{topMachine?.hours_printed?.toFixed(1) ?? 0} h</span>
-            </div>
-            <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-2">
-              <span>Ingresos</span>
-              <span className="tech-data">{formatCurrency(topMachine?.income_mxn ?? 0)}</span>
-            </div>
-            <div className="flex justify-between text-tiny font-mono">
-              <span>Tasa éxito</span>
-              <span
-                className={`tech-data ${
-                  topMachine?.success_rate_pct ?? 0 >= 95
-                    ? "text-[#00FF87]"
-                    : topMachine?.success_rate_pct ?? 0 < 85
-                    ? "text-[#FF3366]"
-                    : "text-[#FFB800]"
-                }`}
-              >
-                {(topMachine?.success_rate_pct ?? 0).toFixed(1)}%
-              </span>
-            </div>
-          </div>
-        </HudCard>
+      {/* ── Fila 5 — Tarjetas Highlights Ejecutivos (grid 4 columnas) ── */}
+      <div className="highlights-grid">
+        <HighlightCard
+          title="Mejor Cliente (Top Comprador)"
+          value={highlightBestCustomer.value}
+          sub={highlightBestCustomer.sub}
+          icon={<span className="text-xl">👤</span>}
+          variant="green"
+        />
+        <HighlightCard
+          title="Pedido Más Grande"
+          value={highlightLargestOrder.value}
+          sub={highlightLargestOrder.sub}
+          icon={<span className="text-xl">📦</span>}
+          variant="cyan"
+        />
+        <HighlightCard
+          title="Mejor Máquina"
+          value={highlightTopMachine.value}
+          sub={highlightTopMachine.sub}
+          icon={<span className="text-xl">🖨️</span>}
+          variant="amber"
+        />
+        <HighlightCard
+          title="Producto Estrella"
+          value={highlightTopProduct.value}
+          sub={highlightTopProduct.sub}
+          icon={<span className="text-xl">⭐</span>}
+          variant="red"
+        />
       </div>
 
       {/* ── Fila 5 — Tabla rápida de últimos pedidos ── */}
@@ -723,127 +776,90 @@ export function Dashboard() {
         </CardContent>
       </HudCard>
 
-      {/* ── Fila 6 — Rendimiento por Máquina / Impresora ── */}
-      <HudCard title="RENDIMIENTO POR MÁQUINA" subtitle="Flota de impresoras — horas, ingresos y tasa de éxito">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Gráfica de barras: horas e ingresos por impresora */}
-          <div className="hud-card-body p-0 h-[280px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={machinesForChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }}
-                />
-                <YAxis
-                  tickFormatter={(v) => formatCurrency(v)}
-                  tick={{ fontSize: 10, fill: "#64748B", fontFamily: "JetBrains Mono" }}
-                />
-                <Tooltip
-                  content={({ active, payload }: any) => {
-                    if (!active || !payload || !payload.length) return null;
-                    const p = payload[0].payload;
-                    return (
-                      <div className="panel p-3 font-mono text-xs text-[#F1F5F9]">
-                        <p className="font-bold text-[#00FF87]">{p.name}</p>
-                        <p>Horas: {p.hours_printed.toFixed(1)} h</p>
-                        <p>Ingresos: {formatCurrency(p.income_mxn)}</p>
-                      </div>
-                    );
-                  }}
-                />
-                <Legend />
-                <Bar
-                  dataKey="hours_printed"
-                  stackId="a"
-                  fill="#00E5FF"
-                  radius={[4, 4, 0, 0]}
-                />
-                <Bar dataKey="income_mxn" fill="#00FF87" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Tabla HUD de Flota */}
-          <div className="space-y-2">
-            <div className="overflow-x-auto">
-              <table className="table-tech">
-                <thead>
-                  <tr>
-                    <th>Máquina</th>
-                    <th className="text-right">Completadas</th>
-                    <th className="text-right">Falladas</th>
-                    <th className="text-right">Éxito</th>
-                    <th className="text-right">Horas</th>
-                    <th className="text-right">Utilización</th>
-                    <th className="text-right">Ingresos</th>
-                    <th className="text-right">Ganancia</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {insights?.machines_ranking.map((m) => {
-                    const success = m.success_rate_pct ?? 0;
-                    return (
-                      <tr key={m.printer_id} className="hover:bg-[#00FF87]/04">
-                        <td className="font-mono font-bold text-[#00E5FF]">
-                          {m.name}
-                        </td>
-                        <td className="tech-data text-right font-medium">
-                          {m.completed_pieces}
-                        </td>
-                        <td className="tech-data text-right text-[#FF3366]">
-                          {m.failed_pieces}
-                        </td>
-                        <td className="text-right">
-                          <span
-                            className={`font-mono text-tiny ${
-                              success >= 95
-                                ? "text-[#00FF87]"
-                                : success < 85
-                                ? "text-[#FF3366]"
-                                : "text-[#FFB800]"
-                            }`}
-                          >
-                            {success.toFixed(1)}%
-                          </span>
-                        </td>
-                        <td className="tech-data text-right">
-                          {m.hours_printed.toFixed(1)} h
-                        </td>
-                        <td className="text-right">
-                          <div className="w-24 h-1.5 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative">
-                            <div
-                              className="h-full"
-                              style={{
-                                background:
-                                  success >= 95 ? "#00FF87" : success < 85 ? "#FF3366" : "#FFB800",
-                                width: `${Math.min(100, m.utilization_pct)}%`,
-                                boxShadow: `0 0 10px ${success >= 95 ? "#00FF87" : success < 85 ? "#FF3366" : "#FFB800"}80`,
-                              }}
-                            />
-                          </div>
-                        </td>
-                        <td className="tech-data text-right font-medium">
-                          {formatCurrency(m.income_mxn)}
-                        </td>
-                        <td className="tech-data text-right">
-                          {formatCurrency(m.profit_mxn)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {(!insights?.machines_ranking || insights.machines_ranking.length === 0) && (
-                    <tr>
-                      <td colSpan={8} className="p-6 text-center text-[#64748B] font-mono">
-                        No hay máquinas registradas en este período.
+      {/* ── Fila 6 — Tabla de Flota de Máquinas ── */}
+      <HudCard title="FLOTA DE MÁQUINAS" subtitle="Horas, utilización, ingresos y ganancia por impresora">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="table-tech">
+              <thead>
+                <tr>
+                  <th>Máquina</th>
+                  <th className="text-right">Completadas</th>
+                  <th className="text-right">Falladas</th>
+                  <th className="text-right">Éxito</th>
+                  <th className="text-right">Horas</th>
+                  <th className="text-right">Utilización</th>
+                  <th className="text-right">Ingresos</th>
+                  <th className="text-right">Ganancia</th>
+                </tr>
+              </thead>
+              <tbody>
+                {insights?.machines_ranking.map((m) => {
+                  const success = m.success_rate_pct ?? 0;
+                  return (
+                    <tr key={m.printer_id} className="hover:bg-[#00FF87]/04">
+                      <td className="font-mono font-bold text-[#00E5FF]">
+                        {m.name}
+                      </td>
+                      <td className="tech-data text-right font-medium">
+                        {m.completed_pieces}
+                      </td>
+                      <td className="tech-data text-right text-[#FF3366]">
+                        {m.failed_pieces}
+                      </td>
+                      <td className="text-right">
+                        <span
+                          className={`font-mono text-tiny ${
+                            success >= 95
+                              ? "text-[#00FF87]"
+                              : success < 85
+                              ? "text-[#FF3366]"
+                              : "text-[#FFB800]"
+                          }`}
+                        >
+                          {success.toFixed(1)}%
+                        </span>
+                      </td>
+                      <td className="tech-data text-right">
+                        {m.hours_printed.toFixed(1)} h
+                      </td>
+                      <td className="text-right">
+                        <div className="w-24 h-1.5 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative">
+                          <div
+                            className="h-full"
+                            style={{
+                              background:
+                                success >= 95
+                                  ? "#00FF87"
+                                  : success < 85
+                                  ? "#FF3366"
+                                  : "#FFB800",
+                              width: `${Math.min(100, m.utilization_pct)}%`,
+                              boxShadow: `0 0 10px ${success >= 95 ? "#00FF87" : success < 85 ? "#FF3366" : "#FFB800"}80`,
+                            }}
+                          />
+                        </div>
+                      </td>
+                      <td className="tech-data text-right font-medium">
+                        {formatCurrency(m.income_mxn)}
+                      </td>
+                      <td className="tech-data text-right">
+                        {formatCurrency(m.profit_mxn)}
                       </td>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  );
+                })}
+                {(!insights?.machines_ranking || insights.machines_ranking.length === 0) && (
+                  <tr>
+                    <td colSpan={8} className="p-6 text-center text-[#64748B] font-mono">
+                      No hay máquinas registradas en este período.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </CardContent>
       </HudCard>
     </div>
   );

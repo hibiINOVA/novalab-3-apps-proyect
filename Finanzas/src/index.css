@@ -553,12 +553,17 @@ textarea {
   color: var(--text-muted);
 }
 
-/* ── KPI cards ── */
+/* ── KPI cards (layout ejecutivo: nunca se apilan en una sola columna en escritorio) ── */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
   margin-bottom: 30px;
+}
+@media (min-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 .kpi-card {
   background: var(--bg-panel);
@@ -584,8 +589,8 @@ textarea {
 }
 .kpi-value {
   font-family: var(--font-mono);
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 2.25rem; /* 36px */
+  font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -843,6 +848,126 @@ select { appearance: none; cursor: pointer; }
 .block { display: block; }
 .inline-flex { display: inline-flex; }
 .flex-1 { flex: 1; }
+
+/* ── Títulos de sección ejecutivos ── */
+.section-title-exec {
+  font-family: var(--font-heading);
+  font-size: 1.125rem; /* 18px */
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.section-sub-exec {
+  font-family: var(--font-tech);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+/* ── Charts grid (2 columnas) ── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  .charts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ── Tarjetas Highlights Ejecutivos (grid 4 columnas) ── */
+.highlights-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .highlights-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.highlight-card {
+  background: var(--bg-panel);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.highlight-card:hover {
+  border-color: rgba(0, 255, 135, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(0, 255, 135, 0.06);
+}
+.highlight-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.highlight-icon.green { background: rgba(0, 255, 135, 0.15); color: var(--neon-green); border: 1px solid rgba(0, 255, 135, 0.35); }
+.highlight-icon.cyan { background: rgba(0, 229, 255, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 229, 255, 0.35); }
+.highlight-icon.amber { background: rgba(255, 184, 0, 0.15); color: var(--neon-amber); border: 1px solid rgba(255, 184, 0, 0.35); }
+.highlight-icon.red { background: rgba(255, 42, 95, 0.15); color: var(--neon-red); border: 1px solid rgba(255, 42, 95, 0.35); }
+.highlight-title {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.highlight-value {
+  font-family: var(--font-mono);
+  font-size: 2.25rem; /* 36px */
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.highlight-sub {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ── Selector de período: etiquetas separadas del input ── */
+.period-labels {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.period-label-base {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.period-label-ref {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
 
 /* ── Utilidades de borde y radius ── */
 .border { border: 1px solid var(--border-subtle); }

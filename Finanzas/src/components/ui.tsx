@@ -169,6 +169,38 @@ export function KpiCard({
   );
 }
 
+/* ── Tarjeta Highlight Ejecutivo (icono + cifra grande) ── */
+export function HighlightCard({
+  className,
+  title,
+  value,
+  sub,
+  icon,
+  variant = "green",
+}: {
+  className?: string;
+  title: string;
+  value: React.ReactNode;
+  sub?: React.ReactNode;
+  icon: React.ReactNode;
+  variant?: "green" | "cyan" | "amber" | "red";
+}) {
+  const variantMap: Record<string, string> = {
+    green: "highlight-icon green",
+    cyan: "highlight-icon cyan",
+    amber: "highlight-icon amber",
+    red: "highlight-icon red",
+  };
+  return (
+    <div className={`highlight-card ${className ?? ""}`}>
+      <div className={`${variantMap[variant]}`}>{icon}</div>
+      <span className="highlight-title">{title}</span>
+      <div className="highlight-value">{value}</div>
+      {sub && <span className="highlight-sub">{sub}</span>}
+    </div>
+  );
+}
+
 /* ── KPI con badge comparativo vs período anterior ── */
 export function KpiWithDelta({
   className,
@@ -258,11 +290,9 @@ export function HudCard({
     <div className={`hud-card ${className ?? ""}`} style={{ "--hud-accent": color } as React.CSSProperties}>
       {title && (
         <div className="hud-card-header flex items-baseline gap-2 pb-2 border-b border-[#1E293B]">
-          <span className="tech-label text-tiny">{title}</span>
+          <span className="section-title-exec">{title}</span>
           {subtitle && (
-            <span className="tech-data text-smaller text-[#64748B]">
-              {subtitle}
-            </span>
+            <span className="section-sub-exec">{subtitle}</span>
           )}
         </div>
       )}

@@ -82,8 +82,8 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
             );
           })}
         </div>
-        <div className="mt-3 flex items-end gap-2">
-          <span className="tech-label text-smaller">Mes base</span>
+        <div className="mt-3 period-labels">
+          <span className="period-label-base">Mes base</span>
           <input
             type="month"
             value={month}
@@ -96,11 +96,9 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
               onChange("current_month", m);
             }}
             className="input-tech text-xs"
-            style={{ width: "160px" }}
+            style={{ width: "170px" }}
           />
-          <span className="text-tiny text-[#64748B] font-mono ml-1">
-            Mes de referencia
-          </span>
+          <span className="period-label-ref">Mes de referencia</span>
         </div>
       </div>
     </div>
