@@ -215,3 +215,49 @@ Queue _applyMove(
     });
   });
 }
+
+/// Rastrea `item_id -> job_id` para completar/fallar/reimprimir jobs sin
+/// depender de identificadores hardcodeados (que no existen en el backend
+/// real; los jobs reciben IDs dinámicos al iniciarse).
+///
+/// Se actualiza desde:
+///  - la respuesta de `startPrintJob` (vía [registerJob])
+///  - eventos WS `print_job.started` / `print_job.queued`
+final printJobIdsProvider =
+    NotifierProvider<PrintJobIdsController, Map<int, int>>(
+  PrintJobIdsController.new,
+);
+
+class PrintJobIdsController extends Notifier<Map<int, int>> {
+  StreamSubscription<RealtimeMessage>? _subscription;
+
+  @override
+  Map<int, int> build() {
+    final client = ref.watch(realtimeClientProvider);
+    _subscription = client.messages.listen(_onRealtimeMessage);
+    ref.onDispose(() => _subscription?.cancel());
+    return <int, int>{};
+  }
+
+  void _onRealtimeMessage(RealtimeMessage message) {
+    if (message.entity != 'print_job') return;
+    final rawItem = message.payload['item_id'];
+    final itemId = rawItem is int ? rawItem : int.tryParse('$rawItem');
+    if (itemId == null || message.entityId == null) return;
+    state = <int, int>{...state, itemId: message.entityId!};
+  }
+
+  /// Registra un job iniciado para un item (desde la respuesta de start).
+  void registerJob(int itemId, int jobId) {
+    state = <int, int>{...state, itemId: jobId};
+  }
+
+  /// Devuelve el job id más reciente conocido para un item, o `null`.
+  int? jobIdFor(int itemId) => state[itemId];
+
+  /// Elimina el tracking de un item cuando su job termina.
+  void clearJob(int itemId) {
+    final updated = <int, int>{}..addAll(state)..remove(itemId);
+    state = updated;
+  }
+}

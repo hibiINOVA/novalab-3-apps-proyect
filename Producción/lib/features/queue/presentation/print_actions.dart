@@ -9,6 +9,7 @@ import 'package:novalab_api/novalab_api.dart';
 import '../../../core/config/app_providers.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/design_tokens.dart';
+import '../queue_providers.dart';
 import '../../printers/printers_providers.dart';
 
 /// Resultado del diálogo de inicio de impresión (BE-05): confirmación
@@ -84,6 +85,9 @@ class PrintActions extends ConsumerWidget {
             ),
           );
       final jobId = job.data?.id;
+      if (jobId != null) {
+        ref.read(printJobIdsProvider.notifier).registerJob(item.id, jobId);
+      }
       final gcodeBytes = result.gcodeBytes;
       final gcodeName = result.gcodeName;
       if (gcodeBytes != null && gcodeName != null && jobId != null) {
@@ -126,17 +130,13 @@ class PrintActions extends ConsumerWidget {
   Future<void> _complete(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      // Encontrar job activo para este item? Mock simple: reintentar desde 0.
-      final queue = await ref.read(novalabApiProvider).getQueueApi().getQueue();
-      final all = <QueueItem>[];
-      all.addAll(queue.data?.unassigned ?? []);
-      queue.data?.byPrinter.forEach((_, list) => all.addAll(list));
-      final jobId = _latestJobId(ref, item);
+      final jobId = ref.read(printJobIdsProvider).jobIdFor(item.id);
       if (jobId == null) throw StateError('Sin job');
       await ref
           .read(novalabApiProvider)
           .getPrintJobsApi()
           .completePrintJob(jobId: jobId);
+      ref.read(printJobIdsProvider.notifier).clearJob(item.id);
       messenger.showSnackBar(
         const SnackBar(content: Text(AppStrings.printCompleted)),
       );
@@ -194,7 +194,7 @@ class PrintActions extends ConsumerWidget {
     if (confirmed != true) return;
 
     try {
-      final jobId = _latestJobId(ref, item);
+      final jobId = ref.read(printJobIdsProvider).jobIdFor(item.id);
       if (jobId == null) throw StateError('Sin job');
       await ref
           .read(novalabApiProvider)
@@ -205,6 +205,7 @@ class PrintActions extends ConsumerWidget {
               (b) => b..reason = controller.text.trim(),
             ),
           );
+      ref.read(printJobIdsProvider.notifier).clearJob(item.id);
       messenger.showSnackBar(
         const SnackBar(content: Text(AppStrings.printFailed)),
       );
@@ -218,12 +219,16 @@ class PrintActions extends ConsumerWidget {
   Future<void> _reprint(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final jobId = _latestJobId(ref, item);
+      final jobId = ref.read(printJobIdsProvider).jobIdFor(item.id);
       if (jobId == null) throw StateError('Sin job');
-      await ref
+      final reprinted = await ref
           .read(novalabApiProvider)
           .getPrintJobsApi()
           .reprintJob(jobId: jobId);
+      if (reprinted.data != null) {
+        ref.read(printJobIdsProvider.notifier)
+            .registerJob(item.id, reprinted.data!.id);
+      }
       messenger.showSnackBar(
         const SnackBar(content: Text(AppStrings.printReprinted)),
       );
@@ -242,19 +247,6 @@ class PrintActions extends ConsumerWidget {
       if (p.id == printerId) return p.name;
     }
     return '#$printerId';
-  }
-
-  // Nota: en mock no guardamos el mapeo item->job. Para esta app/slice usamos
-  // heurística: no expuesta. En vez de eso, empezamos con un jobId 1 como fallback
-  // razonable para las pruebas del mock? Mejor: dejamos que el backend devuelva
-  // jobId (los tests de datos usan los jobIds). Aquí, para la UI, usaremos un
-  // simplificado: al iniciar, el mock crea job; para acciones, intentamos 1..10.
-  int? _latestJobId(WidgetRef ref, QueueItem item) {
-    // fallback: el mock crea jobs con ids crecientes; para el item fallido
-    // tipicamente es el último. Optamos por no hardcodear.
-    // En pruebas, el UI no se invoca directamente; dejamos null y provocamos
-    // error que ya mostramos. Si necesitáramos, podríamos mejorar el mock.
-    return 1;
   }
 }
 
