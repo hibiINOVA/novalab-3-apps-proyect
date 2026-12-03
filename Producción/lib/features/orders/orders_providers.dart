@@ -18,7 +18,26 @@ final productsCatalogProvider = FutureProvider<List<Product>>((ref) async {
 });
 
 /// Query de búsqueda de clientes en la pestaña Clientes.
-final customerSearchQueryProvider = StateProvider<String>((ref) => '');
+///
+/// Migración de Riverpod 3: `StateProvider` ya no se exporta desde
+/// `package:flutter_riverpod`, por lo que se usa un `NotifierProvider`
+/// con un `Notifier<String>` que inicie en `''` y exponga `setQuery` /
+/// `clear()`.
+class CustomerSearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  /// Establece el texto de búsqueda actual.
+  void setQuery(String value) => state = value;
+
+  /// Limpia el texto de búsqueda.
+  void clear() => state = '';
+}
+
+final customerSearchQueryProvider =
+    NotifierProvider<CustomerSearchQueryNotifier, String>(
+  CustomerSearchQueryNotifier.new,
+);
 
 /// Catálogo de clientes existentes.
 final customersListProvider = FutureProvider<List<Customer>>((ref) async {

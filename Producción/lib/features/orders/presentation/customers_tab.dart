@@ -113,8 +113,9 @@ class CustomersTab extends ConsumerWidget {
       final phone = (c.phone ?? '').replaceAll(RegExp(r'\D'), '');
       if (phoneDigits.isNotEmpty &&
           phoneDigits.length >= 3 &&
-          phone.contains(phoneDigits))
+          phone.contains(phoneDigits)) {
         return true;
+      }
       return false;
     }).toList();
   }
@@ -129,7 +130,7 @@ class _CustomerSearchBar extends ConsumerWidget {
     final query = ref.watch(customerSearchQueryProvider);
     return TextField(
       onChanged: (value) =>
-          ref.read(customerSearchQueryProvider.notifier).state = value,
+          ref.read(customerSearchQueryProvider.notifier).setQuery(value),
       style: const TextStyle(color: DesignTokens.white, fontSize: 14),
       decoration: InputDecoration(
         filled: true,
@@ -150,7 +151,7 @@ class _CustomerSearchBar extends ConsumerWidget {
                   size: 20,
                 ),
                 onPressed: () =>
-                    ref.read(customerSearchQueryProvider.notifier).state = '',
+                    ref.read(customerSearchQueryProvider.notifier).clear(),
                 tooltip: AppStrings.customersSearchClear,
               )
             : null,

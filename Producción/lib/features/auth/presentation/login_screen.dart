@@ -6,7 +6,6 @@ import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/design_tokens.dart';
 import '../auth_providers.dart';
 import '../auth_state.dart';
-import '../data/auth_token_store.dart';
 import 'terms_modal.dart';
 
 /// Pantalla de inicio de sesión (P-01) con estética de terminal industrial.

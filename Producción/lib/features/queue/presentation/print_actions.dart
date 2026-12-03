@@ -9,8 +9,8 @@ import 'package:novalab_api/novalab_api.dart';
 import '../../../core/config/app_providers.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/design_tokens.dart';
-import '../queue_providers.dart';
 import '../../printers/printers_providers.dart';
+import '../queue_providers.dart';
 
 /// Resultado del diálogo de inicio de impresión (BE-05): confirmación
 /// explícita + G-code opcional adjunto.
