@@ -23,13 +23,13 @@
 
   const primary = $derived(brand?.primary_color ?? '#0B1120');
   const accent = $derived(brand?.accent_color ?? '#00FF87');
-  const bg = $derived(brand?.background_color ?? '#05080F');
 
   function applyTheme() {
     const root = document.documentElement;
     root.style.setProperty('--nv-primary', primary);
     root.style.setProperty('--nv-accent', accent);
-    root.style.setProperty('--nv-bg', bg);
+    // Nunca se usa background_color (podría ser #FFFFFF) como fondo de tema:
+    // rompe el contraste sobre la estética oscura Cyberpunk Industrial HUD.
     root.style.setProperty('--bg-void', '#05080F');
     root.style.setProperty('--bg-surface', '#0B1120');
     root.style.setProperty('--border-dim', '#1E293B');
