@@ -597,3 +597,97 @@ class UserStats(BaseModel):
 
 class UserStatsResponse(BaseModel):
     users: list[UserStats]
+
+
+# --- inteligencia financiera / previsiones (F-04..F-11 extendido) ------------
+class PeriodComparison(BaseModel):
+    """Comparativa de un período contra el anterior con delta porcentual."""
+    current: float
+    previous: float
+    delta_pct: float  # (current - previous) / previous; 0.0 si previous == 0
+
+
+class CurrentMonthForecast(BaseModel):
+    """Cierre estimado del mes actual por run-rate + pedidos en cola."""
+    days_elapsed: int
+    days_in_month: int
+    run_rate_daily: float  # ingreso medio por día transcurrido
+    projected_income: float  # run_rate_daily * días del mes
+    pending_orders_income: float  # pedidos confirmados/queued no entregados
+    projected_total: float  # projected_income + pending_orders_income
+    vs_goal_pct: float  # projected_total / meta
+
+
+class NextMonthForecast(BaseModel):
+    """Proyección del próximo mes: escenario conservador / esperado / optimista."""
+    conservative: float
+    expected: float
+    optimistic: float
+
+
+class BreakEven(BaseModel):
+    """Punto de equilibrio: cuánto falta facturar para cubrir costos fijos +
+    operativos del mes."""
+    fixed_costs: float
+    variable_costs: float
+    total_costs: float
+    projected_income: float
+    gap: float  # max(0, total_costs - projected_income)
+    covered_pct: float  # projected_income / total_costs
+
+
+class LargestOrder(BaseModel):
+    """Pedido más grande del período."""
+    id: int
+    folio: str
+    customer_name: str
+    total: float
+    profit: float
+    margin: float
+    created_at: datetime
+
+
+class TopCustomer(BaseModel):
+    """Mejor comprador: cliente con más facturado acumulado."""
+    customer_id: int
+    customer_name: str
+    orders_count: int
+    total_income: float
+    avg_ticket: float
+
+
+class TopProduct(BaseModel):
+    """Producto más rentable (por ganancia neta)."""
+    product_id: int
+    product_name: str
+    orders_count: int
+    income: float
+    costs: float
+    profit: float
+    margin: float
+
+
+class WasteMetrics(BaseModel):
+    """Índice de eficiencia y merma: fallos, costo perdido y horas máquina."""
+    failed_jobs_count: int
+    success_rate_pct: float  # (impresos / totales) * 100
+    money_lost: float  # costo de fallas del mes
+    machine_hours_billed: float  # minutos impresos / 60
+
+
+class FinanceInsights(BaseModel):
+    """Bloque de inteligencia financiera para el dashboard ejecutivo."""
+    period: str  # YYYY-MM del período seleccionado
+    previous_period: str  # YYYY-MM del período anterior
+    income: PeriodComparison
+    costs: PeriodComparison
+    profit: PeriodComparison
+    orders_count: PeriodComparison
+    margin: PeriodComparison
+    current_month_forecast: CurrentMonthForecast
+    next_month_forecast: NextMonthForecast
+    break_even: BreakEven
+    largest_order: LargestOrder | None
+    top_customer: TopCustomer | None
+    top_product: TopProduct | None
+    waste_metrics: WasteMetrics

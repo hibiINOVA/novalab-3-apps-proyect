@@ -16,7 +16,7 @@ from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_db
@@ -36,17 +36,26 @@ from app.models import (
     User,
 )
 from app.schemas import (
+    BreakEven,
+    CurrentMonthForecast,
     Expense as ExpenseSchema,
     ExpenseCreateRequest,
     ExpenseUpdateRequest,
     FinanceFailure,
+    FinanceInsights,
     FinanceOrder,
     FinanceOrderCostBreakdown,
     FinanceProduct,
     FinanceSummary,
     FinanceTrendPoint,
+    LargestOrder,
     MonthlyGoal as MonthlyGoalSchema,
     MonthlyGoalUpdate,
+    NextMonthForecast,
+    PeriodComparison,
+    TopCustomer,
+    TopProduct,
+    WasteMetrics,
 )
 from app.services.finance import (
     costo_fallas,
@@ -655,3 +664,309 @@ def update_goal(body: MonthlyGoalUpdate,
     goal_amount = (_goal_amount(db, org, biz, month))
     return MonthlyGoalSchema(month=month, goal_amount=goal_amount,
                              tariff_kwh=biz.electricity_tariff_kwh)
+
+
+# --- helpers de inteligencia financiera ---------------------------------------
+
+def _period_comparison(current: float, previous: float) -> PeriodComparison:
+    """Delta porcentual protegida contra división entre cero."""
+    if previous == 0:
+        return PeriodComparison(current=current, previous=previous,
+                                delta_pct=0.0)
+    return PeriodComparison(
+        current=current, previous=previous,
+        delta_pct=(current - previous) / previous,
+    )
+
+
+def _days_in_month(year: int, month: int) -> int:
+    import calendar
+    return calendar.monthrange(year, month)[1]
+
+
+def _days_elapsed(month: str, tz_name: str) -> int:
+    """Días transcurridos del mes hasta hoy (incluyendo hoy), acotados al
+    total de días del mes."""
+    year, mon = int(month[:4]), int(month[5:])
+    today = datetime.now(UTC).astimezone(_tz(tz_name)).date()
+    first = date(year, mon, 1)
+    if today < first:
+        return 0
+    return min((today - first).days + 1, _days_in_month(year, mon))
+
+
+def _pending_orders_income(
+    db: Session, org: Organization, biz: Business,
+    start: datetime, end: datetime,
+) -> float:
+    """Ingreso de pedidos confirmados/en cola no entregados en el mes."""
+    stmt = (
+        select(Order)
+        .where(Order.organization_id == org.id,
+               Order.created_at >= start, Order.created_at < end)
+        .options(selectinload(Order.customer))
+    )
+    rows = _finance_rows(db, org, biz, db.scalars(stmt).all())
+    # Solo pedidos aún no cerrados (no delivered/cancelled).
+    active_statuses = {"confirmed", "queued", "printing", "printed",
+                       "packed", "shipped"}
+    return sum(r.income for r in rows if r.status in active_statuses)
+
+
+def _month_fixed_and_variable_costs(
+    db: Session, org: Organization, biz: Business, month: str
+) -> tuple[float, float]:
+    """Separa gastos fijos (luz, mantenimiento sin pedido) de variables
+    (empaque, envío, comisiones ligadas a pedidos)."""
+    start, end = _month_bounds(month, biz.timezone)
+    d_start, d_end = _date_bounds(month)
+    # Gastos sin pedido en el mes.
+    unlinked = db.scalars(
+        select(Expense).where(Expense.organization_id == org.id,
+                              Expense.order_id.is_(None),
+                              Expense.date >= d_start, Expense.date < d_end)
+    ).all()
+    fixed = 0.0
+    variable = 0.0
+    for e in unlinked:
+        if e.category in ("luz", "mantenimiento"):
+            fixed += e.amount
+        else:
+            variable += e.amount
+    # Los gastos ligados a pedidos son variables.
+    linked = db.scalars(
+        select(Expense).where(Expense.organization_id == org.id,
+                              Expense.order_id.is_not(None),
+                              Expense.date >= d_start, Expense.date < d_end)
+    ).all()
+    variable += sum(e.amount for e in linked)
+    # Costo de fallas del mes → variable.
+    failed = _failed_tuples(db, org, biz, start, end)
+    variable += costo_fallas(failed, biz.printer_kw,
+                             biz.electricity_tariff_kwh)
+    return fixed, variable
+
+
+@router.get("/insights", operation_id="financeInsights",
+            response_model=FinanceInsights)
+def insights(month: str = Query(...),
+             org: Organization = Depends(_owner_org),
+             db: Session = Depends(get_db)):
+    """Inteligencia financiera: comparativas, previsiones, punto de
+    equilibrio y rankings (extensión F-04..F-11). Todo filtrado por la org
+    activa del owner (BE-17 + multi-tenant)."""
+    biz = _business(db, org)
+    period = month
+    previous = _shift_month(month, -1)
+
+    # --- métricas del período y anterior ------------------------------------
+    cur = _month_report(db, org, biz, period)
+    prev = _month_report(db, org, biz, previous)
+
+    income = _period_comparison(cur["income"], prev["income"])
+    costs = _period_comparison(cur["costs"], prev["costs"])
+    profit = _period_comparison(cur["profit"], prev["profit"])
+    orders_count = _period_comparison(
+        float(len(cur["orders"])), float(len(prev["orders"])))
+    margin = _period_comparison(
+        margen(cur["profit"], cur["income"]),
+        margen(prev["profit"], prev["income"]),
+    )
+
+    # --- cierre estimado de mes actual (run-rate + pedidos pendientes) -----
+    year, mon = int(period[:4]), int(period[5:])
+    days_in_month = _days_in_month(year, mon)
+    days_elapsed = _days_elapsed(period, biz.timezone)
+    start, end = _month_bounds(period, biz.timezone)
+    run_rate_daily = (cur["income"] / days_elapsed) if days_elapsed > 0 else 0.0
+    projected_income = run_rate_daily * days_in_month
+    pending_income = _pending_orders_income(db, org, biz, start, end)
+    projected_total = projected_income + pending_income
+    goal = _goal_amount(db, org, biz, period)
+    vs_goal_pct = (projected_total / goal) if goal > 0 else 0.0
+
+    current_month_forecast = CurrentMonthForecast(
+        days_elapsed=days_elapsed,
+        days_in_month=days_in_month,
+        run_rate_daily=run_rate_daily,
+        projected_income=projected_income,
+        pending_orders_income=pending_income,
+        projected_total=projected_total,
+        vs_goal_pct=vs_goal_pct,
+    )
+
+    # --- proyección próximo mes: tendencia móvil de los últimos 3 meses -----
+    months_back = [
+        _shift_month(period, -i) for i in (2, 1, 0)
+    ]
+    incomes = []
+    for m in months_back:
+        rep = _month_report(db, org, biz, m)
+        incomes.append(rep["income"])
+    # Promedio móvil simple de los 3 meses; escenarios ±15%.
+    expected = sum(incomes) / len(incomes) if incomes else 0.0
+    next_month_forecast = NextMonthForecast(
+        conservative=expected * 0.85,
+        expected=expected,
+        optimistic=expected * 1.15,
+    )
+
+    # --- punto de equilibrio ------------------------------------------------
+    fixed_costs, variable_costs = _month_fixed_and_variable_costs(
+        db, org, biz, period)
+    total_costs = fixed_costs + variable_costs
+    gap = max(0.0, total_costs - projected_total)
+    covered_pct = (projected_total / total_costs) if total_costs > 0 else 0.0
+    break_even = BreakEven(
+        fixed_costs=fixed_costs,
+        variable_costs=variable_costs,
+        total_costs=total_costs,
+        projected_income=projected_total,
+        gap=gap,
+        covered_pct=covered_pct,
+    )
+
+    # --- rankings: pedido más grande, mejor cliente, producto top -----------
+    all_rows = cur["orders"]
+    largest_order: LargestOrder | None = None
+    if all_rows:
+        best = max(all_rows, key=lambda r: r.total)
+        largest_order = LargestOrder(
+            id=best.id, folio=best.folio,
+            customer_name=best.customer_name, total=best.total,
+            profit=best.profit, margin=best.margin,
+            created_at=best.created_at,
+        )
+
+    # Top cliente por ingreso acumulado (histórico de la org).
+    customer_agg: dict[int, dict] = {}
+    for order in db.scalars(
+        select(Order).where(Order.organization_id == org.id)
+        .options(selectinload(Order.customer))
+    ).all():
+        if not order.customer:
+            continue
+        entry = customer_agg.setdefault(order.customer.id, {
+            "customer_name": order.customer.name,
+            "orders_count": 0,
+            "total_income": 0.0,
+        })
+        entry["orders_count"] += 1
+        entry["total_income"] += order.total
+    top_customer: TopCustomer | None = None
+    if customer_agg:
+        best_cust_key = max(customer_agg, key=lambda k:
+                            customer_agg[k]["total_income"])
+        best_cust = customer_agg[best_cust_key]
+        top_customer = TopCustomer(
+            customer_id=best_cust_key,
+            customer_name=best_cust["customer_name"],
+            orders_count=best_cust["orders_count"],
+            total_income=best_cust["total_income"],
+            avg_ticket=(best_cust["total_income"]
+                        / best_cust["orders_count"]
+                        if best_cust["orders_count"] > 0 else 0.0),
+        )
+
+    # Top producto por ganancia (reusa /finance/products lógica simplificada).
+    top_product: TopProduct | None = None
+    products = _product_ranking(db, org, biz)
+    if products:
+        p = products[0]
+        top_product = TopProduct(
+            product_id=p["product_id"], product_name=p["product_name"],
+            orders_count=p["orders_count"], income=p["income"],
+            costs=p["costs"], profit=p["profit"], margin=p["margin"],
+        )
+
+    # --- métricas de merma (fallos) ----------------------------------------
+    failed = _failed_tuples(db, org, biz, start, end)
+    money_lost = costo_fallas(failed, biz.printer_kw,
+                              biz.electricity_tariff_kwh)
+    total_jobs = len([j for j in db.scalars(
+        select(PrintJob).where(PrintJob.organization_id == org.id,
+                               PrintJob.finished_at >= start,
+                               PrintJob.finished_at < end)
+    ).all()])
+    printed_jobs = total_jobs - len(failed)
+    success_rate = ((printed_jobs / total_jobs) * 100.0
+                    if total_jobs > 0 else 0.0)
+    # Horas máquina facturadas: minutos de jobs impresos del mes.
+    minutes_printed = db.scalar(
+        select(func.coalesce(func.sum(PrintJob.minutes_real), 0))
+        .where(PrintJob.organization_id == org.id,
+               PrintJob.state == "printed",
+               PrintJob.finished_at >= start,
+               PrintJob.finished_at < end)
+    ) or 0
+    machine_hours = float(minutes_printed) / 60.0
+
+    waste_metrics = WasteMetrics(
+        failed_jobs_count=len(failed),
+        success_rate_pct=success_rate,
+        money_lost=money_lost,
+        machine_hours_billed=machine_hours,
+    )
+
+    return FinanceInsights(
+        period=period, previous_period=previous,
+        income=income, costs=costs, profit=profit,
+        orders_count=orders_count, margin=margin,
+        current_month_forecast=current_month_forecast,
+        next_month_forecast=next_month_forecast,
+        break_even=break_even,
+        largest_order=largest_order,
+        top_customer=top_customer,
+        top_product=top_product,
+        waste_metrics=waste_metrics,
+    )
+
+
+def _product_ranking(
+    db: Session, org: Organization, biz: Business
+) -> list[dict]:
+    """Rentabilidad por producto: ingreso prorrateado, costos de items +
+    gastos ligados, ordenado por ganancia descendente."""
+    all_orders = db.scalars(
+        select(Order).where(Order.organization_id == org.id)
+        .options(selectinload(Order.customer))
+    ).all()
+    order_ids = [o.id for o in all_orders]
+    items_map = _items_by_order(db, org, order_ids)
+    item_costs = _item_job_costs(db, org, biz, order_ids)
+    exp_map = _expenses_by_order(db, org, order_ids)
+
+    agg: dict[int, dict] = {}
+    for order in all_orders:
+        items = items_map.get(order.id, [])
+        total_qty = sum(item.quantity for item in items)
+        if not items or total_qty <= 0:
+            continue
+        row = _finance_row(order, items, item_costs,
+                           exp_map.get(order.id, []))
+        exp_total = sum(e.amount for e in exp_map.get(order.id, []))
+        for item in items:
+            entry = agg.setdefault(item.product_id, {
+                "name": item.product.name, "order_ids": set(),
+                "income": 0.0, "costs": 0.0,
+            })
+            entry["order_ids"].add(order.id)
+            share = item.quantity / total_qty
+            entry["income"] += row.income * share
+            material, light = item_costs.get(item.id, (0.0, 0.0))
+            entry["costs"] += material + light + exp_total * share
+
+    result: list[dict] = []
+    for product_id, entry in agg.items():
+        profit = ganancia_pedido(entry["income"], entry["costs"])
+        result.append({
+            "product_id": product_id,
+            "product_name": entry["name"],
+            "orders_count": len(entry["order_ids"]),
+            "income": entry["income"],
+            "costs": entry["costs"],
+            "profit": profit,
+            "margin": margen(profit, entry["income"]),
+        })
+    result.sort(key=lambda p: p["profit"], reverse=True)
+    return result

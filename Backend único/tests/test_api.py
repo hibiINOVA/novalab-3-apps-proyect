@@ -1402,3 +1402,62 @@ def test_finance_multitenant_isolation(client):
         f"/api/finance/summary?month={month}",
         headers=_auth(client)).json()
     assert s_a["goal"] != 1000.0
+
+
+def test_finance_insights_endpoint(client):
+    """GET /api/finance/insights devuelve bloque de inteligencia completa."""
+    h = _auth(client)
+    month = _finance_month()
+    r = client.get(f"/api/finance/insights?month={month}", headers=h)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["period"] == month
+    assert d["previous_period"] == _prev_month(month)
+    # comparativas protegidas contra división entre cero
+    for key in ("income", "costs", "profit", "orders_count", "margin"):
+        assert key in d
+        assert "current" in d[key]
+        assert "previous" in d[key]
+        assert "delta_pct" in d[key]
+        assert d[key]["delta_pct"] == d[key]["delta_pct"]  # no NaN
+    # previsiones
+    assert "current_month_forecast" in d
+    assert "next_month_forecast" in d
+    assert d["next_month_forecast"]["conservative"] <= d["next_month_forecast"]["expected"]
+    assert d["next_month_forecast"]["expected"] <= d["next_month_forecast"]["optimistic"]
+    # punto de equilibrio
+    assert "break_even" in d
+    be = d["break_even"]
+    assert be["total_costs"] == be["fixed_costs"] + be["variable_costs"]
+    assert be["gap"] == max(0.0, be["total_costs"] - be["projected_income"])
+    # rankings
+    assert d["largest_order"] is None or "folio" in d["largest_order"]
+    assert d["top_customer"] is None or "customer_name" in d["top_customer"]
+    assert d["top_product"] is None or "product_name" in d["top_product"]
+    # métricas de merma
+    wm = d["waste_metrics"]
+    assert "failed_jobs_count" in wm
+    assert "success_rate_pct" in wm
+    assert "money_lost" in wm
+    assert "machine_hours_billed" in wm
+    assert wm["success_rate_pct"] == wm["success_rate_pct"]  # no NaN
+
+
+def test_finance_insights_multitenant_isolation(client):
+    """La org nueva ve insights vacíos/ceros (aislamiento multi-tenant)."""
+    h_b, _ = _make_org(client, "Taller Insights",
+                       "insights-isla@ejemplo.mx")
+    month = _finance_month()
+    r = client.get(f"/api/finance/insights?month={month}", headers=h_b)
+    assert r.status_code == 200
+    d = r.json()
+    assert d["income"]["current"] == 0.0
+    assert d["costs"]["current"] == 0.0
+    assert d["profit"]["current"] == 0.0
+    assert d["orders_count"]["current"] == 0
+    assert d["margin"]["current"] == 0.0
+    assert d["break_even"]["gap"] == 0.0
+    assert d["waste_metrics"]["money_lost"] == 0.0
+    assert d["largest_order"] is None
+    assert d["top_customer"] is None
+    assert d["top_product"] is None

@@ -1344,6 +1344,30 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /api/finance/insights:
+    get:
+      tags: [finance]
+      operationId: financeInsights
+      summary: Inteligencia financiera: comparativas, previsiones, punto de equilibrio y rankings (extensión F-04..F-11)
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+      responses:
+        '200':
+          description: Bloque de inteligencia financiera para el dashboard ejecutivo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanceInsights'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
 # Canal de tiempo real (WebSocket). OpenAPI no describe WebSocket de forma nativa;
 # se documenta mediante extensión para los generadores de clientes.
 x-websocket:
@@ -2537,6 +2561,183 @@ components:
         money_lost:
           type: number
           description: material + luz de los jobs fallidos (§3.8)
+
+    PeriodComparison:
+      type: object
+      required: [current, previous, delta_pct]
+      properties:
+        current:
+          type: number
+        previous:
+          type: number
+        delta_pct:
+          type: number
+          description: (current - previous) / previous; 0.0 si previous == 0
+
+    CurrentMonthForecast:
+      type: object
+      required: [days_elapsed, days_in_month, run_rate_daily, projected_income, pending_orders_income, projected_total, vs_goal_pct]
+      properties:
+        days_elapsed:
+          type: integer
+        days_in_month:
+          type: integer
+        run_rate_daily:
+          type: number
+          description: ingreso medio por día transcurrido
+        projected_income:
+          type: number
+          description: run_rate_daily * días del mes
+        pending_orders_income:
+          type: number
+          description: pedidos confirmados/en cola no entregados
+        projected_total:
+          type: number
+          description: projected_income + pending_orders_income
+        vs_goal_pct:
+          type: number
+          description: projected_total / meta mensual
+
+    NextMonthForecast:
+      type: object
+      required: [conservative, expected, optimistic]
+      properties:
+        conservative:
+          type: number
+        expected:
+          type: number
+        optimistic:
+          type: number
+
+    BreakEven:
+      type: object
+      required: [fixed_costs, variable_costs, total_costs, projected_income, gap, covered_pct]
+      properties:
+        fixed_costs:
+          type: number
+        variable_costs:
+          type: number
+        total_costs:
+          type: number
+        projected_income:
+          type: number
+        gap:
+          type: number
+          description: max(0, total_costs - projected_income)
+        covered_pct:
+          type: number
+          description: projected_income / total_costs
+
+    LargestOrder:
+      type: object
+      required: [id, folio, customer_name, total, profit, margin, created_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+        folio:
+          type: string
+        customer_name:
+          type: string
+        total:
+          type: number
+        profit:
+          type: number
+        margin:
+          type: number
+        created_at:
+          type: string
+          format: date-time
+
+    TopCustomer:
+      type: object
+      required: [customer_id, customer_name, orders_count, total_income, avg_ticket]
+      properties:
+        customer_id:
+          type: integer
+          format: int64
+        customer_name:
+          type: string
+        orders_count:
+          type: integer
+        total_income:
+          type: number
+        avg_ticket:
+          type: number
+
+    TopProduct:
+      type: object
+      required: [product_id, product_name, orders_count, income, costs, profit, margin]
+      properties:
+        product_id:
+          type: integer
+          format: int64
+        product_name:
+          type: string
+        orders_count:
+          type: integer
+        income:
+          type: number
+        costs:
+          type: number
+        profit:
+          type: number
+        margin:
+          type: number
+
+    WasteMetrics:
+      type: object
+      required: [failed_jobs_count, success_rate_pct, money_lost, machine_hours_billed]
+      properties:
+        failed_jobs_count:
+          type: integer
+        success_rate_pct:
+          type: number
+          description: (impresos / totales) * 100
+        money_lost:
+          type: number
+          description: costo de fallas del mes
+        machine_hours_billed:
+          type: number
+          description: minutos impresos / 60
+
+    FinanceInsights:
+      type: object
+      required: [period, previous_period, income, costs, profit, orders_count, margin, current_month_forecast, next_month_forecast, break_even, waste_metrics]
+      properties:
+        period:
+          type: string
+          description: YYYY-MM del período seleccionado
+        previous_period:
+          type: string
+          description: YYYY-MM del período anterior
+        income:
+          $ref: '#/components/schemas/PeriodComparison'
+        costs:
+          $ref: '#/components/schemas/PeriodComparison'
+        profit:
+          $ref: '#/components/schemas/PeriodComparison'
+        orders_count:
+          $ref: '#/components/schemas/PeriodComparison'
+        margin:
+          $ref: '#/components/schemas/PeriodComparison'
+        current_month_forecast:
+          $ref: '#/components/schemas/CurrentMonthForecast'
+        next_month_forecast:
+          $ref: '#/components/schemas/NextMonthForecast'
+        break_even:
+          $ref: '#/components/schemas/BreakEven'
+        largest_order:
+          $ref: '#/components/schemas/LargestOrder'
+          nullable: true
+        top_customer:
+          $ref: '#/components/schemas/TopCustomer'
+          nullable: true
+        top_product:
+          $ref: '#/components/schemas/TopProduct'
+          nullable: true
+        waste_metrics:
+          $ref: '#/components/schemas/WasteMetrics'
 
     Expense:
       type: object
