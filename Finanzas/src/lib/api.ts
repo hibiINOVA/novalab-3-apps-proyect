@@ -21,6 +21,16 @@ import type {
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
+// Asegura que toda petición lleve el prefijo /api (requerido por el proxy
+// inverso Nginx que solo enruta /api/* y /ws hacia FastAPI). Si la URL base
+// ya termina en /api no se duplica el prefijo (evita /api/api/...).
+function apiUrl(path: string): string {
+  const base = API_BASE.replace(/\/+$/, ""); // quita slashes finales
+  const alreadyApi = /\/api$/i.test(base);
+  const prefix = alreadyApi ? "" : "/api";
+  return `${base}${prefix}${path}`;
+}
+
 class ApiError extends Error {
   constructor(
     public status: number,
@@ -65,77 +75,77 @@ async function request<T>(
 
 export const financeApi = {
   login: (body: LoginRequest) =>
-    request<LoginResponse>(`${API_BASE}/auth/login`, {
+    request<LoginResponse>(apiUrl("/auth/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
 
   register: (body: RegisterRequest) =>
-    request<LoginResponse>(`${API_BASE}/auth/register`, {
+    request<LoginResponse>(apiUrl("/auth/register"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
 
-  getBranding: () => request<Branding>(`${API_BASE}/public/branding`),
+  getBranding: () => request<Branding>(apiUrl("/public/branding")),
 
   getSummary: (month: string) =>
-    request<FinanceSummary>(`${API_BASE}/finance/summary?month=${month}`),
+    request<FinanceSummary>(apiUrl(`/finance/summary?month=${month}`)),
 
   getOrders: (params?: { month?: string; status?: string; q?: string }) => {
     const qs = new URLSearchParams();
     if (params?.month) qs.set("month", params.month);
     if (params?.status) qs.set("status", params.status);
     if (params?.q) qs.set("q", params.q);
-    return request<FinanceOrder[]>(`${API_BASE}/finance/orders?${qs}`);
+    return request<FinanceOrder[]>(apiUrl(`/finance/orders?${qs}`));
   },
 
-  getTrend: () => request<FinanceTrendPoint[]>(`${API_BASE}/finance/trend`),
+  getTrend: () => request<FinanceTrendPoint[]>(apiUrl("/finance/trend")),
 
-  getProducts: () => request<FinanceProduct[]>(`${API_BASE}/finance/products`),
+  getProducts: () => request<FinanceProduct[]>(apiUrl("/finance/products")),
 
   getFailures: (month: string) =>
-    request<FinanceFailure[]>(`${API_BASE}/finance/failures?month=${month}`),
+    request<FinanceFailure[]>(apiUrl(`/finance/failures?month=${month}`)),
 
   getExpenses: (month?: string) => {
     const qs = month ? `?month=${month}` : "";
-    return request<Expense[]>(`${API_BASE}/finance/expenses${qs}`);
+    return request<Expense[]>(apiUrl(`/finance/expenses${qs}`));
   },
 
   createExpense: (body: ExpenseCreateRequest) =>
-    request<Expense>(`${API_BASE}/finance/expenses`, {
+    request<Expense>(apiUrl("/finance/expenses"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
 
   updateExpense: (id: number, body: ExpenseUpdateRequest) =>
-    request<Expense>(`${API_BASE}/finance/expenses/${id}`, {
+    request<Expense>(apiUrl(`/finance/expenses/${id}`), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
 
   deleteExpense: (id: number) =>
-    request<void>(`${API_BASE}/finance/expenses/${id}`, {
+    request<void>(apiUrl(`/finance/expenses/${id}`), {
       method: "DELETE",
     }),
 
   getGoal: (month: string) =>
-    request<MonthlyGoal>(`${API_BASE}/finance/goal?month=${month}`),
+    request<MonthlyGoal>(apiUrl(`/finance/goal?month=${month}`)),
 
   updateGoal: (month: string, body: MonthlyGoalUpdate) =>
-    request<MonthlyGoal>(`${API_BASE}/finance/goal?month=${month}`, {
+    request<MonthlyGoal>(apiUrl(`/finance/goal?month=${month}`), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
 
   getMembers: () =>
-    request<OrganizationMember[]>(`${API_BASE}/organizations/members`),
+    request<OrganizationMember[]>(apiUrl("/organizations/members")),
 
-  getUserStats: () => request<UserStatsResponse>(`${API_BASE}/stats/users`),
+  getUserStats: () => request<UserStatsResponse>(apiUrl("/stats/users")),
 };
 
 export { ApiError };

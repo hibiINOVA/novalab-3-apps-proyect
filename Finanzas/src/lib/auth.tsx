@@ -108,8 +108,15 @@ export function requireOwner<P extends object>(
   function RequireOwner(props: P & { children?: React.ReactNode }) {
     const { isOwner: isOwnerRole, isAuthenticated } = useAuth();
     const navigate = useNavigate();
+    // Navegar dentro de un effect para evitar el warning de React:
+    // "You should call navigate() in a React.useEffect(), not when your
+    // component is first rendered".
+    useEffect(() => {
+      if (!isAuthenticated) {
+        navigate("/login", { replace: true });
+      }
+    }, [isAuthenticated, navigate]);
     if (!isAuthenticated) {
-      navigate("/login", { replace: true });
       return null;
     }
     if (!isOwnerRole) {
