@@ -25,88 +25,6 @@ class CustomerDetailDialog extends ConsumerWidget {
     );
   }
 
-  /// Badge de estado con color semántico HUD.
-  Widget _statusBadge(BuildContext context, OrderStatus status) {
-    final Color color = switch (status) {
-      OrderStatus.confirmed => DesignTokens.neonCyan,
-      OrderStatus.queued => DesignTokens.neonCyan,
-      OrderStatus.printing => DesignTokens.neonMint,
-      OrderStatus.printed => DesignTokens.neonMint,
-      OrderStatus.packed => DesignTokens.neonAmber,
-      OrderStatus.shipped => DesignTokens.neonAmber,
-      OrderStatus.delivered => DesignTokens.neonGreen,
-      OrderStatus.cancelled => DesignTokens.neonCrimson,
-    };
-    final String label = switch (status) {
-      OrderStatus.confirmed => AppStrings.orderStatusConfirmed,
-      OrderStatus.queued => AppStrings.orderStatusQueued,
-      OrderStatus.printing => AppStrings.orderStatusPrinting,
-      OrderStatus.printed => AppStrings.orderStatusPrinted,
-      OrderStatus.packed => AppStrings.orderStatusPacked,
-      OrderStatus.shipped => AppStrings.orderStatusShipped,
-      OrderStatus.delivered => AppStrings.orderStatusDelivered,
-      OrderStatus.cancelled => AppStrings.orderStatusCancelled,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: DesignTokens.spaceSm,
-        vertical: DesignTokens.spaceXs,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        border: Border.all(color: color, width: 1),
-        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: DesignTokens.white,
-          fontWeight: FontWeight.w700,
-          fontSize: 11,
-          letterSpacing: 0.08,
-        ),
-      ),
-    );
-  }
-
-  /// Estado de un item de la fila del pedido.
-  Widget _itemStateBadge(ItemState state) {
-    final Color color = switch (state) {
-      ItemState.pending => DesignTokens.textMuted,
-      ItemState.queued => DesignTokens.neonCyan,
-      ItemState.printing => DesignTokens.neonMint,
-      ItemState.printed => DesignTokens.neonGreen,
-      ItemState.failed => DesignTokens.neonCrimson,
-    };
-    final String label = switch (state) {
-      ItemState.pending => 'Pendiente',
-      ItemState.queued => 'En cola',
-      ItemState.printing => 'Imprimiendo',
-      ItemState.printed => 'Impreso',
-      ItemState.failed => 'Falló',
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: DesignTokens.spaceXs,
-        vertical: 2,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        border: Border.all(color: color, width: 1),
-        borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: DesignTokens.white,
-          fontWeight: FontWeight.w600,
-          fontSize: 10,
-          letterSpacing: 0.08,
-        ),
-      ),
-    );
-  }
-
   /// Copia texto al portapapeles y muestra un toast.
   void _copy(BuildContext context, String text, String toast) {
     if (text.isEmpty) return;
@@ -189,11 +107,9 @@ class CustomerDetailDialog extends ConsumerWidget {
                       Column(
                         children: <Widget>[
                           FilledButton.icon(
-                            onPressed: () => _copy(
-                              context,
-                              _customerData(customer),
-                              AppStrings.customerDetailDataCopied,
-                            ),
+                            onPressed: () =>
+                                _copy(context, _customerData(customer),
+                                    AppStrings.customerDetailDataCopied),
                             icon: const Icon(
                               Icons.copy,
                               size: 18,
@@ -311,7 +227,9 @@ class CustomerDetailDialog extends ConsumerWidget {
                             children: <Widget>[
                               for (final order in orders) ...<Widget>[
                                 _OrderCard(order: order),
-                                const SizedBox(height: DesignTokens.spaceSm),
+                                const SizedBox(
+                                  height: DesignTokens.spaceSm,
+                                ),
                               ],
                             ],
                           ),
@@ -319,8 +237,9 @@ class CustomerDetailDialog extends ConsumerWidget {
                       ),
                   ],
                 ),
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, __) => Center(
+                loading: () =>
+                    const Center(child: CircularProgressIndicator()),
+                error: (error, _) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -382,8 +301,7 @@ class CustomerDetailDialog extends ConsumerWidget {
     );
   }
 
-  String _customerData(Customer c) =>
-      '''
+  String _customerData(Customer c) => '''
 Nombre: ${c.name}
 Teléfono: ${c.phone ?? '-'}
 Correo: ${c.email ?? '-'}
@@ -441,7 +359,9 @@ class _OrderCard extends ConsumerWidget {
                             child: Text(
                               order.createdAt == null
                                   ? ''
-                                  : AppFormatters.dateMedium(order.createdAt!),
+                                  : AppFormatters.dateMedium(
+                                      order.createdAt!.toDate(),
+                                    ),
                               style: const TextStyle(
                                 color: DesignTokens.textMuted,
                                 fontSize: 11,
@@ -499,6 +419,7 @@ class _OrderCard extends ConsumerWidget {
       OrderStatus.shipped => DesignTokens.neonAmber,
       OrderStatus.delivered => DesignTokens.neonGreen,
       OrderStatus.cancelled => DesignTokens.neonCrimson,
+      _ => DesignTokens.textMuted,
     };
     final String label = switch (status) {
       OrderStatus.confirmed => AppStrings.orderStatusConfirmed,
@@ -509,6 +430,7 @@ class _OrderCard extends ConsumerWidget {
       OrderStatus.shipped => AppStrings.orderStatusShipped,
       OrderStatus.delivered => AppStrings.orderStatusDelivered,
       OrderStatus.cancelled => AppStrings.orderStatusCancelled,
+      _ => 'Desconocido',
     };
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -569,17 +491,19 @@ class _OrderDetailInline extends ConsumerWidget {
                       ...items.map(
                         (item) => Padding(
                           padding: const EdgeInsets.only(
-                            bottom: DesignTokens.spaceXs,
-                          ),
+                              bottom: DesignTokens.spaceXs),
                           child: Row(
                             children: <Widget>[
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
                                       '${item.productName}'
-                                      '${item.color != null ? ' · ${item.color}' : ''}',
+                                      '${item.color != null
+                                          ? ' · ${item.color}'
+                                          : ''}',
                                       style: const TextStyle(
                                         color: DesignTokens.white,
                                         fontSize: 13,
@@ -684,7 +608,7 @@ class _OrderDetailInline extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, __) => const SizedBox.shrink(),
+      error: (_, stackTrace) => const SizedBox.shrink(),
     );
   }
 }
@@ -703,6 +627,7 @@ class _ItemStateChip extends StatelessWidget {
       ItemState.printing => DesignTokens.neonMint,
       ItemState.printed => DesignTokens.neonGreen,
       ItemState.failed => DesignTokens.neonCrimson,
+      _ => DesignTokens.textMuted,
     };
     final String label = switch (state) {
       ItemState.pending => 'Pendiente',
@@ -710,6 +635,7 @@ class _ItemStateChip extends StatelessWidget {
       ItemState.printing => 'Imprimiendo',
       ItemState.printed => 'Impreso',
       ItemState.failed => 'Falló',
+      _ => 'Desconocido',
     };
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -763,7 +689,9 @@ class _TrackingLink extends ConsumerWidget {
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text(AppStrings.customerDetailTrackingCopied),
+                  content: const Text(
+                    AppStrings.customerDetailTrackingCopied,
+                  ),
                   backgroundColor: DesignTokens.bgElevated,
                 ),
               );
@@ -791,7 +719,10 @@ class _CenteredMessage extends StatelessWidget {
         children: <Widget>[
           Icon(icon, size: 40, color: DesignTokens.textMuted),
           const SizedBox(height: DesignTokens.spaceSm),
-          Text(text, style: const TextStyle(color: DesignTokens.textPrimary)),
+          Text(
+            text,
+            style: const TextStyle(color: DesignTokens.textPrimary),
+          ),
         ],
       ),
     );
@@ -799,16 +730,14 @@ class _CenteredMessage extends StatelessWidget {
 }
 
 /// Detalle completo de un pedido por ID (usa `GET /api/orders/{orderId}`).
-final orderDetailProvider = FutureProvider.family<OrderDetail?, int>((
-  ref,
-  orderId,
-) async {
-  final response = await ref
-      .read(novalabApiProvider)
-      .getOrdersApi()
-      .getOrder(orderId: orderId);
-  return response.data;
-});
+final orderDetailProvider =
+    FutureProvider.family<OrderDetail?, int>((ref, orderId) async {
+      final response = await ref
+          .read(novalabApiProvider)
+          .getOrdersApi()
+          .getOrder(orderId: orderId);
+      return response.data;
+    });
 
 /// Diálogo para crear un pedido preseleccionando a un cliente (P-09).
 ///
@@ -862,9 +791,9 @@ class _NewOrderDialogPreselectState
       if (!mounted) return;
       if (order != null) {
         Navigator.of(context).pop(order);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text(AppStrings.orderSuccess)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(AppStrings.orderSuccess)),
+        );
       } else {
         setState(() {
           _submitting = false;
@@ -944,6 +873,20 @@ class _NewOrderDialogPreselectState
               ),
             ),
             const SizedBox(height: DesignTokens.spaceMd),
+            if (_submitError != null) ...<Widget>[
+              Container(
+                padding: const EdgeInsets.all(DesignTokens.spaceSm),
+                decoration: BoxDecoration(
+                  color: DesignTokens.danger.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+                ),
+                child: Text(
+                  _submitError!,
+                  style: const TextStyle(color: DesignTokens.danger),
+                ),
+              ),
+              const SizedBox(height: DesignTokens.spaceMd),
+            ],
             Text(
               'Producto: Vaso (PETG, Negro) — Cantidad: 1',
               style: const TextStyle(
@@ -955,9 +898,7 @@ class _NewOrderDialogPreselectState
             Row(
               children: <Widget>[
                 TextButton(
-                  onPressed: _submitting
-                      ? null
-                      : () => Navigator.of(context).pop(),
+                  onPressed: _submitting ? null : () => Navigator.of(context).pop(),
                   child: const Text(AppStrings.cancel),
                 ),
                 const Spacer(),
