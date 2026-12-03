@@ -128,7 +128,7 @@ class PrintActions extends ConsumerWidget {
   Future<void> _complete(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final jobId = ref.read(printJobIdsProvider).jobIdFor(item.id);
+      final jobId = ref.read(printJobIdsProvider.notifier).jobIdFor(item.id);
       if (jobId == null) throw StateError('Sin job');
       await ref
           .read(novalabApiProvider)
@@ -192,7 +192,7 @@ class PrintActions extends ConsumerWidget {
     if (confirmed != true) return;
 
     try {
-      final jobId = ref.read(printJobIdsProvider).jobIdFor(item.id);
+      final jobId = ref.read(printJobIdsProvider.notifier).jobIdFor(item.id);
       if (jobId == null) throw StateError('Sin job');
       await ref.read(novalabApiProvider).getPrintJobsApi().failPrintJob(
             jobId: jobId,
@@ -214,7 +214,7 @@ class PrintActions extends ConsumerWidget {
   Future<void> _reprint(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final jobId = ref.read(printJobIdsProvider).jobIdFor(item.id);
+      final jobId = ref.read(printJobIdsProvider.notifier).jobIdFor(item.id);
       if (jobId == null) throw StateError('Sin job');
       final reprinted = await ref
           .read(novalabApiProvider)
