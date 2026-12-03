@@ -116,6 +116,15 @@ abstract final class AppStrings {
   static const String navPrinters = 'Impresoras';
   static const String navQueue = 'Cola';
 
+  // Impresoras: buscador y filtros rápidos (P-02)
+  static const String printersSearchLabel = 'Buscar impresoras';
+  static const String printersSearchHint =
+      'Buscar impresora por nombre, modelo, filamento o pedido...';
+  static const String printersSearchClear = 'Limpiar búsqueda';
+  static const String printersNotFound =
+      'No se encontraron impresoras con ese criterio';
+  static const String printersFilterAll = 'Todas';
+
   // Tablero (P-02)
   static const String dashboardTitle = 'Tablero de impresoras';
   static const String printerStateIdle = 'En reposo';
