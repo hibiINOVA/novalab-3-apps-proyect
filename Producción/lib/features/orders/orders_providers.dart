@@ -36,8 +36,8 @@ class CustomerSearchQueryNotifier extends Notifier<String> {
 
 final customerSearchQueryProvider =
     NotifierProvider<CustomerSearchQueryNotifier, String>(
-  CustomerSearchQueryNotifier.new,
-);
+      CustomerSearchQueryNotifier.new,
+    );
 
 /// Catálogo de clientes existentes.
 final customersListProvider = FutureProvider<List<Customer>>((ref) async {
