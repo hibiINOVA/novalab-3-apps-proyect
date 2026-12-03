@@ -533,6 +533,80 @@ def test_organization_requests_forbidden_operator_403(client):
     assert r.json()["code"] == "forbidden"
 
 
+# --- Organización: persistencia de todos los campos y miembros reales -------
+def test_organization_persists_all_fields(client):
+    user, h = _register(client, "Dueño Campos", "duenocampos@ejemplo.mx", "owner")
+    r = client.post("/api/organizations", headers=h, json={
+        "name": "Taller Campos",
+        "description": "Taller de impresión 3D.",
+        "vision": "Ser el mejor taller.",
+        "mission": "Imprimir con calidad.",
+    })
+    assert r.status_code == 201, r.text
+    org = r.json()
+    assert org["name"] == "Taller Campos"
+    assert org["description"] == "Taller de impresión 3D."
+    assert org["vision"] == "Ser el mejor taller."
+    assert org["mission"] == "Imprimir con calidad."
+
+    # GET /api/auth/me refleja la organización del creador
+    r = client.get("/api/auth/me", headers=h)
+    assert r.status_code == 200, r.text
+    me = r.json()
+    assert me["organization_id"] == org["id"]
+    assert me["organization_code"] == org["code"]
+    assert me["membership_status"] == "active"
+
+    # GET /api/organizations/current devuelve la organización completa
+    r = client.get("/api/organizations/current", headers=h)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["organization"]["name"] == "Taller Campos"
+    assert body["organization"]["description"] == "Taller de impresión 3D."
+    assert body["organization"]["vision"] == "Ser el mejor taller."
+    assert body["organization"]["mission"] == "Imprimir con calidad."
+
+    # GET /api/organizations/members devuelve al creador como miembro activo
+    r = client.get("/api/organizations/members", headers=h)
+    assert r.status_code == 200, r.text
+    members = r.json()
+    assert len(members) == 1
+    assert members[0]["user_email"] == "duenocampos@ejemplo.mx"
+    assert members[0]["user_name"] == "Dueño Campos"
+    assert members[0]["role"] == "owner"
+    assert members[0]["status"] == "active"
+    assert members[0]["organization_name"] == "Taller Campos"
+
+
+def test_organization_update_persists_fields(client):
+    user, h = _register(client, "Dueño Edit", "duenoedit@ejemplo.mx", "owner")
+    r = client.post("/api/organizations", headers=h, json={"name": "Taller Edit"})
+    assert r.status_code == 201
+    org = r.json()
+
+    r = client.patch("/api/organizations", headers=h, json={
+        "name": "Taller Editado",
+        "description": "Desc nueva",
+        "vision": "Visión nueva",
+        "mission": "Misión nueva",
+    })
+    assert r.status_code == 200, r.text
+    updated = r.json()
+    assert updated["name"] == "Taller Editado"
+    assert updated["description"] == "Desc nueva"
+    assert updated["vision"] == "Visión nueva"
+    assert updated["mission"] == "Misión nueva"
+
+    # Al recargar se recuperan exactamente los mismos valores
+    r = client.get("/api/organizations/current", headers=h)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["organization"]["name"] == "Taller Editado"
+    assert body["organization"]["description"] == "Desc nueva"
+    assert body["organization"]["vision"] == "Visión nueva"
+    assert body["organization"]["mission"] == "Misión nueva"
+
+
 # --- CRUD Impresoras y Clientes --------------------------------------------
 def test_printer_crud_lifecycle(client):
     headers = _auth(client)
