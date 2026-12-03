@@ -26,6 +26,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Role _role = Role.operator_;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(authControllerProvider.notifier).clearError();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
@@ -209,6 +219,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       labelText: AppStrings.registerRole,
                       prefixIcon: Icon(Icons.badge_outlined),
                     ),
+                    dropdownColor: DesignTokens.bgElevated,
                     items: const <DropdownMenuItem<Role>>[
                       DropdownMenuItem<Role>(
                         value: Role.owner,
@@ -253,6 +264,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(height: DesignTokens.spaceMd),
                   ],
                   FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: DesignTokens.neonMint,
+                      foregroundColor: DesignTokens.bgVoid,
+                      minimumSize: const Size(0, 48),
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        letterSpacing: 0.04,
+                      ),
+                    ),
                     onPressed: isSubmitting ? null : _submit,
                     child: isSubmitting
                         ? const SizedBox(

@@ -186,6 +186,33 @@ abstract final class AppTheme {
         ),
       ),
 
+      // ── Menús desplegables (oscuro HUD, evita fondo blanco en selects) ───
+      dropdownMenuTheme: DropdownMenuThemeData(
+        containerColor: DesignTokens.bgElevated,
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: DesignTokens.bgElevated,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+            borderSide: const BorderSide(
+              color: DesignTokens.borderDim,
+              width: 1,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(DesignTokens.radiusSm),
+            borderSide: const BorderSide(
+              color: DesignTokens.borderGlow,
+              width: 2,
+            ),
+          ),
+        ),
+        textStyle: const TextStyle(
+          color: DesignTokens.textPrimary,
+          fontSize: 14,
+        ),
+      ),
+
       // ── NavigationRail ───────────────────────────────────────────────────
       navigationRailTheme: const NavigationRailThemeData(
         backgroundColor: DesignTokens.bgSurface,

@@ -109,6 +109,13 @@ class AuthController extends Notifier<AuthState> {
     unawaited(_clearPersisted());
   }
 
+  /// Limpia el mensaje de error de autenticación sin tocar la sesión.
+  void clearError() {
+    if (state.errorMessage != null) {
+      state = state.copyWith(clearError: true);
+    }
+  }
+
   Future<void> refreshSessionUser() async {
     if (state.user == null) return;
     try {
