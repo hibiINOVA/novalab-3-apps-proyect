@@ -82,57 +82,62 @@ void main() {
     expect(await store.read(), isNull);
   });
 
-  testWidgets('cambiar de usuario sin recargar muestra los datos del nuevo usuario', (
-    tester,
-  ) async {
-    final store = InMemoryAuthTokenStore();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authTokenStoreProvider.overrideWithValue(store),
-          mockLatencyProvider.overrideWithValue(Duration.zero),
-          realtimeClientProvider.overrideWithValue(
-            ManualRealtimeClient()..start(),
-          ),
-        ],
-        child: const NovalabApp(),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'cambiar de usuario sin recargar muestra los datos del nuevo usuario',
+    (tester) async {
+      final store = InMemoryAuthTokenStore();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authTokenStoreProvider.overrideWithValue(store),
+            mockLatencyProvider.overrideWithValue(Duration.zero),
+            realtimeClientProvider.overrideWithValue(
+              ManualRealtimeClient()..start(),
+            ),
+          ],
+          child: const NovalabApp(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
 
-    // --- Usuario 1: Dueño Demo (ORG-NOVA-101) ---
-    await tester.enterText(find.byType(TextFormField).at(0), kMockOwnerEmail);
-    await tester.enterText(find.byType(TextFormField).at(1), kMockPassword);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, AppStrings.loginSubmit));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+      // --- Usuario 1: Dueño Demo (ORG-NOVA-101) ---
+      await tester.enterText(find.byType(TextFormField).at(0), kMockOwnerEmail);
+      await tester.enterText(find.byType(TextFormField).at(1), kMockPassword);
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, AppStrings.loginSubmit),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('ORG-NOVA-101'), findsOneWidget);
+      expect(find.textContaining('ORG-NOVA-101'), findsOneWidget);
 
-    // --- Cerrar sesión en la misma pestaña (sin F5) ---
-    await tester.tap(find.byIcon(Icons.logout));
-    await tester.pumpAndSettle();
-    expect(find.text(AppStrings.loginSubmit), findsOneWidget);
+      // --- Cerrar sesión en la misma pestaña (sin F5) ---
+      await tester.tap(find.byIcon(Icons.logout));
+      await tester.pumpAndSettle();
+      expect(find.text(AppStrings.loginSubmit), findsOneWidget);
 
-    // --- Usuario 2: Administrador Bajío (ORG-NOVA-202), misma instancia ---
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      'admin.bajio@novalab.mx',
-    );
-    await tester.enterText(find.byType(TextFormField).at(1), kMockPassword);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, AppStrings.loginSubmit));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pumpAndSettle();
+      // --- Usuario 2: Administrador Bajío (ORG-NOVA-202), misma instancia ---
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'admin.bajio@novalab.mx',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), kMockPassword);
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, AppStrings.loginSubmit),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
 
-    // Debe mostrar la organización del segundo usuario, no la cacheada del primero.
-    expect(find.textContaining('ORG-NOVA-202'), findsOneWidget);
-    expect(find.textContaining('ORG-NOVA-101'), findsNothing);
-  });
+      // Debe mostrar la organización del segundo usuario, no la cacheada del primero.
+      expect(find.textContaining('ORG-NOVA-202'), findsOneWidget);
+      expect(find.textContaining('ORG-NOVA-101'), findsNothing);
+    },
+  );
 }
