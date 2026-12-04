@@ -22,7 +22,8 @@ class PrinterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final offline = printer.state == PrinterState.offline;
-    final mcuDisconnected = printer.state == PrinterState.error &&
+    final mcuDisconnected =
+        printer.state == PrinterState.error &&
         (printer.statusDetail ?? '').contains('MCU desconectada');
     final stateView = mcuDisconnected
         ? const PrinterStateView(
