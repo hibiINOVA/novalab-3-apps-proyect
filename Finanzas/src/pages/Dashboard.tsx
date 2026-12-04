@@ -8,6 +8,7 @@ import {
 import {
   formatCurrency,
   formatPercent,
+  monthLabel,
 } from "$lib/format";
 import {
   CardContent,
@@ -15,7 +16,6 @@ import {
   Money,
   KpiWithDelta,
   HudCard,
-  HudProgress,
   HighlightCard,
 } from "$components/ui";
 import {
@@ -303,19 +303,63 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Cabecera ejecutiva a ancho completo ── */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between border-b border-[#1E293B] pb-6 w-full">
-        <div className="flex flex-col gap-1">
-          <span className="tech-label text-xs tracking-wider uppercase">
-            TERMINAL EJECUTIVA
-          </span>
-          <span className="text-2xl font-bold text-[#00FF87] font-mono leading-none">
+      {/* ── Cabecera ejecutiva balanceada a ancho completo ── */}
+      <div
+        className="flex flex-col lg:flex-row gap-1.5rem items-start lg:items-center justify-between border-b border-[#1E293B] pb-6 w-full flex-wrap"
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "stretch",
+          gap: "1.5rem",
+          flexWrap: "wrap",
+        }}
+      >
+        {/* Columna izquierda: título, subtítulo y pills de estado rápido */}
+        <div className="flex flex-col gap-1 min-w-0">
+          <span
+            className="font-bold font-mono leading-none"
+            style={{ fontSize: "2rem", color: "#F8FAFC" }}
+          >
             Resumen Ejecutivo
           </span>
           <span className="text-xs text-[#64748B] font-mono mt-0.5">
-            Métricas financieras del período seleccionado · datos en tiempo real
+            Salud financiera, márgenes y proyección de cierre de tu laboratorio
           </span>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <span
+              className="status-chip font-mono text-[0.65rem] uppercase border rounded-full px-2 py-0.5"
+              style={{
+                borderColor: "#00E5FF",
+                color: "#00E5FF",
+                background: "rgba(0,229,255,0.1)",
+              }}
+            >
+              Período: {monthLabel(periodMonth)} vs {monthLabel(insights?.previous_period ?? periodMonth)}
+            </span>
+            <span
+              className="status-chip font-mono text-[0.65rem] uppercase border rounded-full px-2 py-0.5"
+              style={{
+                borderColor: "#FFB800",
+                color: "#FFB800",
+                background: "rgba(255,184,0,0.1)",
+              }}
+            >
+              Pedidos activos: {ordersCount}
+            </span>
+            <span
+              className="status-chip font-mono text-[0.65rem] uppercase border rounded-full px-2 py-0.5"
+              style={{
+                borderColor: margin >= 0 ? "#00FF87" : "#FF3366",
+                color: margin >= 0 ? "#00FF87" : "#FF3366",
+                background: margin >= 0 ? "rgba(0,255,135,0.1)" : "rgba(255,51,102,0.1)",
+              }}
+            >
+              Margen neto: {formatPercent(margin)}
+            </span>
+          </div>
         </div>
+
+        {/* Columna derecha: panel Período de Análisis compacto */}
         <div className="flex items-center gap-4 ml-auto lg:ml-0 w-full lg:w-auto justify-end">
           <PeriodSelector
             initial={periodRange}
@@ -363,112 +407,136 @@ export function Dashboard() {
           value={<Money value={avgTicket} />}
           delta={ordersDelta * 100}
           previous={ordersPrev > 0 ? incomePrev / ordersPrev : 0}
-          meta={{
-            reached: ordersCount,
-            goal: Math.max(ordersCount, 1),
-          }}
+          metaLabel={`${ordersCount} pedidos registrados`}
         />
       </div>
 
-      {/* ── Fila 2 — Motor de Previsiones ── */}
+      {/* ── Fila 2 — Motor de Previsiones (3 tarjetas paralelas) ── */}
       <HudCard title="MOTOR DE PREVISIONES" subtitle="FORECAST · Cierre de mes y equilibrio">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Cierre estimado mes actual */}
-          <div className="hud-forecast-col border-r border-[#1E293B] pr-4">
-            <span className="forecast-label block mb-2 text-[0.95rem] font-bold tracking-wide uppercase">
-              CIERRE ESTIMADO — MES ACTUAL
-            </span>
-            <div className="flex items-baseline gap-1 mb-3">
-              <span className="forecast-value text-[#00E5FF] font-bold text-[1.75rem] font-mono leading-none">
+
+          {/* Tarjeta 1 — Cierre Estimado del Mes */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-xs text-[#64748B] uppercase tracking-wide">
+                Cierre estimado del mes
+              </span>
+            </div>
+            <div className="flex items-baseline gap-1">
+              <span className="font-bold font-mono text-[#00FF87] text-3xl leading-none">
                 {formatCurrency(forecast?.projected_total ?? 0)}
               </span>
               <span className="text-xs text-[#64748B] font-mono">MXN</span>
             </div>
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
-                <span>Run-rate diario</span>
-                <span>{formatCurrency(forecast?.run_rate_daily ?? 0)}</span>
+            <div className="w-full h-1.5 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative mb-2">
+              <div
+                className="h-full bg-[#00E5FF] shadow-neon-strong"
+                style={{ width: `${Math.min(100, Math.max(0, forecast?.vs_goal_pct ?? 0) * 100)}%` }}
+              />
+            </div>
+            <div className="text-tiny text-[#64748B] font-mono text-right mb-1">
+              {Math.min(100, Math.max(0, forecast?.vs_goal_pct ?? 0) * 100).toFixed(0)}% de {formatCurrency(goalAmount)}
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded">
+                <span className="block text-[0.6rem] text-[#64748B] font-mono uppercase">Ritmo diario</span>
+                <span className="block font-mono text-[#F8FAFC]">{formatCurrency(forecast?.run_rate_daily ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
-                <span>Pedidos en cola</span>
-                <span>{formatCurrency(forecast?.pending_orders_income ?? 0)}</span>
+              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded">
+                <span className="block text-[0.6rem] text-[#64748B] font-mono uppercase">En cola</span>
+                <span className="block font-mono text-[#F8FAFC]">{formatCurrency(forecast?.pending_orders_income ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
-                <span>Días transcurridos</span>
-                <span>
-                  {forecast?.days_elapsed} / {forecast?.days_in_month}
+              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded">
+                <span className="block text-[0.6rem] text-[#64748B] font-mono uppercase">Día del mes</span>
+                <span className="block font-mono text-[#F8FAFC]">
+                  {forecast?.days_elapsed ?? 0} / {forecast?.days_in_month ?? 0}
                 </span>
               </div>
             </div>
-            <HudProgress
-              value={forecast?.vs_goal_pct ? forecast.vs_goal_pct * 100 : 0}
-              label="Avance vs meta mensual"
-              color="#00E5FF"
-            />
           </div>
 
-          {/* Proyección próximo mes */}
-          <div className="hud-forecast-col border-r border-[#1E293B] pr-4">
-            <span className="forecast-label block mb-3 text-[0.95rem] font-bold tracking-wide uppercase">
-              PROYECCIÓN — PRÓXIMO MES
-            </span>
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
-                <span className="block text-sm text-[#64748B] font-mono uppercase">Conservador</span>
-                <span className="block forecast-value text-[#FFB800] font-bold text-[1.35rem] font-mono">
+          {/* Tarjeta 2 — Escenarios Próximo Mes */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-xs text-[#64748B] uppercase tracking-wide">
+                Escenarios próximo mes
+              </span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <div
+                className="p-3 border-l-4 border-[#94A3B8] bg-[#0A0E1C] rounded-r"
+                style={{ borderLeftColor: "#94A3B8" }}
+              >
+                <span className="block text-[0.65rem] text-[#94A3B8] font-mono uppercase">Conservador</span>
+                <span className="block font-mono text-[#F8FAFC] text-[1.35rem] font-bold">
                   {formatCurrency(nextForecast?.conservative ?? 0)}
                 </span>
               </div>
-              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
-                <span className="block text-sm text-[#64748B] font-mono uppercase">Esperado</span>
-                <span className="block forecast-value text-[#00FF87] font-bold text-[1.5rem] font-mono">
+              <div
+                className="p-3 border-l-4 border-[#00E5FF] bg-[#0A0E1C] rounded-r"
+                style={{ borderLeftColor: "#00E5FF" }}
+              >
+                <span className="block text-[0.65rem] text-[#00E5FF] font-mono uppercase">Esperado</span>
+                <span className="block font-mono text-[#00E5FF] text-[1.5rem] font-bold">
                   {formatCurrency(nextForecast?.expected ?? 0)}
                 </span>
               </div>
-              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded-none">
-                <span className="block text-sm text-[#64748B] font-mono uppercase">Optimista</span>
-                <span className="block forecast-value text-[#00E5FF] font-bold text-[1.5rem] font-mono">
+              <div
+                className="p-3 border-l-4 border-[#00FF87] bg-[#0A0E1C] rounded-r"
+                style={{ borderLeftColor: "#00FF87" }}
+              >
+                <span className="block text-[0.65rem] text-[#00FF87] font-mono uppercase">Optimista</span>
+                <span className="block font-mono text-[#00FF87] text-[1.5rem] font-bold">
                   {formatCurrency(nextForecast?.optimistic ?? 0)}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Punto de equilibrio */}
-          <div className="hud-forecast-col">
-            <span className="forecast-label block mb-3 text-[0.95rem] font-bold tracking-wide uppercase">
-              PUNTO DE EQUILIBRIO — BREAK-EVEN
-            </span>
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
+          {/* Tarjeta 3 — Punto de Equilibrio */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-xs text-[#64748B] uppercase tracking-wide">
+                Punto de equilibrio
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mb-2">
+              <span className="font-mono text-xs text-[#64748B] uppercase">Cobertura</span>
+              <span
+                className={`font-bold font-mono text-[1.25rem] ${
+                  be?.covered_pct ? (be.covered_pct >= 1 ? "text-[#00FF87]" : "text-[#FF3366]") : "text-[#F8FAFC]"
+                }`}
+              >
+                {(be?.covered_pct ?? 0) * 100}.0%
+              </span>
+              <span
+                className="text-[0.6rem] font-bold rounded-full px-2 py-0.5 border"
+                style={{
+                  borderColor: be?.covered_pct ? (be.covered_pct >= 1 ? "#00FF87" : "#FF3366") : "#64748B",
+                  color: be?.covered_pct ? (be.covered_pct >= 1 ? "#00FF87" : "#FF3366") : "#64748B",
+                  background: be?.covered_pct ? (be.covered_pct >= 1 ? "rgba(0,255,135,0.15)" : "rgba(255,51,102,0.15)") : "rgba(100,116,139,0.15)",
+                }}
+              >
+                {be?.covered_pct ? (be.covered_pct >= 1 ? "Rentable / Cubierto" : "Déficit") : "—"}
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono">
                 <span>Costos fijos</span>
-                <span>{formatCurrency(be?.fixed_costs ?? 0)}</span>
+                <span className="text-[#F8FAFC]">{formatCurrency(be?.fixed_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono">
                 <span>Costos variables</span>
-                <span>{formatCurrency(be?.variable_costs ?? 0)}</span>
+                <span className="text-[#F8FAFC]">{formatCurrency(be?.variable_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
-                <span>Total costos mes</span>
+              <div className="flex justify-between text-sm font-mono">
+                <span>Total costos del mes</span>
                 <span className="font-bold text-[#F8FAFC]">{formatCurrency(be?.total_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-sm font-mono mb-3">
-                <span className="text-[#64748B]">Cubierto</span>
-                <span className={be?.covered_pct ? (be.covered_pct >= 1 ? "text-[#00FF87]" : "text-[#FF3366]") : "text-[#64748B]"}>
-                  {formatCurrency(be?.projected_income ?? 0)}
-                </span>
+              <div className="flex justify-between text-sm font-mono mt-2 pt-2 border-t border-[#1E293B]">
+                <span>Facturación proyectada</span>
+                <span className="font-bold text-[#00E5FF]">{formatCurrency(be?.projected_income ?? 0)}</span>
               </div>
-              <HudProgress
-                value={be?.covered_pct ? be.covered_pct * 100 : 0}
-                label="Cobertura de costos"
-                color={be?.covered_pct ? (be.covered_pct >= 1 ? "#00FF87" : "#FF3366") : "#64748B"}
-              />
-              {be?.gap && be.gap > 0 && (
-                <div className="flex justify-between text-sm text-[#FF3366] font-mono font-bold mt-2">
-                  <span>Falta facturar</span>
-                  <span>{formatCurrency(be.gap)}</span>
-                </div>
-              )}
             </div>
           </div>
         </div>

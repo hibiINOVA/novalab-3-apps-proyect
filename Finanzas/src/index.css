@@ -1106,14 +1106,15 @@ select { appearance: none; cursor: pointer; }
 .hud-kpi {
   background: var(--bg-panel);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: var(--radius);
-  padding: 18px 16px;
+  border-radius: 14px;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 8px;
   position: relative;
   overflow: hidden;
   transition: var(--transition);
+  height: 100%;
 }
 .hud-kpi::before {
   content: "";
@@ -1144,7 +1145,7 @@ select { appearance: none; cursor: pointer; }
 }
 .hud-kpi-value {
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: 2.25rem;
   font-weight: 800;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;

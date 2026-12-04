@@ -4,8 +4,8 @@ import type { PeriodRange } from "$lib/types";
 const PERIODS: { value: PeriodRange; label: string }[] = [
   { value: "current_month", label: "Este mes" },
   { value: "previous_month", label: "Mes anterior" },
-  { value: "last30", label: "Últimos 30 días" },
-  { value: "last90", label: "Últimos 90 días" },
+  { value: "last30", label: "30 días" },
+  { value: "last90", label: "90 días" },
   { value: "ytd", label: "Todo el año" },
   { value: "all", label: "Histórico" },
 ];
@@ -61,7 +61,12 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
         <span className="tech-label">PERÍODO DE ANÁLISIS</span>
       </div>
       <div className="panel-body p-3">
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Rango de fechas">
+        {/* Botones pill de rango rápido */}
+        <div
+          className="flex flex-wrap gap-1.5 mb-3"
+          role="radiogroup"
+          aria-label="Rango de fechas"
+        >
           {PERIODS.map((p) => {
             const active = range === p.value;
             return (
@@ -71,9 +76,9 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
                 role="radio"
                 aria-checked={active}
                 onClick={() => handleSelect(p.value)}
-                className={`period-btn font-mono text-xs uppercase border rounded-none px-3 py-1.5 transition-all-smooth ${
+                className={`period-btn font-mono text-xs uppercase border rounded-full px-3 py-1 transition-all-smooth ${
                   active
-                    ? "bg-[#00FF87]/10 border-[#00FF87] text-[#00FF87] shadow-neon"
+                    ? "bg-[#00FF87]/15 border-[#00FF87] text-[#00FF87] shadow-neon"
                     : "border-[#1E293B] text-[#64748B] bg-[#0A0E1C] hover:border-[#00E5FF]/50 hover:text-[#00E5FF]"
                 }`}
               >
@@ -82,8 +87,10 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
             );
           })}
         </div>
-        <div className="mt-3 period-labels">
-          <span className="period-label-base">Mes base</span>
+
+        {/* Selector visual de mes */}
+        <div className="flex flex-col gap-1">
+          <label className="tech-label block text-xs">Mes seleccionado</label>
           <input
             type="month"
             value={month}
@@ -91,15 +98,14 @@ export function PeriodSelector({ onChange, initial = "current_month" }: PeriodSe
               const m = e.target.value;
               if (!m) return;
               setMonth(m);
-              // Map arbitrary month back to closest range
               setRange("current_month");
               onChange("current_month", m);
             }}
             className="input-tech text-xs"
-            style={{ colorScheme: "dark", maxWidth: "240px" }}
+            style={{ colorScheme: "dark", maxWidth: "170px" }}
           />
-          <span className="period-label-ref">Mes de referencia</span>
         </div>
       </div>
     </div>
-  );}
+  );
+}

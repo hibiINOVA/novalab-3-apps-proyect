@@ -211,6 +211,7 @@ export function KpiWithDelta({
   delta, // ej. +24.5 (porcentaje)
   previous, // valor absoluto del período anterior
   meta, // opcional: barra de meta mensual (0-100)
+  metaLabel, // opcional: texto de reemplazo para la fila de meta
 }: {
   className?: string;
   label: string;
@@ -218,6 +219,7 @@ export function KpiWithDelta({
   delta?: number;
   previous?: number;
   meta?: { reached: number; goal: number };
+  metaLabel?: string;
 }) {
   const up = delta === undefined ? true : delta >= 0;
   const deltaColor = up ? "text-[#00FF87]" : "text-[#FF2A5F]";
@@ -232,17 +234,23 @@ export function KpiWithDelta({
           <span className={deltaSign === "" ? "" : deltaColor}>
             {deltaSign}{delta.toFixed(1)}%
           </span>
-          <span className="text-tiny text-[#64748B] font-mono ml-1">
-            vs ant.
-          </span>
           {previous !== undefined && (
-            <span className="text-tiny text-[#64748B] font-mono ml-2">
-              Ant: {formatCurrency(previous)}
-            </span>
+            <>
+              <span className="text-tiny text-[#64748B] font-mono ml-1">
+                vs mes anterior
+              </span>
+              <span className="text-tiny text-[#64748B] font-mono ml-1">
+                ({formatCurrency(previous)})
+              </span>
+            </>
           )}
         </div>
       )}
-      {meta !== undefined && (
+      {metaLabel !== undefined ? (
+        <div className="mt-2 text-tiny text-[#64748B] font-mono">
+          {metaLabel}
+        </div>
+      ) : meta !== undefined && meta.goal > 0 ? (
         <div className="mt-2">
           <div className="flex justify-between text-tiny text-[#64748B] font-mono mb-1">
             <span>Meta mensual</span>
@@ -262,7 +270,7 @@ export function KpiWithDelta({
             </span>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
