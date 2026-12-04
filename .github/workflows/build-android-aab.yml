@@ -39,16 +39,30 @@ jobs:
           cache: true
           cache-key: flutter-${{ hashFiles('Producción/pubspec.lock') }}
 
-      - name: Instalar Android SDK y aceptar licencias
+      - name: Regenerar plantilla oficial de Android (flutter create)
         working-directory: Producción
         run: |
-          flutter doctor -v
-          yes | flutter doctor --android-licenses || true
+          rm -rf android
+          flutter create --platforms=android --org com.novalab --project-name novalab_produccion .
 
-      - name: Configurar versión desde inputs
+      - name: Re-agregar reglas de gitignore para firmado
         working-directory: Producción
         run: |
-          flutter pub get
+          printf '\n# Firmado de aplicaciones Android (nunca subir al repositorio)\n/android/app/*.jks\n/android/app/*.keystore\n/android/app/key.properties\n*.jks\n*.keystore\nkey.properties\n' >> .gitignore
+
+      - name: Configurar AndroidManifest (package, label, permiso INTERNET)
+        working-directory: Producción
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/package="com.novalab.novalab_produccion"/package="com.novalab.produccion"/' "$MANIFEST"
+          sed -i 's/android:label="novalab_produccion"/android:label="NOVALAB Producción"/' "$MANIFEST"
+          grep -q '<uses-permission android:name="android.permission.INTERNET" />' "$MANIFEST" \
+            || sed -i '/<manifest/a\    <uses-permission android:name="android.permission.INTERNET" />' "$MANIFEST"
+
+      - name: Sobrescribir app/build.gradle con firmado release (desde base64)
+        working-directory: Producción
+        run: |
+          echo 'ZGVmIGxvY2FsUHJvcGVydGllcyA9IG5ldyBGaWxlKHJvb3RQcm9qZWN0LnByb2plY3REaXIsICJsb2NhbC5wcm9wZXJ0aWVzIikKZGVmIHByb3BlcnRpZXMgPSBuZXcgUHJvcGVydGllcygpCmlmIChsb2NhbFByb3BlcnRpZXMuZXhpc3RzKCkpIHsKICAgIGxvY2FsUHJvcGVydGllcy53aXRoUmVhZGVyKCdVVEYtOCcpIHsgcmVhZGVyIC0+IHByb3BlcnRpZXMubG9hZChyZWFkZXIpIH0KfQoKZGVmIGZsdXR0ZXJWZXJzaW9uQ29kZSA9IGxvY2FsUHJvcGVydGllcz8uZ2V0UHJvcGVydHkoJ2ZsdXR0ZXIudmVyc2lvbkNvZGUnKT8udG9JbnRlZ2VyKCkgPzogMQpkZWYgZmx1dHRlclZlcnNpb25OYW1lID0gbG9jYWxQcm9wZXJ0aWVzPy5nZXRQcm9wZXJ0eSgnZmx1dHRlci52ZXJzaW9uTmFtZScpID86ICcxLjAuMCcKCmRlZiBrZXlQcm9wc0ZpbGUgPSBuZXcgRmlsZShyb290UHJvamVjdC5wcm9qZWN0RGlyLCAiYXBwL2tleS5wcm9wZXJ0aWVzIikKZGVmIGtleVByb3BzID0gbmV3IFByb3BlcnRpZXMoKQppZiAoa2V5UHJvcHNGaWxlLmV4aXN0cygpKSB7CiAgICBrZXlQcm9wc0ZpbGUud2l0aFJlYWRlcignVVRGLTgnKSB7IHJlYWRlciAtPiBrZXlQcm9wcy5sb2FkKHJlYWRlcikgfQp9CgphbmRyb2lkIHsKICAgIG5hbWVzcGFjZSAiY29tLm5vdmFsYWIucHJvZHVjY2lvbiIKICAgIGNvbXBpbGVTZGsgMzUKCiAgICBjb21waWxlT3B0aW9ucyB7CiAgICAgICAgc291cmNlQ29tcGF0aWJpbGl0eSBKYXZhVmVyc2lvbi5WRVJTSU9OXzFfOAogICAgICAgIHRhcmdldENvbXBhdGliaWxpdHkgSmF2YVZlcnNpb24uVkVSU0lPTl8xXzgKICAgIH0KCiAgICBkZWZhdWx0Q29uZmlnIHsKICAgICAgICBhcHBsaWNhdGlvbklkICJjb20ubm92YWxhYi5wcm9kdWNjaW9uIgogICAgICAgIG1pblNkayAyMQogICAgICAgIHRhcmdldFNkayAzNQogICAgICAgIHZlcnNpb25Db2RlIGZsdXR0ZXJWZXJzaW9uQ29kZQogICAgICAgIHZlcnNpb25OYW1lIGZsdXR0ZXJWZXJzaW9uTmFtZQogICAgfQoKICAgIHNpZ25pbmdDb25maWdzIHsKICAgICAgICByZWxlYXNlIHsKICAgICAgICAgICAgc3RvcmVGaWxlID0ga2V5UHJvcHNbJ3N0b3JlRmlsZSddID8gZmlsZShrZXlQcm9wc1snc3RvcmVGaWxlJ10pIDogbnVsbAogICAgICAgICAgICBzdG9yZVBhc3N3b3JkID0ga2V5UHJvcHNbJ3N0b3JlUGFzc3dvcmQnXQogICAgICAgICAgICBrZXlBbGlhcyA9IGtleVByb3BzWydrZXlBbGlhcyddCiAgICAgICAgICAgIGtleVBhc3N3b3JkID0ga2V5UHJvcHNbJ2tleVBhc3N3b3JkJ10KICAgICAgICB9CiAgICB9CgogICAgYnVpbGRUeXBlcyB7CiAgICAgICAgcmVsZWFzZSB7CiAgICAgICAgICAgIHNpZ25pbmdDb25maWcgc2lnbmluZ0NvbmZpZ3MucmVsZWFzZQogICAgICAgICAgICBtaW5pZnlFbmFibGVkIGZhbHNlCiAgICAgICAgICAgIHByb2d1YXJkRmlsZXMgZ2V0RGVmYXVsdFByb2d1YXJkRmlsZSgncHJvZ3VhcmQtYW5kcm9pZC1vcHRpbWl6ZS50eHQnKSwgJ3Byb2d1YXJkLXJ1bGVzLnBybycKICAgICAgICB9CiAgICAgICAgZGVidWcgewogICAgICAgICAgICBzaWduaW5nQ29uZmlnIHNpZ25pbmdDb25maWdzLmRlYnVnCiAgICAgICAgfQogICAgfQp9CgpmbHV0dGVyIHsKICAgIHNvdXJjZSAiLi4vLi4iCn0KCmRlcGVuZGVuY2llcyB7CiAgICBpbXBsZW1lbnRhdGlvbiAib3JnLmpldGJyYWlucy5rb3RsaW46a290bGluLXN0ZGxpYi1qZGs3OiRrb3RsaW5fdmVyc2lvbiIKICAgIGltcGxlbWVudGF0aW9uICdhbmRyb2lkeC5jb3JlOmNvcmUta3R4OjEuMTIuMCcKfQo=' | base64 -d > android/app/build.gradle
 
       - name: Preparar keystore y key.properties para firma release
         id: keystore
@@ -60,8 +74,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           KEYSTORE_PATH="android/app/release-keystore.jks"
-          KEYSTORE_DIR="android/app"
-          mkdir -p "$KEYSTORE_DIR"
+          mkdir -p android/app
 
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] \
              && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
@@ -74,8 +87,6 @@ jobs:
             echo "has_keystore=true" >> "$GITHUB_OUTPUT"
           else
             echo "No se configuraron los secrets de firma. Generando keystore temporal para validar compilación..."
-            # Keystore temporal autofirmado (solo para verificar que el build compila;
-            # NO sirve para publicar en Google Play Store).
             keytool -genkeypair -v \
               -keystore "$KEYSTORE_PATH" \
               -alias novalab-temporal \
