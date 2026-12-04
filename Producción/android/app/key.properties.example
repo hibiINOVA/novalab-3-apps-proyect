@@ -1,0 +1,8 @@
+# Archivo de credenciales de firma release para la app de NOVALAB Producción.
+# Generado localmente con keytool y configurado en GitHub Secrets.
+# NUNCA commitear este archivo (*.jks, *.keystore y key_properties van en .gitignore).
+
+storePassword=TU_CONTRASEÑA_DEL_KEYSTORE
+keyPassword=TU_CONTRASEÑA_DEL_ALIAS
+keyAlias=tu_alias
+storeFile=release-keystore.jks

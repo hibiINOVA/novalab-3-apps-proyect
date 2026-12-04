@@ -1,0 +1,7 @@
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#00ff87</item>
+        <item name="colorPrimaryDark">#05080f</item>
+        <item name="colorAccent">#00ff87</item>
+    </style>
+</resources>

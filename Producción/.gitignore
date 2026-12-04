@@ -43,3 +43,15 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Propiedades locales del SDK Android (generado por Flutter, rutas locales)
+/android/local.properties
+
+# Firmado de aplicaciones Android (nunca subir al repositorio)
+/android/app/*.jks
+/android/app/*.keystore
+/android/app/key.properties
+android/app/key.properties
+*.jks
+*.keystore
+key.properties

@@ -1,0 +1,86 @@
+def localProperties = new File(rootProject.projectDir, 'local.properties')
+def properties = new Properties()
+def keystoreFile = file("${rootProject.projectDir}/app/key.properties")
+
+if (localProperties.exists()) {
+    localProperties.withReader('UTF-8') { reader -> properties.load(reader) }
+}
+
+def flutterVersionCode = localProperties?.getProperty('flutter.versionCode')?.toInteger() ?: 1
+def flutterVersionName = localProperties?.getProperty('flutter.versionName') ?: '1.0.0'
+
+def keystoreProps = new Properties()
+def hasKeystore = keystoreFile.exists()
+if (hasKeystore) {
+    keystoreFile.withReader('UTF-8') { reader -> keystoreProps.load(reader) }
+}
+
+android {
+    namespace 'com.novalab.produccion'
+    compileSdk 35
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId 'com.novalab.produccion'
+        minSdk 21
+        targetSdk 35
+        versionCode flutterVersionCode
+        versionName flutterVersionName
+    }
+
+    signingConfigs {
+        release {
+            if (hasKeystore) {
+                storeFile = keystoreProps['storeFile'] ? file(keystoreProps['storeFile']) : null
+                storePassword = keystoreProps['storePassword']
+                keyAlias = keystoreProps['keyAlias']
+                keyPassword = keystoreProps['keyPassword']
+            } else {
+                // Fallback temporal para validar que el build compila sin secrets
+                // cargados en GitHub Actions. No se usa en releases reales.
+                storeFile = null
+                storePassword = null
+                keyAlias = null
+                keyPassword = null
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    lint {
+        disable 'InvalidPackage'
+        disable 'GradleDependency'
+    }
+}
+
+flutter {
+    source '..'
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.multidex:multidex:2.0.1'
+}
