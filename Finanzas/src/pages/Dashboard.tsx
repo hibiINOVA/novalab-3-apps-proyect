@@ -303,17 +303,8 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* ── Cabecera ejecutiva balanceada a ancho completo ── */}
-      <div
-        className="flex flex-col lg:flex-row gap-1.5rem items-start lg:items-center justify-between border-b border-[#1E293B] pb-6 w-full flex-wrap"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "stretch",
-          gap: "1.5rem",
-          flexWrap: "wrap",
-        }}
-      >
+      {/* ── Cabecera ejecutiva balanceada a ancho completo (CSS Grid nativo) ── */}
+      <div className="grid-exec border-b border-[#1E293B] pb-6 w-full">
         {/* Columna izquierda: título, subtítulo y pills de estado rápido */}
         <div className="flex flex-col gap-1 min-w-0">
           <span
@@ -359,8 +350,8 @@ export function Dashboard() {
           </div>
         </div>
 
-        {/* Columna derecha: panel Período de Análisis compacto */}
-        <div className="flex items-center gap-4 ml-auto lg:ml-0 w-full lg:w-auto justify-end">
+        {/* Columna derecha: tarjeta compacta Período de Análisis */}
+        <div className="card-premium accent-cyan p-3">
           <PeriodSelector
             initial={periodRange}
             onChange={(range, month) => {
@@ -373,82 +364,98 @@ export function Dashboard() {
 
       {/* ── Fila 1 — 4 KPIs Financieros Principales ── */}
       <div className="kpi-grid">
-        <KpiWithDelta
-          label="Ingresos del Período"
-          value={<Money value={income} />}
-          delta={incomeDelta * 100}
-          previous={incomePrev}
-          meta={{ reached: profit, goal: goalAmount }}
-        />
-        <KpiWithDelta
-          label="Costos y Gastos Operativos"
-          value={<Money value={costs} />}
-          delta={costsDelta * 100}
-          previous={costsPrev}
-        />
-        <KpiWithDelta
-          label="Ganancia Neta"
-          value={
-            <div className="flex items-baseline gap-2">
-              <Money value={profit} />
-              <Badge
-                variant={margin >= 0 ? "success" : "danger"}
-                className={`px-3 py-1 font-mono font-bold text-sm border ${margin >= 0 ? "border-[#00FF87] text-[#00FF87] bg-[#00FF87]/15" : margin < 0 ? "border-[#FF3366] text-[#FF3366] bg-[#FF3366]/15" : "border-[#FFB800] text-[#FFB800] bg-[#FFB800]/15"}`}
-              >
-                Margen: {formatPercent(margin)}
-              </Badge>
-            </div>
-          }
-          delta={profitDelta * 100}
-          previous={profitPrev}
-        />
-        <KpiWithDelta
-          label="Ticket Promedio por Pedido"
-          value={<Money value={avgTicket} />}
-          delta={ordersDelta * 100}
-          previous={ordersPrev > 0 ? incomePrev / ordersPrev : 0}
-          metaLabel={`${ordersCount} pedidos registrados`}
-        />
+        <div className="card-premium accent-green p-4">
+          <KpiWithDelta
+            label="Ingresos del Período"
+            value={<Money value={income} />}
+            delta={incomeDelta * 100}
+            previous={incomePrev}
+            meta={{ reached: profit, goal: goalAmount }}
+          />
+        </div>
+        <div className="card-premium accent-amber p-4">
+          <KpiWithDelta
+            label="Costos y Gastos Operativos"
+            value={<Money value={costs} />}
+            delta={costsDelta * 100}
+            previous={costsPrev}
+          />
+        </div>
+        <div className="card-premium accent-green p-4">
+          <KpiWithDelta
+            label="Ganancia Neta"
+            value={
+              <div className="flex items-baseline gap-2">
+                <Money value={profit} />
+                <Badge
+                  variant={margin >= 0 ? "success" : "danger"}
+                  className={`px-3 py-1 font-mono font-bold text-sm border ${margin >= 0 ? "border-[#00FF87] text-[#00FF87] bg-[#00FF87]/15" : margin < 0 ? "border-[#FF3366] text-[#FF3366] bg-[#FF3366]/15" : "border-[#FFB800] text-[#FFB800] bg-[#FFB800]/15"}`}
+                >
+                  Margen: {formatPercent(margin)}
+                </Badge>
+              </div>
+            }
+            delta={profitDelta * 100}
+            previous={profitPrev}
+          />
+        </div>
+        <div className="card-premium accent-cyan p-4">
+          <KpiWithDelta
+            label="Ticket Promedio por Pedido"
+            value={<Money value={avgTicket} />}
+            delta={ordersDelta * 100}
+            previous={ordersPrev > 0 ? incomePrev / ordersPrev : 0}
+            metaLabel={`${ordersCount} pedidos registrados`}
+          />
+        </div>
       </div>
 
-      {/* ── Fila 2 — Motor de Previsiones (3 tarjetas paralelas) ── */}
-      <HudCard title="MOTOR DE PREVISIONES" subtitle="FORECAST · Cierre de mes y equilibrio">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {/* ── Fila 2 — Motor de Previsiones (3 tarjetas paralelas, CSS Grid nativo) ── */}
+      <HudCard title="MOTOR DE PREVISIONES" subtitle="FORECAST · Cierre de mes y equilibrio" accent="cyan">
+        <div className="forecast-grid-3">
 
           {/* Tarjeta 1 — Cierre Estimado del Mes */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-baseline gap-2">
+          <div className="card-premium accent-green p-4">
+            <div className="flex items-baseline gap-2 mb-2">
               <span className="font-mono text-xs text-[#64748B] uppercase tracking-wide">
                 Cierre estimado del mes
               </span>
+              <span
+                className="text-[0.65rem] font-bold rounded-full px-2 py-0.5 border text-[#00FF87] border-[#00FF87]/30 bg-[#00FF87]/10"
+              >
+                {Math.min(100, Math.max(0, forecast?.vs_goal_pct ?? 0) * 100).toFixed(0)}% de meta
+              </span>
             </div>
-            <div className="flex items-baseline gap-1">
-              <span className="font-bold font-mono text-[#00FF87] text-3xl leading-none">
+            <div className="flex items-baseline gap-1 mb-3">
+              <span className="font-bold font-mono text-[#00FF87] text-[2rem] leading-none">
                 {formatCurrency(forecast?.projected_total ?? 0)}
               </span>
               <span className="text-xs text-[#64748B] font-mono">MXN</span>
             </div>
-            <div className="w-full h-1.5 bg-[#0A0E1C] border border-[#1E293B] rounded-none overflow-hidden relative mb-2">
+            <div className="progress-bar-thick mb-2">
               <div
-                className="h-full bg-[#00E5FF] shadow-neon-strong"
-                style={{ width: `${Math.min(100, Math.max(0, forecast?.vs_goal_pct ?? 0) * 100)}%` }}
+                className="h-full"
+                style={{
+                  background: "linear-gradient(90deg, #00E5FF, #00FF87)",
+                  width: `${Math.min(100, Math.max(0, forecast?.vs_goal_pct ?? 0) * 100)}%`,
+                }}
               />
             </div>
-            <div className="text-tiny text-[#64748B] font-mono text-right mb-1">
+            <div className="text-tiny text-[#64748B] font-mono text-right mb-3">
               {Math.min(100, Math.max(0, forecast?.vs_goal_pct ?? 0) * 100).toFixed(0)}% de {formatCurrency(goalAmount)}
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded">
-                <span className="block text-[0.6rem] text-[#64748B] font-mono uppercase">Ritmo diario</span>
-                <span className="block font-mono text-[#F8FAFC]">{formatCurrency(forecast?.run_rate_daily ?? 0)}</span>
+            <div className="chips-row">
+              <div className="chip">
+                <span className="chip-label">Ritmo diario</span>
+                <span className="chip-value">{formatCurrency(forecast?.run_rate_daily ?? 0)}</span>
               </div>
-              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded">
-                <span className="block text-[0.6rem] text-[#64748B] font-mono uppercase">En cola</span>
-                <span className="block font-mono text-[#F8FAFC]">{formatCurrency(forecast?.pending_orders_income ?? 0)}</span>
+              <div className="chip">
+                <span className="chip-label">En cola</span>
+                <span className="chip-value">{formatCurrency(forecast?.pending_orders_income ?? 0)}</span>
               </div>
-              <div className="p-2 bg-[#0A0E1C] border border-[#1E293B] rounded">
-                <span className="block text-[0.6rem] text-[#64748B] font-mono uppercase">Día del mes</span>
-                <span className="block font-mono text-[#F8FAFC]">
+              <div className="chip">
+                <span className="chip-label">Día del mes</span>
+                <span className="chip-value">
                   {forecast?.days_elapsed ?? 0} / {forecast?.days_in_month ?? 0}
                 </span>
               </div>
@@ -456,46 +463,58 @@ export function Dashboard() {
           </div>
 
           {/* Tarjeta 2 — Escenarios Próximo Mes */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-baseline gap-2">
+          <div className="card-premium accent-cyan p-4">
+            <div className="flex items-baseline gap-2 mb-3">
               <span className="font-mono text-xs text-[#64748B] uppercase tracking-wide">
                 Escenarios próximo mes
               </span>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-1">
               <div
-                className="p-3 border-l-4 border-[#94A3B8] bg-[#0A0E1C] rounded-r"
+                className="scenario-row"
                 style={{ borderLeftColor: "#94A3B8" }}
               >
-                <span className="block text-[0.65rem] text-[#94A3B8] font-mono uppercase">Conservador</span>
-                <span className="block font-mono text-[#F8FAFC] text-[1.35rem] font-bold">
-                  {formatCurrency(nextForecast?.conservative ?? 0)}
-                </span>
+                <span className="scenario-bar" style={{ background: "#94A3B8" }} />
+                <div className="scenario-info">
+                  <span className="scenario-name text-[#94A3B8]">Conservador</span>
+                  <span className="scenario-value text-[#F8FAFC] text-[1.35rem]">
+                    {formatCurrency(nextForecast?.conservative ?? 0)}
+                  </span>
+                </div>
               </div>
               <div
-                className="p-3 border-l-4 border-[#00E5FF] bg-[#0A0E1C] rounded-r"
-                style={{ borderLeftColor: "#00E5FF" }}
+                className="scenario-row"
+                style={{
+                  borderLeftColor: "#00E5FF",
+                  background: "rgba(0, 229, 255, 0.08)",
+                }}
               >
-                <span className="block text-[0.65rem] text-[#00E5FF] font-mono uppercase">Esperado</span>
-                <span className="block font-mono text-[#00E5FF] text-[1.5rem] font-bold">
-                  {formatCurrency(nextForecast?.expected ?? 0)}
-                </span>
+                <span className="scenario-bar" style={{ background: "#00E5FF" }} />
+                <div className="scenario-info">
+                  <span className="scenario-name text-[#00E5FF]">Esperado</span>
+                  <span className="scenario-value text-[#00E5FF] text-[1.5rem] font-bold">
+                    {formatCurrency(nextForecast?.expected ?? 0)}
+                  </span>
+                </div>
               </div>
               <div
-                className="p-3 border-l-4 border-[#00FF87] bg-[#0A0E1C] rounded-r"
+                className="scenario-row"
                 style={{ borderLeftColor: "#00FF87" }}
               >
-                <span className="block text-[0.65rem] text-[#00FF87] font-mono uppercase">Optimista</span>
-                <span className="block font-mono text-[#00FF87] text-[1.5rem] font-bold">
-                  {formatCurrency(nextForecast?.optimistic ?? 0)}
-                </span>
+                <span className="scenario-bar" style={{ background: "#00FF87" }} />
+                <div className="scenario-info">
+                  <span className="scenario-name text-[#00FF87]">Optimista</span>
+                  <span className="scenario-value text-[#00FF87] text-[1.5rem] font-bold">
+                    {formatCurrency(nextForecast?.optimistic ?? 0)}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Tarjeta 3 — Punto de Equilibrio */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-baseline gap-2">
+          <div className="card-premium accent-amber p-4">
+            <div className="flex items-baseline gap-2 mb-3">
               <span className="font-mono text-xs text-[#64748B] uppercase tracking-wide">
                 Punto de equilibrio
               </span>
@@ -517,25 +536,23 @@ export function Dashboard() {
                   background: be?.covered_pct ? (be.covered_pct >= 1 ? "rgba(0,255,135,0.15)" : "rgba(255,51,102,0.15)") : "rgba(100,116,139,0.15)",
                 }}
               >
-                {be?.covered_pct ? (be.covered_pct >= 1 ? "Rentable / Cubierto" : "Déficit") : "—"}
+                {be?.covered_pct ? (be.covered_pct >= 1 ? "Cubierto" : "Déficit") : "—"}
               </span>
             </div>
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-sm text-[#64748B] font-mono">
+            <div className="space-y-1">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Costos fijos</span>
                 <span className="text-[#F8FAFC]">{formatCurrency(be?.fixed_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-sm text-[#64748B] font-mono">
+              <div className="flex justify-between text-sm text-[#64748B] font-mono mb-1">
                 <span>Costos variables</span>
                 <span className="text-[#F8FAFC]">{formatCurrency(be?.variable_costs ?? 0)}</span>
               </div>
-              <div className="flex justify-between text-sm font-mono">
-                <span>Total costos del mes</span>
-                <span className="font-bold text-[#F8FAFC]">{formatCurrency(be?.total_costs ?? 0)}</span>
-              </div>
-              <div className="flex justify-between text-sm font-mono mt-2 pt-2 border-t border-[#1E293B]">
-                <span>Facturación proyectada</span>
-                <span className="font-bold text-[#00E5FF]">{formatCurrency(be?.projected_income ?? 0)}</span>
+              <div className="flex justify-between text-sm font-mono mb-2 pt-1 border-t border-[#1E293B]">
+                <span>Total costos vs Proyectado</span>
+                <span className="font-bold text-[#F8FAFC]">
+                  {formatCurrency(be?.total_costs ?? 0)} vs {formatCurrency(be?.projected_income ?? 0)}
+                </span>
               </div>
             </div>
           </div>
@@ -545,7 +562,7 @@ export function Dashboard() {
       {/* ── Fila 3 — Gráficas interactivas (grid 2 columnas) ── */}
       <div className="charts-grid">
         {/* Gráfica 1: Área — Evolución últimos 6 meses + proyección */}
-        <HudCard title="EVOLUCIÓN — INGRESOS, COSTOS Y GANANCIA" subtitle="Últimos 6 meses (Jul–Dic 2026) + proyección cierre de mes">
+        <HudCard title="EVOLUCIÓN — INGRESOS, COSTOS Y GANANCIA" subtitle="Últimos 6 meses (Jul–Dic 2026) + proyección cierre de mes" premium accent="green">
           <CardContent className="p-0 h-[300px]">
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={sixMonthChartData}>
@@ -588,7 +605,7 @@ export function Dashboard() {
         </HudCard>
 
         {/* Gráfica 2: Donut — Distribución de Gastos por Categoría (leyenda lateral) */}
-        <HudCard title="DISTRIBUCIÓN DE GASTOS POR CATEGORÍA" subtitle="Filamento, luz, empaque, envío, comisiones, otros">
+        <HudCard title="DISTRIBUCIÓN DE GASTOS POR CATEGORÍA" subtitle="Filamento, luz, empaque, envío, comisiones, otros" premium accent="amber">
           <CardContent className="p-0 h-[300px] flex items-center">
             <div className="flex items-center gap-4">
               <div className="w-1/2">
@@ -625,13 +642,18 @@ export function Dashboard() {
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="w-1/2 flex flex-col gap-2 text-sm font-mono">
+              <div className="legend-side">
                 {costBreakdown.map((entry) => (
-                  <div key={entry.category} className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[entry.key] ?? "#64748B" }}></span>
-                    <span className="flex-1">{entry.category}</span>
-                    <span className="text-right font-bold text-[#F1F5F9]">{formatCurrency(entry.amount)}</span>
-                    <span className="text-right text-[#64748B]">{entry.pct.toFixed(1)}%</span>
+                  <div key={entry.category} className="legend-item">
+                    <span
+                      className="legend-dot"
+                      style={{ backgroundColor: CATEGORY_COLORS[entry.key] ?? "#64748B" }}
+                    />
+                    <div className="flex flex-col">
+                      <span className="legend-label">{entry.category}</span>
+                      <span className="legend-value">{formatCurrency(entry.amount)}</span>
+                    </div>
+                    <span className="legend-value text-[#64748B]">{entry.pct.toFixed(1)}%</span>
                   </div>
                 ))}
               </div>
@@ -643,83 +665,83 @@ export function Dashboard() {
       {/* ── Fila 4 — Donut Estado de Pedidos + Barras Máquinas ── */}
       <div className="charts-grid">
         {/* Gráfica 3: Donut — Estado de Pedidos del Taller */}
-        <HudCard title="ESTADO DE PEDIDOS DEL TALLER" subtitle="Entregados, en producción, en cola, cancelados">
+        <HudCard title="ESTADO DE PEDIDOS DEL TALLER" subtitle="Entregados, en producción, en cola, cancelados" premium accent="cyan">
           <CardContent className="p-0 h-[300px] flex items-center">
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={statusDist}
-                  dataKey="count"
-                  nameKey="label"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={65}
-                  outerRadius={105}
-                  fill="#888"
-                  labelLine={false}
-                >
-                  {statusDist.map((s, i) => (
-                    <Cell key={i} fill={STATUS_COLORS[s.status] ?? "#64748B"} />
-                  ))}
-                  <Tooltip
-                    content={({ active, payload }: any) => {
-                      if (!active || !payload || !payload.length) return null;
-                      const p = payload[0].payload;
-                      const total = orders.length;
-                      const pct = total > 0 ? ((p.value / total) * 100).toFixed(1) : "0";
-                      return (
-                        <div
-                          className="font-mono text-xs text-[#F8FAFC]"
-                          style={{
-                            background: "#0B132B",
-                            border: "1px solid #00FF87",
-                            color: "#F8FAFC",
-                            padding: "10px 12px",
-                            borderRadius: 6,
-                            boxShadow: "0 0 20px rgba(0,255,135,0.25)",
-                            minWidth: 140,
-                          }}
-                        >
-                          <p className="font-bold text-[#00FF87] mb-1">{p.name}</p>
-                          <p className="flex justify-between">
-                            <span>Pedidos</span>
-                            <span>{p.value}</span>
-                          </p>
-                          <p className="flex justify-between">
-                            <span>Participación</span>
-                            <span>{pct}%</span>
-                          </p>
-                        </div>
-                      );
-                    }}
-                  />
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-          {/* Leyenda inferior de estados */}
-          {statusDist.length > 0 && (
-            <div className="mt-3 flex flex-wrap justify-center gap-4 text-xs font-mono">
-              {statusDist.map((s) => (
-                <span
-                  key={s.status}
-                  className="flex items-center gap-1.5"
-                >
-                  <span
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: STATUS_COLORS[s.status] ?? "#64748B" }}
-                  />
-                  <span className="text-[#64748B]">{s.label}</span>
-                  <span className="text-[#F8FAFC] font-bold">{s.count} pedidos</span>
-                  <span className="text-[#00E5FF]">({s.pct.toFixed(1)}%)</span>
-                </span>
-              ))}
+            <div className="flex items-center gap-4">
+              <div className="w-1/2">
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={statusDist}
+                      dataKey="count"
+                      nameKey="label"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={65}
+                      outerRadius={105}
+                      fill="#888"
+                      labelLine={false}
+                    >
+                      {statusDist.map((s, i) => (
+                        <Cell key={i} fill={STATUS_COLORS[s.status] ?? "#64748B"} />
+                      ))}
+                      <Tooltip
+                        content={({ active, payload }: any) => {
+                          if (!active || !payload || !payload.length) return null;
+                          const p = payload[0].payload;
+                          const total = orders.length;
+                          const pct = total > 0 ? ((p.value / total) * 100).toFixed(1) : "0";
+                          return (
+                            <div
+                              className="font-mono text-xs text-[#F8FAFC]"
+                              style={{
+                                background: "#0B132B",
+                                border: "1px solid #00FF87",
+                                color: "#F8FAFC",
+                                padding: "10px 12px",
+                                borderRadius: 6,
+                                boxShadow: "0 0 20px rgba(0,255,135,0.25)",
+                                minWidth: 140,
+                              }}
+                            >
+                              <p className="font-bold text-[#00FF87] mb-1">{p.name}</p>
+                              <p className="flex justify-between">
+                                <span>Pedidos</span>
+                                <span>{p.value}</span>
+                              </p>
+                              <p className="flex justify-between">
+                                <span>Participación</span>
+                                <span>{pct}%</span>
+                              </p>
+                            </div>
+                          );
+                        }}
+                      />
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="legend-side">
+                {statusDist.map((s) => (
+                  <div key={s.status} className="legend-item">
+                    <span
+                      className="legend-dot"
+                      style={{ backgroundColor: STATUS_COLORS[s.status] ?? "#64748B" }}
+                    />
+                    <div className="flex flex-col">
+                      <span className="legend-label">{s.label}</span>
+                      <span className="legend-value">{s.count} pedidos</span>
+                    </div>
+                    <span className="legend-value text-[#00E5FF]">({s.pct.toFixed(1)}%)</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          )}
+          </CardContent>
         </HudCard>
 
         {/* Gráfica 4: Barras Horizontales — Rendimiento por Máquina */}
-        <HudCard title="RENDIMIENTO POR MÁQUINA" subtitle="Ingresos y horas por impresora del taller">
+        <HudCard title="RENDIMIENTO POR MÁQUINA" subtitle="Ingresos y horas por impresora del taller" premium accent="cyan">
           <CardContent className="p-0 h-[300px]">
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={machinesForChart} layout="vertical" margin={{ left: 90, right: 20, top: 20, bottom: 20 }}>

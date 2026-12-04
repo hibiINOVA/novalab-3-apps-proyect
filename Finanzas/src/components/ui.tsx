@@ -282,12 +282,14 @@ export function HudCard({
   subtitle,
   children,
   accent = "green",
+  premium = false,
 }: {
   className?: string;
   title?: string;
   subtitle?: string;
   children: React.ReactNode;
   accent?: "green" | "cyan" | "amber" | "red";
+  premium?: boolean;
 }) {
   const accentColors: Record<string, string> = {
     green: "#00FF87",
@@ -297,7 +299,10 @@ export function HudCard({
   };
   const color = accentColors[accent];
   return (
-    <div className={`hud-card ${className ?? ""}`} style={{ "--hud-accent": color } as React.CSSProperties}>
+    <div
+      className={`hud-card ${premium ? "card-premium" : ""} ${premium ? `accent-${accent}` : ""} ${className ?? ""}`}
+      style={{ "--hud-accent": color } as React.CSSProperties}
+    >
       {title && (
         <div className="hud-card-header flex items-baseline gap-2 pb-2 border-b border-[#1E293B]">
           <span className="section-title-exec">{title}</span>
