@@ -83,6 +83,7 @@ def to_printer_schema(db: Session, p: Printer) -> PrinterSchema:
         bed_temp=p.bed_temp,
         bed_target=p.bed_target,
         current_file=p.current_file,
+        octoprint_url=p.octoprint_url,
         camera_available=p.camera_available,
         cameras=_camera_urls(p),
         loaded_spool=SpoolRef.model_validate(p.loaded_spool)

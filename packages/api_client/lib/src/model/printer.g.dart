@@ -30,6 +30,8 @@ class _$Printer extends Printer {
   @override
   final String? currentFile;
   @override
+  final String? octoprintUrl;
+  @override
   final bool? cameraAvailable;
   @override
   final BuiltList<String>? cameras;
@@ -55,6 +57,7 @@ class _$Printer extends Printer {
       this.bedTemp,
       this.bedTarget,
       this.currentFile,
+      this.octoprintUrl,
       this.cameraAvailable,
       this.cameras,
       this.loadedSpool,
@@ -83,6 +86,7 @@ class _$Printer extends Printer {
         bedTemp == other.bedTemp &&
         bedTarget == other.bedTarget &&
         currentFile == other.currentFile &&
+        octoprintUrl == other.octoprintUrl &&
         cameraAvailable == other.cameraAvailable &&
         cameras == other.cameras &&
         loadedSpool == other.loadedSpool &&
@@ -104,6 +108,7 @@ class _$Printer extends Printer {
     _$hash = $jc(_$hash, bedTemp.hashCode);
     _$hash = $jc(_$hash, bedTarget.hashCode);
     _$hash = $jc(_$hash, currentFile.hashCode);
+    _$hash = $jc(_$hash, octoprintUrl.hashCode);
     _$hash = $jc(_$hash, cameraAvailable.hashCode);
     _$hash = $jc(_$hash, cameras.hashCode);
     _$hash = $jc(_$hash, loadedSpool.hashCode);
@@ -127,6 +132,7 @@ class _$Printer extends Printer {
           ..add('bedTemp', bedTemp)
           ..add('bedTarget', bedTarget)
           ..add('currentFile', currentFile)
+          ..add('octoprintUrl', octoprintUrl)
           ..add('cameraAvailable', cameraAvailable)
           ..add('cameras', cameras)
           ..add('loadedSpool', loadedSpool)
@@ -184,6 +190,10 @@ class PrinterBuilder implements Builder<Printer, PrinterBuilder> {
   String? get currentFile => _$this._currentFile;
   set currentFile(String? currentFile) => _$this._currentFile = currentFile;
 
+  String? _octoprintUrl;
+  String? get octoprintUrl => _$this._octoprintUrl;
+  set octoprintUrl(String? octoprintUrl) => _$this._octoprintUrl = octoprintUrl;
+
   bool? _cameraAvailable;
   bool? get cameraAvailable => _$this._cameraAvailable;
   set cameraAvailable(bool? cameraAvailable) =>
@@ -226,6 +236,7 @@ class PrinterBuilder implements Builder<Printer, PrinterBuilder> {
       _bedTemp = $v.bedTemp;
       _bedTarget = $v.bedTarget;
       _currentFile = $v.currentFile;
+      _octoprintUrl = $v.octoprintUrl;
       _cameraAvailable = $v.cameraAvailable;
       _cameras = $v.cameras?.toBuilder();
       _loadedSpool = $v.loadedSpool?.toBuilder();
@@ -267,6 +278,7 @@ class PrinterBuilder implements Builder<Printer, PrinterBuilder> {
             bedTemp: bedTemp,
             bedTarget: bedTarget,
             currentFile: currentFile,
+            octoprintUrl: octoprintUrl,
             cameraAvailable: cameraAvailable,
             cameras: _cameras?.build(),
             loadedSpool: _loadedSpool?.build(),

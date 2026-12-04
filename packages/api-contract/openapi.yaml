@@ -1870,6 +1870,12 @@ components:
         current_file:
           type: string
           nullable: true
+        octoprint_url:
+          type: string
+          description: >-
+            URL de OctoPrint o Moonraker configurada para la impresora
+            (solo admin; se usa para telemetría y prueba de conexión).
+          nullable: true
         camera_available:
           type: boolean
           default: false

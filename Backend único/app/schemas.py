@@ -200,6 +200,7 @@ class Printer(BaseModel):
     bed_temp: float | None = None
     bed_target: float | None = None
     current_file: str | None = None
+    octoprint_url: str | None = None  # URL de OctoPrint / Moonraker (admin)
     camera_available: bool = False
     cameras: list[str] = []  # URLs de snapshot (solo admin; BE-08/BE-21)
     loaded_spool: SpoolRef | None = None

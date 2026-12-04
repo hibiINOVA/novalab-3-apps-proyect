@@ -61,7 +61,7 @@ class _PrinterFormDialogState extends ConsumerState<PrinterFormDialog> {
     super.initState();
     final p = widget.printer;
     _nameController = TextEditingController(text: p?.name ?? '');
-    _urlController = TextEditingController();
+    _urlController = TextEditingController(text: p?.octoprintUrl ?? '');
     _keyController = TextEditingController();
     _widthController = TextEditingController(text: '220');
     _depthController = TextEditingController(text: '220');

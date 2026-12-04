@@ -26,6 +26,7 @@ part 'printer.g.dart';
 /// * [bedTemp]
 /// * [bedTarget]
 /// * [currentFile]
+/// * [octoprintUrl] - URL de OctoPrint / Moonraker (admin).
 /// * [cameraAvailable]
 /// * [cameras] - URLs de snapshot por cámara (solo admin; BE-08/BE-21).
 /// * [loadedSpool]
@@ -66,6 +67,9 @@ abstract class Printer implements Built<Printer, PrinterBuilder> {
 
   @BuiltValueField(wireName: r'current_file')
   String? get currentFile;
+
+  @BuiltValueField(wireName: r'octoprint_url')
+  String? get octoprintUrl;
 
   @BuiltValueField(wireName: r'camera_available')
   bool? get cameraAvailable;
@@ -174,6 +178,13 @@ class _$PrinterSerializer implements PrimitiveSerializer<Printer> {
       yield r'current_file';
       yield serializers.serialize(
         object.currentFile,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.octoprintUrl != null) {
+      yield r'octoprint_url';
+      yield serializers.serialize(
+        object.octoprintUrl,
         specifiedType: const FullType.nullable(String),
       );
     }
@@ -321,6 +332,14 @@ class _$PrinterSerializer implements PrimitiveSerializer<Printer> {
           ) as String?;
           if (valueDes == null) continue;
           result.currentFile = valueDes;
+          break;
+        case r'octoprint_url':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.octoprintUrl = valueDes;
           break;
         case r'camera_available':
           final valueDes = serializers.deserialize(
