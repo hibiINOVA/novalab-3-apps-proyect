@@ -1876,6 +1876,13 @@ components:
             URL de OctoPrint o Moonraker configurada para la impresora
             (solo admin; se usa para telemetría y prueba de conexión).
           nullable: true
+        status_detail:
+          type: string
+          description: >-
+            Detalle legible del estado de la impresora cuando el host responde
+            pero la impresora no está operativa (p. ej. MCU de Klipper
+            desconectada).
+          nullable: true
         camera_available:
           type: boolean
           default: false

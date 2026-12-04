@@ -193,6 +193,7 @@ class Printer(BaseModel):
     name: str
     model: str | None = None
     state: PrinterState
+    status_detail: str | None = None  # p. ej. "Conectado a Klipper · MCU desconectada (impresora apagada)"
     progress: float | None = Field(default=None, ge=0, le=100)
     remaining_seconds: int | None = None
     nozzle_temp: float | None = None

@@ -21,6 +21,25 @@ from app.services.adapters import AdapterError
 
 DEFAULT_TIMEOUT = 5.0
 
+# Mensaje humano usado cuando Moonraker/Klipper responde pero el MCU de la
+# impresora está apagado o desconectado (p. ej. "mcu 'mcu': Unable to connect").
+MCU_DISCONNECTED_DETAIL = (
+    "Conectado a Klipper · MCU desconectada (impresora apagada)"
+)
+
+
+def mcu_status_detail(state_message: str | None) -> str | None:
+    """Traduce el `state_message` de Klipper a un mensaje humano legible.
+
+    Devuelve None cuando no hay evidencia de que el MCU esté desconectado.
+    """
+    if not state_message:
+        return None
+    msg = str(state_message).lower()
+    if "unable to connect" in msg or "mcu" in msg:
+        return MCU_DISCONNECTED_DETAIL
+    return None
+
 
 class MoonrakerError(AdapterError):
     def __init__(self, message: str, status_code: int | None = None):
@@ -96,6 +115,11 @@ class MoonrakerAdapter:
         if state_text == "error" or state_text == "shutdown":
             flags["closedOrError"] = True
 
+        # state_message de Klipper (/printer/info) trae el detalle del MCU,
+        # p. ej. "mcu 'mcu': Unable to connect".
+        state_message = str(info.get("state_message") or "")
+        status_detail = mcu_status_detail(state_message)
+
         temps = {
             "tool0": {
                 "actual": extruder.get("temperature"),
@@ -116,6 +140,8 @@ class MoonrakerAdapter:
             "_source": "moonraker",
             "_hostname": info.get("hostname"),
             "_software_version": info.get("software_version"),
+            "_state_message": state_message or None,
+            "_status_detail": status_detail,
         }
 
     def _derive_job_info(self, objects: dict[str, Any]) -> dict[str, Any]:

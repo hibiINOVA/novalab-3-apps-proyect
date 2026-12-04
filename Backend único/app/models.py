@@ -161,6 +161,9 @@ class Printer(Base):
     bed_width: Mapped[float | None] = mapped_column(Float, nullable=True)
     bed_depth: Mapped[float | None] = mapped_column(Float, nullable=True)
     state: Mapped[str] = mapped_column(String(20), default="idle")
+    status_detail: Mapped[str | None] = mapped_column(
+        String(300), nullable=True
+    )
     progress: Mapped[float | None] = mapped_column(Float, nullable=True)
     remaining_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
     nozzle_temp: Mapped[float | None] = mapped_column(Float, nullable=True)

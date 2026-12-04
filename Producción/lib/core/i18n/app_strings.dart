@@ -132,6 +132,9 @@ abstract final class AppStrings {
   static const String printerStatePaused = 'Pausada';
   static const String printerStateOffline = 'Sin conexión';
   static const String printerStateError = 'Error';
+  static const String printerStateKlipperConnected = 'Klipper conectado';
+  static const String printerMcuDisconnectedSubtitle =
+      'MCU desconectada — enciende la impresora y ejecuta FIRMWARE_RESTART';
   static const String printerDisconnectedHint =
       'Esta impresora no responde. El resto del tablero sigue disponible.';
   static const String printerNoSpool = 'Sin filamento cargado';

@@ -84,7 +84,14 @@ async def _poll_printer(db, printer: Printer) -> None:
     parsed = oa.parse_job(job_info)
     temps = oa.parse_temps(printer_info)
 
-    # BE-04: NOVALAB creía imprimiendo pero OctoPrint reporta terminado.
+    # Persiste el detalle de estado cuando el MCU de Klipper está desconectado
+    # (Moonraker responde pero la impresora está apagada).
+    status_detail = printer_info.get("_status_detail")
+    if status_detail:
+        printer.status_detail = status_detail
+    elif printer.state != "error":
+        printer.status_detail = None
+
     active_job = db.scalar(
         select(PrintJob).where(PrintJob.printer_id == printer.id,
                                PrintJob.state == "printing")

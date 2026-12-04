@@ -21,8 +21,17 @@ class PrinterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stateView = PrinterStateView.of(printer.state);
     final offline = printer.state == PrinterState.offline;
+    final mcuDisconnected = printer.state == PrinterState.error &&
+        (printer.statusDetail ?? '').contains('MCU desconectada');
+    final stateView = mcuDisconnected
+        ? const PrinterStateView(
+            label: AppStrings.printerStateKlipperConnected,
+            color: DesignTokens.neonAmber,
+            onColor: DesignTokens.bgVoid,
+            icon: Icons.info_outline,
+          )
+        : PrinterStateView.of(printer.state);
     final isEnder3 = (printer.model ?? '').toLowerCase().contains('ender');
 
     return Card(
@@ -45,6 +54,19 @@ class PrinterCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _Header(printer: printer, stateView: stateView),
+                if (mcuDisconnected)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      bottom: DesignTokens.spaceSm,
+                    ),
+                    child: Text(
+                      AppStrings.printerMcuDisconnectedSubtitle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: DesignTokens.neonAmber,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: DesignTokens.spaceSm),
                 if (offline)
                   Text(

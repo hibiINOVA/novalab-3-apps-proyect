@@ -71,6 +71,9 @@ abstract class Printer implements Built<Printer, PrinterBuilder> {
   @BuiltValueField(wireName: r'octoprint_url')
   String? get octoprintUrl;
 
+  @BuiltValueField(wireName: r'status_detail')
+  String? get statusDetail;
+
   @BuiltValueField(wireName: r'camera_available')
   bool? get cameraAvailable;
 
@@ -185,6 +188,13 @@ class _$PrinterSerializer implements PrimitiveSerializer<Printer> {
       yield r'octoprint_url';
       yield serializers.serialize(
         object.octoprintUrl,
+        specifiedType: const FullType.nullable(String),
+      );
+    }
+    if (object.statusDetail != null) {
+      yield r'status_detail';
+      yield serializers.serialize(
+        object.statusDetail,
         specifiedType: const FullType.nullable(String),
       );
     }
@@ -340,6 +350,14 @@ class _$PrinterSerializer implements PrimitiveSerializer<Printer> {
           ) as String?;
           if (valueDes == null) continue;
           result.octoprintUrl = valueDes;
+          break;
+        case r'status_detail':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.statusDetail = valueDes;
           break;
         case r'camera_available':
           final valueDes = serializers.deserialize(
