@@ -1,0 +1,112 @@
+name: Build Android App Bundle (release)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Nombre de versión (p. ej. 1.0.1)"
+        required: false
+        default: "1.0.0"
+      version_code:
+        description: "Código de versión (entero, p. ej. 2)"
+        required: false
+        default: "2"
+
+concurrency:
+  group: build-android-aab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+          cache-key: flutter-${{ hashFiles('Producción/pubspec.lock') }}
+
+      - name: Instalar Android SDK y aceptar licencias
+        working-directory: Producción
+        run: |
+          flutter doctor -v
+          # El comando anterior inicializa el Android SDK; aceptamos todas las licencias
+          yes | flutter doctor --android-licenses || true
+
+      - name: Configurar versión desde inputs
+        working-directory: Producción
+        run: |
+          flutter pub get
+
+      - name: Preparar keystore y key.properties para firma release
+        id: keystore
+        working-directory: Producción
+        run: |
+          KEYSTORE_PATH="android/app/release-keystore.jks"
+          KEYSTORE_DIR="android/app"
+          mkdir -p "$KEYSTORE_DIR"
+
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ] && [ -n "${{ secrets.KEYSTORE_PASSWORD }}" ] \
+             && [ -n "${{ secrets.KEY_ALIAS }}" ] && [ -n "${{ secrets.KEY_PASSWORD }}" ]; then
+            echo "Decodificando keystore desde GitHub Secrets..."
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
+            cat > android/app/key.properties <<EOF
+storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+keyPassword=${{ secrets.KEY_PASSWORD }}
+keyAlias=${{ secrets.KEY_ALIAS }}
+storeFile=$KEYSTORE_PATH
+EOF
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No se configuraron los secrets de firma. Generando keystore temporal para validar compilación..."
+            # Keystore temporal autofirmado (solo para verificar que el build compila;
+            # NO sirve para publicar en Google Play Store).
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -alias novalab-temporal \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass temporal123 \
+              -keypass temporal123 \
+              -dname "CN=Novalab Temporal, O=Novalab, C=MX" \
+              -nopass
+            cat > android/app/key.properties <<EOF
+storePassword=temporal123
+keyPassword=temporal123
+keyAlias=novalab-temporal
+storeFile=$KEYSTORE_PATH
+EOF
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compilar App Bundle (release)
+        working-directory: Producción
+        run: |
+          flutter build appbundle --release \
+            --dart-define=USE_MOCKS=true
+
+      - name: Subir App Bundle como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: Producción/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Mostrar ruta del AAB
+        run: |
+          echo "AAB: ${{ github.workspace }}/Producción/build/app/outputs/bundle/release/app-release.aab"
+          ls -lh "${{ github.workspace }}/Producción/build/app/outputs/bundle/release/app-release.aab"
