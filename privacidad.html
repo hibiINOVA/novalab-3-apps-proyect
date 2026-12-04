@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Política de Privacidad — NOVALAB Producción</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --surface: #0b1120;
+      --border: #1e293b;
+      --accent: #00ff87;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.6; }
+    body { display: flex; flex-direction: column; align-items: center; padding: 24px 16px; max-width: 800px; margin: 0 auto; }
+    header { width: 100%; max-width: 800px; margin-bottom: 32px; text-align: center; }
+    h1 { font-size: 1.75rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; color: var(--accent); }
+    .subtitle { font-size: 0.9rem; color: var(--muted); font-family: var(--mono); }
+    main { width: 100%; max-width: 800px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px 28px; }
+    h2 { font-size: 1.1rem; margin: 24px 0 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; }
+    p { margin: 0 0 14px; color: var(--text); font-size: 0.95rem; }
+    ul { margin: 0 0 16px 20px; color: var(--text); font-size: 0.95rem; }
+    li { margin-bottom: 6px; }
+    code { font-family: var(--mono); background: #0a0e1c; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; color: var(--accent); }
+    .badge { display: inline-block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 4px; margin-bottom: 20px; }
+    .highlight { color: var(--accent); font-weight: 700; }
+    footer { width: 100%; max-width: 800px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 600px) { main { padding: 24px 18px; } h1 { font-size: 1.4rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NOVALAB Producción</h1>
+    <div class="subtitle">Panel de operación de impresión 3D &middot; v1.0.0</div>
+  </header>
+
+  <main>
+    <div class="badge">Política de Privacidad &middot; Es-MX &middot; vigente a partir de diciembre de 2026</div>
+
+    <h2>1. Responsable</h2>
+    <p>NOVALAB (&ldquo;nosotros&rdquo;, &ldquo;la plataforma&rdquo;) opera la aplicación <strong>NOVALAB Producción</strong> (identificador de app: <code>com.novalab.produccion</code>), destinada al panel de operación de impresión 3D de talleres y centros de manufactura.</p>
+
+    <h2>2. Alcance de esta política</h2>
+    <p>Esta política describe cómo se recopilan, usan, almacenan y protegen los <strong>datos operativos</strong> generados por el uso de la app de Producción. NOVALAB no vende ni alquila información personal de los usuarios.</p>
+
+    <h2>3. Datos que recopilamos</h2>
+    <p>La app recopila únicamente datos necesarios para operar el panel de impresión 3D de tu organización:</p>
+    <ul>
+      <li><strong>Cuenta de usuario:</strong> correo electrónico y rol (owner / operador) asociados a tu organización, con el fin de autenticar la sesión y aplicar el aislamiento multi-tenant por organización.</li>
+      <li><strong>Datos de sesión:</strong> token de autenticación (JWT) almacenado localmente en el dispositivo para mantener la sesión iniciada.</li>
+      <li><strong>Datos operativos de impresión 3D:</strong> estado de impresoras, progreso de trabajo, temperaturas, tiempo restante, spool asignado, pedidos (órdenes) y folios de organización (<code>NL-&lt;n&gt;</code>), cola de impresión, historial de estados y cambios de organización.</li>
+      <li><strong>Miniaturas de cámara:</strong> instantáneas servidas únicamente a través del backend (sin exposición de flujos de video en vivo ni direcciones IP internas).</li>
+    </ul>
+
+    <h2>4. Uso de los datos</h2>
+    <p>Los datos se usan exclusivamente para:</p>
+    <ul>
+      <li>Autenticar y autorizar al usuario dentro de su organización activa.</li>
+      <li>Mostrar el tablero de impresoras en vivo y la cola de trabajos de impresión.</li>
+      <li>Gestionar pedidos, clientes y organizaciones (alta, membresías, aprobación/rechazo de miembros, actualización de datos del negocio).</li>
+      <li>Generar folios únicos por organización y controlar versiones de cola (<code>queue_version:{org_id}</code>).</li>
+      <li>Garantizar el aislamiento de datos: cada usuario solo accede a los registros de la organización activa asociada a su JWT (403 <code>membership_not_active</code> si no tiene membresía activa).</li>
+    </ul>
+
+    <h2>5. Almacenamiento y transmisión</h2>
+    <ul>
+      <li>La comunicación entre la app y el backend se realiza sobre <strong>HTTPS/TLS</strong>. Nunca se expone tráfico en texto claro.</li>
+      <li>Los datos residen en el backend único de NOVALAB (FastAPI + SQLite), bajo el control de tu organización.</li>
+      <li>El token de sesión se guarda en el almacenamiento local del dispositivo (SharedPreferences) y se envía en el encabezado de cada petición autenticada.</li>
+    </ul>
+
+    <h2>6. Compartición de datos</h2>
+    <p class="highlight">NOVALAB no comparte, vende ni alquila tus datos a terceros.</p>
+    <p>Los datos operativos solo son accesibles por los miembros de tu propia organización con membresía activa. La app no expone costos, utilidades, otros clientes ni direcciones IP internas.</p>
+
+    <h2>7. Derechos del usuario</h2>
+    <p>Puedes solicitar acceso, corrección o eliminación de los datos asociados a tu cuenta y a tu organización contactando al responsable del tratamiento. La eliminación de una organización elimina los registros asociados a esa organización en el backend.</p>
+
+    <h2>8. Menores de edad</h2>
+    <p>La app está destinada a entornos de operación industrial y no está dirigida a menores de edad. No se recopilan datos de menores intencionalmente.</p>
+
+    <h2>9. Cambios a esta política</h2>
+    <p>NOVALAB podrá actualizar esta política. Los cambios se publicarán en esta misma URL y entrarán en vigor al momento de su publicación.</p>
+
+    <h2>10. Contacto</h2>
+    <p>Para dudas sobre esta política o sobre el tratamiento de tus datos operativos, escribe a <code>privacidad@novalab.mx</code>.</p>
+  </main>
+
+  <footer>
+    NOVALAB &middot; Ecosistema de Manufactura Hardware &middot; Política de privacidad pública
+  </footer>
+</body>
+</html>
