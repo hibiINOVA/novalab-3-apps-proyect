@@ -43,7 +43,6 @@ jobs:
         working-directory: Producción
         run: |
           flutter doctor -v
-          # El comando anterior inicializa el Android SDK; aceptamos todas las licencias
           yes | flutter doctor --android-licenses || true
 
       - name: Configurar versión desde inputs
@@ -54,21 +53,24 @@ jobs:
       - name: Preparar keystore y key.properties para firma release
         id: keystore
         working-directory: Producción
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           KEYSTORE_PATH="android/app/release-keystore.jks"
           KEYSTORE_DIR="android/app"
           mkdir -p "$KEYSTORE_DIR"
 
-          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ] && [ -n "${{ secrets.KEYSTORE_PASSWORD }}" ] \
-             && [ -n "${{ secrets.KEY_ALIAS }}" ] && [ -n "${{ secrets.KEY_PASSWORD }}" ]; then
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] \
+             && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "Decodificando keystore desde GitHub Secrets..."
-            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$KEYSTORE_PATH"
-            cat > android/app/key.properties <<EOF
-storePassword=${{ secrets.KEYSTORE_PASSWORD }}
-keyPassword=${{ secrets.KEY_PASSWORD }}
-keyAlias=${{ secrets.KEY_ALIAS }}
-storeFile=$KEYSTORE_PATH
-EOF
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD" > android/app/key.properties
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD" >> android/app/key.properties
+            printf 'keyAlias=%s\n' "$KEY_ALIAS" >> android/app/key.properties
+            printf 'storeFile=%s\n' "$KEYSTORE_PATH" >> android/app/key.properties
             echo "has_keystore=true" >> "$GITHUB_OUTPUT"
           else
             echo "No se configuraron los secrets de firma. Generando keystore temporal para validar compilación..."
@@ -84,12 +86,10 @@ EOF
               -keypass temporal123 \
               -dname "CN=Novalab Temporal, O=Novalab, C=MX" \
               -nopass
-            cat > android/app/key.properties <<EOF
-storePassword=temporal123
-keyPassword=temporal123
-keyAlias=novalab-temporal
-storeFile=$KEYSTORE_PATH
-EOF
+            printf 'storePassword=%s\n' temporal123 > android/app/key.properties
+            printf 'keyPassword=%s\n' temporal123 >> android/app/key.properties
+            printf 'keyAlias=%s\n' novalab-temporal >> android/app/key.properties
+            printf 'storeFile=%s\n' "$KEYSTORE_PATH" >> android/app/key.properties
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
           fi
 
