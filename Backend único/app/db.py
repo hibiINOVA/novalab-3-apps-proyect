@@ -15,7 +15,16 @@ def make_engine(url: str):
         raw = url.split("///", 1)[1]
         if raw and raw != ":memory:" and not Path(raw).is_absolute():
             Path(raw).parent.mkdir(parents=True, exist_ok=True)
-        engine = create_engine(url, connect_args={"check_same_thread": False})
+        engine = create_engine(
+            url,
+            connect_args={
+                "check_same_thread": False,
+                # Espera hasta 30 s a que se libere el bloqueo de SQLite en
+                # lugar de fallar inmediatamente con "database is locked"
+                # cuando el poller u otra petición escribe al mismo tiempo.
+                "timeout": 30,
+            },
+        )
 
         @event.listens_for(engine, "connect")
         def _pragmas(dbapi_conn, _record):

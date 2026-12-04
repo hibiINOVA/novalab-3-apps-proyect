@@ -2,12 +2,14 @@
 
 import asyncio
 import logging
+import re
 from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.db import Base, get_session_factory, get_engine, init_db
@@ -29,6 +31,13 @@ from app.seed_nova202 import seed_nova202
 from app.seed_all_orgs import PEDIDOS_MINIMOS_PARA_SKIP, seed_all_orgs
 
 log = logging.getLogger("novalab")
+
+# Orígenes permitidos para CORS (mismo patrón que CORSMiddleware).
+_CORS_ORIGIN_REGEX = re.compile(
+    r"https?://(localhost|127\.0\.0\.1|192\.168\.1\.84)(:\d+)?|"
+    r"https://hibiinova\.github\.io|https?://.*\.pages\.dev|"
+    r"https?://.*\.vercel\.app"
+)
 
 
 def _hay_org_con_pocos_pedidos(session) -> bool:
@@ -117,13 +126,65 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     )
 
 
+@app.exception_handler(SQLAlchemyError)
+async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
+    """Errores de base de datos: 503 si está bloqueada, 500 en otro caso.
+
+    Nunca deja escapar una excepción no controlada que FastAPI/CORS no pueda
+    envolver con cabeceras CORS (evita que el navegador enmascare el error).
+    """
+    log.exception("Error de base de datos: %s", exc)
+    status = 503 if "database is locked" in str(exc) else 500
+    return _json_response_with_cors(
+        request,
+        status_code=status,
+        content={"code": "database_error",
+                 "message": "No se pudo acceder a la base de datos. Inténtelo de nuevo."},
+    )
+
+
 @app.exception_handler(Exception)
 async def api_error_handler(request: Request, exc: Exception):
-    return JSONResponse(
+    """Respuesta 500 uniforme con cabeceras CORS para que el navegador nunca
+    enmascare un error del backend con un bloqueo CORS."""
+    log.exception("Error interno no controlado: %s", exc)
+    return _json_response_with_cors(
+        request,
         status_code=500,
         content={"code": "internal_error",
                  "message": "Error interno del servidor."},
     )
+
+
+def _json_response_with_cors(request: Request, *, status_code: int,
+                             content: dict) -> JSONResponse:
+    """JSONResponse que repite las cabeceras CORS de la petición de origen.
+
+    FastAPI solo inyecta cabeceras CORS en respuestas que atraviesan
+    CORSMiddleware; los manejadores de excepción de 500 devuelven una
+    respuesta directa que el navegador puede interpretar como error CORS si
+    falta `Access-Control-Allow-Origin`.
+    """
+    origin = request.headers.get("origin")
+    allow_origin = ""
+    if origin:
+        allow_origin = origin if _origin_allowed(origin) else "*"
+    headers = {"Vary": "Origin"}
+    if allow_origin:
+        headers["Access-Control-Allow-Origin"] = allow_origin
+    if request.headers.get("access-control-request-method"):
+        headers["Access-Control-Allow-Methods"] = "*"
+    if request.headers.get("access-control-request-headers"):
+        headers["Access-Control-Allow-Headers"] = "*"
+    return JSONResponse(status_code=status_code, content=content,
+                        headers=headers)
+
+
+def _origin_allowed(origin: str) -> bool:
+    allowed = settings.cors_origins_list
+    if origin in allowed:
+        return True
+    return bool(_CORS_ORIGIN_REGEX.match(origin))
 
 
 @app.get("/health", tags=["health"], operation_id="health")
