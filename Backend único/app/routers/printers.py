@@ -23,7 +23,7 @@ from app.schemas import (
     SpoolRef,
 )
 from app.security import decrypt_secret, encrypt_secret
-from app.services.adapters.octoprint import OctoPrintAdapter, OctoPrintError
+from app.services.adapters import build_adapter, AdapterError, MoonrakerAdapter
 from app.services.camera import get_snapshot
 from app.services.state_machine import derive_status  # noqa: F401 (deriva order ref)
 
@@ -92,17 +92,21 @@ def to_printer_schema(db: Session, p: Printer) -> PrinterSchema:
     )
 
 
-async def _test_octoprint(url: str, api_key: str | None) -> PrinterConnectionTest:
+async def _test_connection(url: str, api_key: str | None) -> PrinterConnectionTest:
+    """BE-01: probar URL (+ API key opcional) detectando OctoPrint o Moonraker."""
     try:
-        adapter = OctoPrintAdapter(url, api_key)
+        adapter = build_adapter(url, api_key)
         version = adapter.test_connection()
-        str_version = version.get("server") if isinstance(version, dict) else None
+        kind = "Moonraker/Klipper" if isinstance(
+            adapter, MoonrakerAdapter) else "OctoPrint"
         return PrinterConnectionTest(
             ok=True,
-            message="Conexión exitosa con OctoPrint.",
-            version=str_version,
+            message=f"Conexión exitosa con {kind}.",
+            version=(version.get("result") or {}).get("software_version")
+            if isinstance(version, dict) and "result" in version
+            else (version.get("server") if isinstance(version, dict) else None),
         )
-    except OctoPrintError as exc:
+    except AdapterError as exc:
         return PrinterConnectionTest(ok=False, message=str(exc))
 
 
@@ -146,7 +150,7 @@ async def create_printer(body: PrinterCreateRequest,
 async def test_connection(body: PrinterConnectionTestRequest,
                           _user=Depends(get_current_user)):
     """BE-01: probar URL + API key antes de dar de alta la impresora."""
-    return await _test_octoprint(body.octoprint_url, body.api_key)
+    return await _test_connection(body.octoprint_url, body.api_key)
 
 
 @router.post("/{printer_id}/test", operation_id="testPrinterConnectionById",
@@ -163,7 +167,7 @@ async def test_connection_stored(printer_id: int,
              "message": "Impresora sin URL de OctoPrint configurada."},
         )
     api_key = decrypt_secret(printer.api_key_encrypted)
-    return await _test_octoprint(printer.octoprint_url, api_key)
+    return await _test_connection(printer.octoprint_url, api_key)
 
 
 @router.get("/{printer_id}", operation_id="getPrinter",

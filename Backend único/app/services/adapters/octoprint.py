@@ -14,15 +14,13 @@ from typing import Any
 
 import httpx
 
+from app.services.adapters import AdapterError
+
 DEFAULT_TIMEOUT = 5.0
 
 
-class OctoPrintError(Exception):
+class OctoPrintError(AdapterError):
     """Error alcanzable del adapter (HTTP no-2xx, timeout, red)."""
-
-    def __init__(self, message: str, status_code: int | None = None):
-        super().__init__(message)
-        self.status_code = status_code
 
 
 class OctoPrintAdapter:

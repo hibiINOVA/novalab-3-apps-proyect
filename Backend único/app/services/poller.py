@@ -27,6 +27,7 @@ from app.db import get_session_factory
 from app.events import hub
 from app.models import PrintJob, Printer
 from app.security import decrypt_secret
+from app.services.adapters import build_adapter, AdapterError
 from app.services.adapters import octoprint as oa
 from app.services.camera import camera_urls, fetch_snapshot, snapshots_dir
 from app.services.jobs import complete_job
@@ -59,14 +60,14 @@ async def poll_once(printer_ids: list[int] | None = None) -> None:
 
 async def _poll_printer(db, printer: Printer) -> None:
     api_key = decrypt_secret(printer.api_key_encrypted)
-    adapter = oa.OctoPrintAdapter(printer.octoprint_url or "", api_key)
+    adapter = build_adapter(printer.octoprint_url or "", api_key)
     try:
         # httpx síncrono → thread para no bloquear el event loop.
         printer_info, job_info = await asyncio.gather(
             asyncio.to_thread(adapter.get_printer),
             asyncio.to_thread(adapter.get_job),
         )
-    except oa.OctoPrintError:
+    except AdapterError:
         _failures[printer.id] = _failures.get(printer.id, 0) + 1
         if (_failures[printer.id] >= OFFLINE_AFTER
                 and printer.state != "offline"):
