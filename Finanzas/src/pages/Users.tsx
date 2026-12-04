@@ -41,9 +41,16 @@ export function Users() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-baseline gap-2">
-        <span className="tech-label">MIEMBROS DE LA ORGANIZACIÓN</span>
-        <span className="tech-data text-sm">Usuarios con acceso a la organización y sus roles (multi-tenant)</span>
+      {/* ── Encabezado ejecutivo a ancho completo (CSS Grid nativo) ── */}
+      <div className="grid-exec border-b border-[#1E293B] pb-6 w-full">
+        <div className="flex flex-col gap-1 min-w-0">
+          <span className="font-bold font-mono leading-none" style={{ fontSize: "1.85rem", color: "#F8FAFC" }}>
+            Equipo y Productividad
+          </span>
+          <span className="text-xs text-[#64748B] font-mono mt-0.5">
+            Usuarios con acceso a la organización y sus roles (multi-tenant)
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
