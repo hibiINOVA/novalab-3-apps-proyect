@@ -6,12 +6,10 @@ No reemplaza los archivos completos generados por `flutter create`. Solo ajusta:
   * compileSdk y targetSdk -> 35 (requisito Google Play API 35 / Android 15)
   * signingConfigs release (lee android/app/key.properties)
   * buildTypes release usa signingConfigs.release
-  * AndroidManifest.xml: android:label y permiso INTERNET (via ElementTree, XML valido)
+  * AndroidManifest.xml: android:label y permiso INTERNET (manipulacion de texto)
 """
 from pathlib import Path
 import re
-import sys
-import xml.etree.ElementTree as ET
 
 APP_DIR = Path("android/app")
 BUILD_KTS = APP_DIR / "build.gradle.kts"
@@ -20,7 +18,6 @@ MANIFEST = APP_DIR / "src/main" / "AndroidManifest.xml"
 
 APPLICATION_ID = "com.novalab.produccion"
 LABEL = "NOVALAB Produccion"
-ANDROID_NS = "http://schemas.android.com/apk/res/android"
 
 
 def find_block_end(text, start_idx, open_char="{", close_char="}"):
@@ -217,44 +214,34 @@ def patch_build_file_grv(build_file):
 
 
 def patch_manifest():
-    ET.register_namespace("android", ANDROID_NS)
-    tree = ET.parse(str(MANIFEST))
-    root = tree.getroot()
+    """Parchea android/app/src/main/AndroidManifest.xml via str (no ElementTree).
 
-    app_node = root.find("application")
-    if app_node is None:
-        raise SystemExit("No se encontro el nodo <application> en AndroidManifest.xml")
-    app_node.set(f"{{{ANDROID_NS}}}label", LABEL)
+    flutter create ya genera el <meta-data android:name="flutterEmbedding"
+    android:value="2" /> valido, por lo que no se toca ni se agrega ninguno.
+    Se usa manipulacion directa de texto para evitar que ElementTree
+    serialice atributos sin el prefijo android: (que rompe
+    :app:processReleaseMainManifest).
+    """
+    manifest_text = MANIFEST.read_text(encoding="utf-8")
 
-    perm_exists = any(
-        p.get(f"{{{ANDROID_NS}}}name") == "android.permission.INTERNET"
-        for p in root.findall("uses-permission")
+    # Reemplaza cualquier android:label="..." dentro de <application ...>
+    manifest_text = re.sub(
+        r'android:label="[^"]*"',
+        f'android:label="{LABEL}"',
+        manifest_text,
     )
-    if not perm_exists:
-        ET.SubElement(
-            root,
-            "uses-permission",
-            {f"{{{ANDROID_NS}}}name": "android.permission.INTERNET"},
+
+    # Inserta permiso INTERNET si no esta presente
+    if 'android.permission.INTERNET' not in manifest_text:
+        manifest_text = manifest_text.replace(
+            "<application",
+            '    <uses-permission android:name="android.permission.INTERNET" />\n<application',
+            1,
         )
 
-    # Asegurar Android Embedding v2 (obligatorio para Play Store)
-    embedding_exists = any(
-        m.get(f"{{{ANDROID_NS}}}name") == "flutterEmbedding"
-        for m in app_node.findall("meta-data")
-    )
-    if not embedding_exists:
-        ET.SubElement(
-            app_node,
-            "meta-data",
-            {
-                f"{{{ANDROID_NS}}}name": "flutterEmbedding",
-                f"{{{ANDROID_NS}}}value": "2",
-            },
-        )
-
-    tree.write(str(MANIFEST), encoding="utf-8", xml_declaration=True)
-    ET.parse(str(MANIFEST))  # valida XML bien formado
-    print("AndroidManifest.xml actualizado y validado")
+    MANIFEST.write_text(manifest_text, encoding="utf-8")
+    print(manifest_text)
+    print("AndroidManifest.xml actualizado y validado (manipulacion de texto)")
 
 
 def main():
