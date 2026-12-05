@@ -334,6 +334,17 @@ El backend corre en la Raspberry Pi detrás de **Nginx** (`:8091`) como proxy in
 
 ---
 
+## Assets para Google Play Store
+
+Los recursos gráficos para publicar en **Google Play Console** se encuentran en `Produccion/play_store_assets/`:
+
+| Recurso | Ruta | Dimensiones | Uso |
+|---------|------|-------------|-----|
+| Ícono de la app | [`Produccion/play_store_assets/icon_512.png`](Produccion/play_store_assets/icon_512.png) | 512 × 512 px | Ícono de la aplicación en Play Store |
+| Gráfica destacada | [`Produccion/play_store_assets/feature_graphic_1024x500.png`](Produccion/play_store_assets/feature_graphic_1024x500.png) | 1024 × 500 px | Gráfica destacada (feature graphic) de Play Store |
+
+Estos archivos se mantienen fuera de `build/` (que está en `.gitignore`) para poder versionarlos en el repositorio.
+
 ## Autores y Licencia
 
 **NOVALAB** es un proyecto final de carrera desarrollado por el fundador de **NOVALAB**, nacido de la necesidad real de profesionalizar un emprendimiento de manufactura bajo pedido y liberado con la intención de que cualquier otro emprendedor, taller de impresión 3D, corte láser o laboratorio creativo pueda desplegarlo en su propio hardware, adaptar su marca y operar con autonomía.
