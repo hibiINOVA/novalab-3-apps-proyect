@@ -64,7 +64,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          # El keystore fisico se escribe en android/app/release-keystore.jks.
+          # En key.properties la ruta storeFile debe ser relativa al directorio
+          # del proyecto Gradle (android/), por eso usamos app/release-keystore.jks
+          # (no android/app/release-keystore.jks, que duplicaria la carpeta android/).
           KEYSTORE_PATH="android/app/release-keystore.jks"
+          STORE_FILE_RELATIVE="app/release-keystore.jks"
           mkdir -p android/app
 
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] \
@@ -74,7 +79,7 @@ jobs:
             printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD" > android/app/key.properties
             printf 'keyPassword=%s\n' "$KEY_PASSWORD" >> android/app/key.properties
             printf 'keyAlias=%s\n' "$KEY_ALIAS" >> android/app/key.properties
-            printf 'storeFile=%s\n' "$KEYSTORE_PATH" >> android/app/key.properties
+            printf 'storeFile=%s\n' "$STORE_FILE_RELATIVE" >> android/app/key.properties
             echo "has_keystore=true" >> "$GITHUB_OUTPUT"
           else
             echo "No se configuraron los secrets de firma. Generando keystore temporal para validar compilación..."
@@ -91,7 +96,7 @@ jobs:
             printf 'storePassword=%s\n' temporal123 > android/app/key.properties
             printf 'keyPassword=%s\n' temporal123 >> android/app/key.properties
             printf 'keyAlias=%s\n' novalab-temporal >> android/app/key.properties
-            printf 'storeFile=%s\n' "$KEYSTORE_PATH" >> android/app/key.properties
+            printf 'storeFile=%s\n' "$STORE_FILE_RELATIVE" >> android/app/key.properties
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
           fi
 
