@@ -98,8 +98,7 @@ jobs:
       - name: Compilar App Bundle (release)
         working-directory: Producción
         run: |
-          flutter build appbundle --release \
-            --dart-define=USE_MOCKS=true
+          flutter build appbundle --release
 
       - name: Subir App Bundle como artifact
         uses: actions/upload-artifact@v4

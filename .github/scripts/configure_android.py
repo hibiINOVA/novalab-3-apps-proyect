@@ -237,6 +237,21 @@ def patch_manifest():
             {f"{{{ANDROID_NS}}}name": "android.permission.INTERNET"},
         )
 
+    # Asegurar Android Embedding v2 (obligatorio para Play Store)
+    embedding_exists = any(
+        m.get(f"{{{ANDROID_NS}}}name") == "flutterEmbedding"
+        for m in app_node.findall("meta-data")
+    )
+    if not embedding_exists:
+        ET.SubElement(
+            app_node,
+            "meta-data",
+            {
+                f"{{{ANDROID_NS}}}name": "flutterEmbedding",
+                f"{{{ANDROID_NS}}}value": "2",
+            },
+        )
+
     tree.write(str(MANIFEST), encoding="utf-8", xml_declaration=True)
     ET.parse(str(MANIFEST))  # valida XML bien formado
     print("AndroidManifest.xml actualizado y validado")
