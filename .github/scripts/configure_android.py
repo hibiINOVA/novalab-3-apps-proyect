@@ -20,7 +20,7 @@ MANIFEST = APP_DIR / "src/main" / "AndroidManifest.xml"
 
 APPLICATION_ID = "com.novalab.produccion"
 LABEL = "NOVALAB Produccion"
-ANDROID_NS = "http://schemas.android.com/apk/res/android"
+ANDROID_NS = "http://schemas.android.com/apk/res.android"
 
 
 def find_block_end(text, start_idx, open_char="{", close_char="}"):
@@ -70,6 +70,16 @@ def replace_block(text, block_name, new_block):
     return text[:start] + new_block + "\n" + text[end:], True
 
 
+def insert_before(text, marker, new_block):
+    """Inserta new_block justo antes de la primera aparicion de marker."""
+    idx = text.find(marker)
+    if idx == -1:
+        return text, False
+    return text[:idx] + new_block + "\n" + text[idx:], True
+
+
+# --- Bloques para Groovy (.gradle) ------------------------------------------
+
 SIGNING_GRV = '''signingConfigs {
     release {
         def keyPropsFile = new File(rootProject.projectDir, "app/key.properties")
@@ -84,20 +94,6 @@ SIGNING_GRV = '''signingConfigs {
     }
 }'''
 
-SIGNING_KTS = '''signingConfigs {
-    release {
-        val keyPropsFile = rootProject.projectDir.resolve("app/key.properties")
-        val keyProps = java.util.Properties()
-        if (keyPropsFile.exists()) {
-            keyPropsFile.inputStream().use { keyProps.load(it) }
-        }
-        storeFile = if (keyProps.containsKey("storeFile")) file(keyProps["storeFile"]?.toString()) else null
-        storePassword = keyProps["storePassword"]?.toString()
-        keyAlias = keyProps["keyAlias"]?.toString()
-        keyPassword = keyProps["keyPassword"]?.toString()
-    }
-}'''
-
 BUILD_TYPES_GRV = '''buildTypes {
     release {
         signingConfig signingConfigs.release
@@ -109,60 +105,115 @@ BUILD_TYPES_GRV = '''buildTypes {
     }
 }'''
 
-BUILD_TYPES_KTS = '''buildTypes {
-    release {
-        signingConfig = signingConfigs.release
-        minifyEnabled = false
-        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+
+# --- Bloques para Kotlin DSL (.kts) -----------------------------------------
+
+KEYSTORE_LOAD_KTS = '''val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("app/key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+'''
+
+SIGNING_KTS = '''    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { rootProject.file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
+        }
     }
-    debug {
-        signingConfig = signingConfigs.debug
+
+'''
+
+BUILD_TYPES_KTS = '''    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
-}'''
+
+'''
+
+IMPORTS_KTS = '''import java.util.Properties
+import java.io.FileInputStream
+
+'''
 
 
-def patch_build_file(build_file, is_kts):
+def patch_build_file_kts(build_file):
+    """Parchea android/app/build.gradle.kts (Kotlin DSL) siguiendo reglas exactas."""
     text = build_file.read_text(encoding="utf-8")
 
     # applicationId
-    if is_kts:
-        text, _ = re.subn(
-            r'applicationId\s*=\s*"[^"]*"',
-            f'applicationId = "{APPLICATION_ID}"',
-            text,
-        )
-    else:
-        text, _ = re.subn(
-            r'applicationId\s*"[^"]*"',
-            f'applicationId "{APPLICATION_ID}"',
-            text,
-        )
+    text, _ = re.subn(
+        r'applicationId\s*=\s*"[^"]*"',
+        f'applicationId = "{APPLICATION_ID}"',
+        text,
+    )
 
     # compileSdk / targetSdk
-    if is_kts:
-        text, _ = re.subn(r'compileSdk\s*=\s*\d+', 'compileSdk = 35', text)
-        text, _ = re.subn(r'targetSdk\s*=\s*\d+', 'targetSdk = 35', text)
-    else:
-        text, _ = re.subn(r'compileSdk\s*\d+', 'compileSdk 35', text)
-        text, _ = re.subn(r'targetSdk\s*\d+', 'targetSdk 35', text)
+    text, _ = re.subn(r'compileSdk\s*=\s*\d+', 'compileSdk = 35', text)
+    text, _ = re.subn(r'targetSdk\s*=\s*\d+', 'targetSdk = 35', text)
 
-    # signingConfigs
-    new_signing = SIGNING_KTS if is_kts else SIGNING_GRV
-    text, replaced = replace_block(text, "signingConfigs", new_signing)
+    # Imports al tope (si no estan ya)
+    if 'import java.util.Properties' not in text:
+        text = IMPORTS_KTS + text
+
+    # Carga de key.properties justo antes de 'android {'
+    text, _ = insert_before(text, 'android {', KEYSTORE_LOAD_KTS)
+
+    # signingConfigs dentro de android {}
+    text, replaced = replace_block(text, "signingConfigs", SIGNING_KTS.strip())
     if not replaced:
-        marker = "buildTypes"
-        idx = text.find(marker)
+        # Insertar signingConfigs dentro del bloque android {} antes de buildTypes
+        idx = text.find("buildTypes")
         if idx != -1:
-            text = text[:idx] + new_signing + "\n\n" + text[idx:]
+            text = text[:idx] + SIGNING_KTS.strip() + "\n" + text[idx:]
 
-    # buildTypes
-    new_bt = BUILD_TYPES_KTS if is_kts else BUILD_TYPES_GRV
-    text, replaced = replace_block(text, "buildTypes", new_bt)
+    # buildTypes: reemplazar bloque completo o solo la linea signingConfig
+    text, replaced = replace_block(text, "buildTypes", BUILD_TYPES_KTS.strip())
     if not replaced:
-        text = text.rstrip() + "\n\n" + new_bt
+        # Si Flutter ya generó buildTypes, solo cambiar la linea signingConfig de release
+        text = re.sub(
+            r'signingConfig\s*=\s*signingConfigs\.getByName\("debug"\)',
+            'signingConfig = signingConfigs.getByName("release")',
+            text,
+        )
 
     build_file.write_text(text, encoding="utf-8")
-    print(f"Parche aplicado a {build_file} (kts={is_kts})")
+    print(f"Parche aplicado a {build_file} (kts=True)")
+
+
+def patch_build_file_grv(build_file):
+    """Parchea android/app/build.gradle (Groovy)."""
+    text = build_file.read_text(encoding="utf-8")
+
+    # applicationId
+    text, _ = re.subn(
+        r'applicationId\s*"[^"]*"',
+        f'applicationId "{APPLICATION_ID}"',
+        text,
+    )
+
+    # compileSdk / targetSdk
+    text, _ = re.subn(r'compileSdk\s*\d+', 'compileSdk 35', text)
+    text, _ = re.subn(r'targetSdk\s*\d+', 'targetSdk 35', text)
+
+    # signingConfigs
+    text, replaced = replace_block(text, "signingConfigs", SIGNING_GRV.strip())
+    if not replaced:
+        idx = text.find("buildTypes")
+        if idx != -1:
+            text = text[:idx] + SIGNING_GRV.strip() + "\n" + text[idx:]
+
+    # buildTypes
+    text, replaced = replace_block(text, "buildTypes", BUILD_TYPES_GRV.strip())
+    if not replaced:
+        text = text.rstrip() + "\n\n" + BUILD_TYPES_GRV.strip()
+
+    build_file.write_text(text, encoding="utf-8")
+    print(f"Parche aplicado a {build_file} (kts=False)")
 
 
 def patch_manifest():
@@ -187,15 +238,17 @@ def patch_manifest():
         )
 
     tree.write(str(MANIFEST), encoding="utf-8", xml_declaration=True)
-    # Vuelve a validar que sea un XML bien formado
-    ET.parse(str(MANIFEST))
+    ET.parse(str(MANIFEST))  # valida XML bien formado
     print("AndroidManifest.xml actualizado y validado")
 
 
 def main():
     build_file = BUILD_KTS if BUILD_KTS.exists() else BUILD_GRV
     is_kts = build_file == BUILD_KTS
-    patch_build_file(build_file, is_kts)
+    if is_kts:
+        patch_build_file_kts(build_file)
+    else:
+        patch_build_file_grv(build_file)
     patch_manifest()
 
 
