@@ -75,6 +75,7 @@ jobs:
           cp -r "Finanzas/dist/"* _site/finanzas/
           cp -r "Producción/build/web/"* _site/produccion/
           touch _site/.nojekyll
+          cp privacidad.html _site/privacidad.html
 
           cat << 'EOF' > _site/index.html
           <!doctype html>
