@@ -20,7 +20,7 @@ MANIFEST = APP_DIR / "src/main" / "AndroidManifest.xml"
 
 APPLICATION_ID = "com.novalab.produccion"
 LABEL = "NOVALAB Produccion"
-ANDROID_NS = "http://schemas.android.com/apk/res.android"
+ANDROID_NS = "http://schemas.android.com/apk/res/android"
 
 
 def find_block_end(text, start_idx, open_char="{", close_char="}"):
