@@ -40,34 +40,77 @@ class _QueueTabState extends ConsumerState<QueueTab> {
             DesignTokens.spaceMd,
             DesignTokens.spaceSm,
           ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  AppStrings.queueTitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              FilledButton.icon(
-                onPressed: () => NewOrderDialog.show(context),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text(AppStrings.orderNew),
-              ),
-              const SizedBox(width: DesignTokens.spaceSm),
-              FilledButton.tonalIcon(
-                onPressed: _requesting ? null : _handleSuggest,
-                icon: _requesting
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.auto_awesome),
-                label: const Text(AppStrings.queueSuggest),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isMobile = constraints.maxWidth < 600;
+              if (isMobile) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      AppStrings.queueTitle,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: DesignTokens.spaceSm),
+                    Wrap(
+                      spacing: DesignTokens.spaceSm,
+                      runSpacing: DesignTokens.spaceSm,
+                      children: <Widget>[
+                        FilledButton.icon(
+                          onPressed: () => NewOrderDialog.show(context),
+                          icon: const Icon(Icons.add, size: 18),
+                          label: const Text(AppStrings.orderNew),
+                        ),
+                        FilledButton.tonalIcon(
+                          onPressed: _requesting ? null : _handleSuggest,
+                          icon: _requesting
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2),
+                                )
+                              : const Icon(Icons.auto_awesome),
+                          label: const Text(AppStrings.queueSuggest),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      AppStrings.queueTitle,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  FilledButton.icon(
+                    onPressed: () => NewOrderDialog.show(context),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text(AppStrings.orderNew),
+                  ),
+                  const SizedBox(width: DesignTokens.spaceSm),
+                  FilledButton.tonalIcon(
+                    onPressed: _requesting ? null : _handleSuggest,
+                    icon: _requesting
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.auto_awesome),
+                    label: const Text(AppStrings.queueSuggest),
+                  ),
+                ],
+              );
+            },
           ),
         ),
         Expanded(

@@ -27,7 +27,7 @@ class PrintersTab extends ConsumerWidget {
 
     return Column(
       children: <Widget>[
-        const _LiveBar(),
+        _LiveBar(),
         const _PrinterSearchBar(),
         const _StatusFilterChips(),
         Expanded(
@@ -86,7 +86,7 @@ class PrintersTab extends ConsumerWidget {
 }
 
 class _LiveBar extends ConsumerWidget {
-  const _LiveBar();
+  const _LiveBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -113,32 +113,54 @@ class _LiveBar extends ConsumerWidget {
         DesignTokens.spaceMd,
         0,
       ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              AppStrings.printersTitle,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 600;
+          final title = Text(
+            AppStrings.printersTitle,
+            overflow: isMobile ? null : TextOverflow.ellipsis,
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          );
+          final actions = <Widget>[
+            FilledButton.tonalIcon(
+              onPressed: () => PrinterFormDialog.show(context),
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text(AppStrings.printerAdd),
             ),
-          ),
-          const SizedBox(width: DesignTokens.spaceMd),
-          FilledButton.tonalIcon(
-            onPressed: () => PrinterFormDialog.show(context),
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text(AppStrings.printerAdd),
-          ),
-          const Spacer(),
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: DesignTokens.spaceXs),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-        ],
+            const Spacer(),
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: DesignTokens.spaceXs),
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+          ];
+          if (isMobile) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                title,
+                const SizedBox(height: DesignTokens.spaceSm),
+                Wrap(
+                  spacing: DesignTokens.spaceSm,
+                  runSpacing: DesignTokens.spaceSm,
+                  children: actions,
+                ),
+              ],
+            );
+          }
+          return Row(
+            children: <Widget>[
+              Expanded(child: title),
+              const SizedBox(width: DesignTokens.spaceMd),
+              ...actions,
+            ],
+          );
+        },
       ),
     );
   }

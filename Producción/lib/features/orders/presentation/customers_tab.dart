@@ -36,20 +36,18 @@ class CustomersTab extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      AppStrings.customersTitle,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: DesignTokens.neonGreen,
-                      ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isMobile = constraints.maxWidth < 600;
+                  final title = Text(
+                    AppStrings.customersTitle,
+                    overflow: isMobile ? null : TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: DesignTokens.neonGreen,
                     ),
-                  ),
-                  const SizedBox(width: DesignTokens.spaceMd),
-                  FilledButton.tonalIcon(
+                  );
+                  final addButton = FilledButton.tonalIcon(
                     onPressed: () async {
                       final customer = await CustomerFormDialog.show(context);
                       if (customer != null && context.mounted) {
@@ -62,8 +60,25 @@ class CustomersTab extends ConsumerWidget {
                     },
                     icon: const Icon(Icons.person_add, size: 18),
                     label: const Text(AppStrings.customerAdd),
-                  ),
-                ],
+                  );
+                  if (isMobile) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        title,
+                        const SizedBox(height: DesignTokens.spaceSm),
+                        addButton,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: <Widget>[
+                      Expanded(child: title),
+                      const SizedBox(width: DesignTokens.spaceMd),
+                      addButton,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: DesignTokens.spaceMd),
               // ── Buscador de clientes en tiempo real ───────────────────
