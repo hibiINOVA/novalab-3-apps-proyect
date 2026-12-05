@@ -119,10 +119,9 @@ class _LiveBar extends ConsumerWidget {
           final title = Text(
             AppStrings.printersTitle,
             overflow: isMobile ? null : TextOverflow.ellipsis,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           );
           final actions = <Widget>[
             FilledButton.tonalIcon(

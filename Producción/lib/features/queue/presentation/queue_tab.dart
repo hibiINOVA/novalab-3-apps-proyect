@@ -49,10 +49,9 @@ class _QueueTabState extends ConsumerState<QueueTab> {
                   children: <Widget>[
                     Text(
                       AppStrings.queueTitle,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: DesignTokens.spaceSm),
                     Wrap(
@@ -71,7 +70,8 @@ class _QueueTabState extends ConsumerState<QueueTab> {
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2),
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Icon(Icons.auto_awesome),
                           label: const Text(AppStrings.queueSuggest),
@@ -86,9 +86,9 @@ class _QueueTabState extends ConsumerState<QueueTab> {
                   Expanded(
                     child: Text(
                       AppStrings.queueTitle,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   FilledButton.icon(
