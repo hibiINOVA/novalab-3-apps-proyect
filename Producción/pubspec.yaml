@@ -1,7 +1,7 @@
 name: produccion
 description: "NOVALAB — App 1 Producción (panel de operación de impresión 3D)."
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.12.0

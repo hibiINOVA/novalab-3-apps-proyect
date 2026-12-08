@@ -8,9 +8,9 @@ on:
         required: false
         default: "1.0.0"
       version_code:
-        description: "Código de versión (entero, p. ej. 2)"
+        description: "Código de versión (entero, p. ej. 3)"
         required: false
-        default: "2"
+        default: "3"
 
 concurrency:
   group: build-android-aab-${{ github.ref }}
@@ -103,7 +103,9 @@ jobs:
       - name: Compilar App Bundle (release)
         working-directory: Producción
         run: |
-          flutter build appbundle --release
+          flutter build appbundle --release \
+            --dart-define=USE_MOCKS=false \
+            --dart-define=API_BASE_URL=https://ender3.taile9d300.ts.net
 
       - name: Subir App Bundle como artifact
         uses: actions/upload-artifact@v4

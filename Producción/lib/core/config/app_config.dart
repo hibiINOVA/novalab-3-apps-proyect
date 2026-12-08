@@ -18,9 +18,9 @@ class AppConfig {
   static const AppConfig _fromEnvironment = AppConfig(
     apiBaseUrl: String.fromEnvironment(
       'API_BASE_URL',
-      defaultValue: 'http://localhost:8081',
+      defaultValue: 'https://ender3.taile9d300.ts.net',
     ),
-    useMocks: bool.fromEnvironment('USE_MOCKS', defaultValue: true),
+    useMocks: bool.fromEnvironment('USE_MOCKS', defaultValue: false),
   );
 
   /// Configuración efectiva del proceso actual.
